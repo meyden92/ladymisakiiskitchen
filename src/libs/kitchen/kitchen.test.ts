@@ -46,6 +46,13 @@ describe('toGrams', () => {
     expect(toGrams({ amount: 1, unit: 'l' }, facts({ densityGPerMl: 1.03 }))).toBeCloseTo(1030);
   });
 
+  test('1 TL is 5 ml, 1 EL 15 ml and 1 Tasse 250 ml', () => {
+    const water = facts({ densityGPerMl: 1 });
+    expect(toGrams({ amount: 1, unit: 'TL' }, water)).toBe(5);
+    expect(toGrams({ amount: 1, unit: 'EL' }, water)).toBe(15);
+    expect(toGrams({ amount: 1, unit: 'Tasse' }, water)).toBe(250);
+  });
+
   test('volume without density is not convertible', () => {
     expect(toGrams({ amount: 2, unit: 'EL' }, facts())).toBeNull();
     expect(toGrams({ amount: 2, unit: 'EL' }, facts({ densityGPerMl: null }))).toBeNull();
