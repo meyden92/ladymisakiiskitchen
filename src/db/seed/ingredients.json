@@ -1,0 +1,113 @@
+[
+  {
+    "name": "Weizenmehl",
+    "aisle": "dry_baking",
+    "densityGPerMl": 0.53,
+    "per100g": { "kcal": 364, "protein": 10.3, "fat": 1, "carbs": 76.3 }
+  },
+  { "name": "Zucker", "aisle": "dry_baking", "densityGPerMl": 0.85, "per100g": { "kcal": 387, "protein": 0, "fat": 0, "carbs": 100 } },
+  {
+    "name": "Trockenhefe",
+    "aisle": "dry_baking",
+    "unitWeights": { "Packung": 7 },
+    "per100g": { "kcal": 325, "protein": 40.4, "fat": 7.6, "carbs": 41.2 }
+  },
+  {
+    "name": "Zimt",
+    "aisle": "spices_oils",
+    "densityGPerMl": 0.56,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 247, "protein": 4, "fat": 1.2, "carbs": 80.6 }
+  },
+  {
+    "name": "Salz",
+    "aisle": "spices_oils",
+    "densityGPerMl": 1.2,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 0, "protein": 0, "fat": 0, "carbs": 0 }
+  },
+  { "name": "Olivenöl", "aisle": "spices_oils", "densityGPerMl": 0.91, "per100g": { "kcal": 884, "protein": 0, "fat": 100, "carbs": 0 } },
+  {
+    "name": "Zwiebel",
+    "aisle": "produce",
+    "unitWeights": { "Stück": 110 },
+    "per100g": { "kcal": 40, "protein": 1.1, "fat": 0.1, "carbs": 9.3 }
+  },
+  {
+    "name": "Karotte",
+    "aisle": "produce",
+    "unitWeights": { "Stück": 60, "Bund": 500 },
+    "per100g": { "kcal": 41, "protein": 0.9, "fat": 0.2, "carbs": 9.6 }
+  },
+  {
+    "name": "Petersilie",
+    "aisle": "produce",
+    "unitWeights": { "Bund": 30 },
+    "per100g": { "kcal": 36, "protein": 3, "fat": 0.8, "carbs": 6.3 }
+  },
+  {
+    "name": "Zitrone",
+    "aisle": "produce",
+    "unitWeights": { "Stück": 100 },
+    "per100g": { "kcal": 29, "protein": 1.1, "fat": 0.3, "carbs": 9.3 }
+  },
+  {
+    "name": "Ei",
+    "aisle": "chilled",
+    "unitWeights": { "Stück": 50 },
+    "per100g": { "kcal": 143, "protein": 12.6, "fat": 9.5, "carbs": 0.7 }
+  },
+  { "name": "Milch", "aisle": "chilled", "densityGPerMl": 1.03, "per100g": { "kcal": 61, "protein": 3.2, "fat": 3.3, "carbs": 4.8 } },
+  {
+    "name": "Butter",
+    "aisle": "chilled",
+    "densityGPerMl": 0.91,
+    "unitWeights": { "Packung": 250 },
+    "per100g": { "kcal": 717, "protein": 0.9, "fat": 81.1, "carbs": 0.1 }
+  },
+  {
+    "name": "Sahne",
+    "aisle": "chilled",
+    "densityGPerMl": 1,
+    "unitWeights": { "Packung": 200 },
+    "per100g": { "kcal": 340, "protein": 2.8, "fat": 36.1, "carbs": 2.7 }
+  },
+  {
+    "name": "Hähnchenbrust",
+    "aisle": "meat_fish",
+    "unitWeights": { "Stück": 150 },
+    "per100g": { "kcal": 120, "protein": 22.5, "fat": 2.6, "carbs": 0 }
+  },
+  {
+    "name": "Lachsfilet",
+    "aisle": "meat_fish",
+    "unitWeights": { "Stück": 125 },
+    "per100g": { "kcal": 208, "protein": 20.4, "fat": 13.4, "carbs": 0 }
+  },
+  {
+    "name": "Erbsen (tiefgekühlt)",
+    "aisle": "frozen",
+    "unitWeights": { "Packung": 450 },
+    "per100g": { "kcal": 77, "protein": 5.2, "fat": 0.4, "carbs": 13.6 }
+  },
+  {
+    "name": "Brötchen",
+    "aisle": "bakery",
+    "unitWeights": { "Stück": 60 },
+    "per100g": { "kcal": 270, "protein": 9, "fat": 3, "carbs": 52 }
+  },
+  {
+    "name": "Gehackte Tomaten",
+    "aisle": "canned",
+    "unitWeights": { "Dose": 400 },
+    "per100g": { "kcal": 32, "protein": 1.6, "fat": 0.3, "carbs": 7.3 }
+  },
+  {
+    "name": "Kichererbsen (Dose)",
+    "aisle": "canned",
+    "unitWeights": { "Dose": 240 },
+    "per100g": { "kcal": 139, "protein": 7, "fat": 2.6, "carbs": 22.5 }
+  },
+  { "name": "Orangensaft", "aisle": "drinks", "densityGPerMl": 1.04, "per100g": { "kcal": 45, "protein": 0.7, "fat": 0.2, "carbs": 10.4 } },
+  { "name": "Honig", "aisle": "other", "densityGPerMl": 1.42, "per100g": { "kcal": 304, "protein": 0.3, "fat": 0, "carbs": 82.4 } }
+]

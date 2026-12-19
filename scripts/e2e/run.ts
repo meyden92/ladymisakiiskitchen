@@ -234,6 +234,11 @@ async function waitForHealth(): Promise<void> {
   throw new Error(`${baseUrl}/api/health did not answer within ${HEALTH_TIMEOUT_MS / 1000}s`);
 }
 
+/** The operator's first-run path, step one: the default categories and the starter catalogue. */
+async function runCatalogSeed(): Promise<void> {
+  await runOrThrow(compose('exec', '-T', 'app', 'bun', 'run', 'db:seed'), { env: composeEnv, quiet: true });
+}
+
 /** The operator's first-run path: `auth:create-author` inside the app container, the password piped in. */
 async function createAuthor(): Promise<void> {
   await runOrThrow(compose('exec', '-T', 'app', 'bun', 'run', 'auth:create-author', author.email), {
@@ -281,6 +286,9 @@ try {
   log('migrate: starting the app, whose entrypoint applies the migrations');
   await runOrThrow(compose('up', '-d', '--no-build', 'app'), { env: composeEnv });
   await waitForHealth();
+
+  log('seed: default categories and starter catalogue through db:seed');
+  await runCatalogSeed();
 
   log('seed: creating the author through auth:create-author');
   await createAuthor();

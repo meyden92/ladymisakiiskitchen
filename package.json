@@ -11,6 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
+    "db:seed": "bun scripts/db/seed.ts",
     "auth:create-author": "bun scripts/auth/create-author.ts",
     "lint": "biome lint --diagnostic-level=warn",
     "format": "biome check --write",

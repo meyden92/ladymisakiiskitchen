@@ -25,6 +25,10 @@ export function unitDimension(unit: Unit): Dimension {
   return UNIT_INFO[unit].dimension;
 }
 
+/** The units an ingredient converts to grams only through its own weight per piece (`ingredient_unit_weight`). */
+export type CountUnit = { [U in Unit]: (typeof UNIT_INFO)[U]['dimension'] extends 'count' ? U : never }[Unit];
+export const COUNT_UNITS = UNITS.filter((unit): unit is CountUnit => unitDimension(unit) === 'count');
+
 const AISLE_LABELS = {
   produce: 'Obst & Gemüse',
   bakery: 'Brot & Backwaren',

@@ -1,0 +1,151 @@
+import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import { UserFacingError } from '@/libs/errors';
+import { slugify, uniqueSlug } from '@/libs/slug';
+import { type Db, db, type Tx } from '../client';
+import { category, tag } from '../schema';
+
+export type TaxonomyEntry = { id: string; name: string; slug: string };
+
+type NamedTable = typeof category | typeof tag;
+
+async function assertNameFree(table: NamedTable, name: string, exceptId: string | undefined, tx: Tx, label: string): Promise<void> {
+  const sameName = eq(sql`lower(${table.name})`, name.toLowerCase());
+  const [clash] = await tx
+    .select({ id: table.id })
+    .from(table)
+    .where(exceptId ? and(sameName, ne(table.id, exceptId)) : sameName);
+  if (clash) throw new UserFacingError(`${label} „${name}“ gibt es schon.`);
+}
+
+/** A free slug for `name` in `table`, ignoring the row `exceptId` (its own current slug). */
+function freeSlug(table: NamedTable, name: string, fallback: string, exceptId: string | undefined, tx: Tx): Promise<string> {
+  return uniqueSlug(slugify(name), fallback, async (slug) => {
+    const sameSlug = eq(table.slug, slug);
+    const [row] = await tx
+      .select({ id: table.id })
+      .from(table)
+      .where(exceptId ? and(sameSlug, ne(table.id, exceptId)) : sameSlug);
+    return row !== undefined;
+  });
+}
+
+/*
+ * Recipe usage. The recipe tables arrive with the recipe ticket (#7), which
+ * fills these in place; until then no recipe uses a category or tag.
+ */
+
+/** The recipes filed under the category. */
+export async function getCategoryUsage(_id: string, _handle: Db | Tx = db): Promise<{ recipeId: string; title: string }[]> {
+  return [];
+}
+
+/** The ids of every recipe that carries the tag. */
+async function recipeIdsWithTag(_id: string, _handle: Db | Tx): Promise<string[]> {
+  return [];
+}
+
+// --- categories ---------------------------------------------------------------
+
+/** Every category in the author's order. */
+export async function listCategoryEntries(): Promise<TaxonomyEntry[]> {
+  return db.select({ id: category.id, name: category.name, slug: category.slug }).from(category).orderBy(asc(category.position));
+}
+
+/** Creates a category at the end of the order, or renames one; the slug follows the name. */
+export async function saveCategoryEntry(input: { id?: string; name: string }, handle: Db | Tx = db): Promise<TaxonomyEntry> {
+  return handle.transaction(async (tx) => {
+    await assertNameFree(category, input.name, input.id, tx, 'Die Kategorie');
+    const slug = await freeSlug(category, input.name, 'kategorie', input.id, tx);
+    if (input.id) {
+      const [row] = await tx
+        .update(category)
+        .set({ name: input.name, slug })
+        .where(eq(category.id, input.id))
+        .returning({ id: category.id });
+      if (!row) throw new UserFacingError('Diese Kategorie gibt es nicht mehr.', 404);
+      return { id: row.id, name: input.name, slug };
+    }
+    const id = crypto.randomUUID();
+    await tx.insert(category).values({
+      id,
+      name: input.name,
+      slug,
+      position: sql`(select coalesce(max(${category.position}), -1) + 1 from ${category})`,
+    });
+    return { id, name: input.name, slug };
+  });
+}
+
+/** Stores `ids` as the new order; categories not listed keep their position. */
+export async function reorderCategoryEntries(ids: string[], handle: Db | Tx = db): Promise<void> {
+  await handle.transaction(async (tx) => {
+    for (const [position, id] of ids.entries()) await tx.update(category).set({ position }).where(eq(category.id, id));
+  });
+}
+
+/** Deletes a category no recipe uses; refuses with the recipes' titles otherwise. */
+export async function removeCategory(id: string, handle: Db | Tx = db): Promise<void> {
+  await handle.transaction(async (tx) => {
+    const usage = await getCategoryUsage(id, tx);
+    if (usage.length > 0) {
+      throw new UserFacingError(
+        `Diese Kategorie hat noch ${usage.length === 1 ? 'dieses Rezept' : 'diese Rezepte'}: ${usage.map((recipe) => recipe.title).join(', ')}.`,
+      );
+    }
+    await tx.delete(category).where(eq(category.id, id));
+  });
+}
+
+// --- tags ---------------------------------------------------------------------
+
+type AfterTagsChanged = (tx: Tx, info: { tagIds: string[]; recipeIds: string[] }) => Promise<void>;
+
+const afterTagsChangedHooks: AfterTagsChanged[] = [];
+
+/**
+ * Runs `fn` inside the transaction of every tag rename and deletion, after the
+ * change. `recipeIds` are the recipes that carried the tag, collected before
+ * the change: after a deletion the tag's assignments are gone.
+ */
+export function registerAfterTagsChanged(fn: AfterTagsChanged): void {
+  afterTagsChangedHooks.push(fn);
+}
+
+async function runAfterTagsChanged(tx: Tx, info: { tagIds: string[]; recipeIds: string[] }): Promise<void> {
+  for (const hook of afterTagsChangedHooks) await hook(tx, info);
+}
+
+/** Every tag, alphabetical. */
+export async function listTagEntries(): Promise<TaxonomyEntry[]> {
+  return db
+    .select({ id: tag.id, name: tag.name, slug: tag.slug })
+    .from(tag)
+    .orderBy(asc(sql`lower(${tag.name})`));
+}
+
+/** Creates a tag, or renames one; the slug follows the name. */
+export async function saveTagEntry(input: { id?: string; name: string }, handle: Db | Tx = db): Promise<TaxonomyEntry> {
+  return handle.transaction(async (tx) => {
+    await assertNameFree(tag, input.name, input.id, tx, 'Den Tag');
+    const slug = await freeSlug(tag, input.name, 'tag', input.id, tx);
+    if (!input.id) {
+      const id = crypto.randomUUID();
+      await tx.insert(tag).values({ id, name: input.name, slug });
+      return { id, name: input.name, slug };
+    }
+    const recipeIds = await recipeIdsWithTag(input.id, tx);
+    const [row] = await tx.update(tag).set({ name: input.name, slug }).where(eq(tag.id, input.id)).returning({ id: tag.id });
+    if (!row) throw new UserFacingError('Diesen Tag gibt es nicht mehr.', 404);
+    await runAfterTagsChanged(tx, { tagIds: [row.id], recipeIds });
+    return { id: row.id, name: input.name, slug };
+  });
+}
+
+/** Deletes a tag; its assignments to recipes go with it (`recipe_tag` cascades, #7). */
+export async function removeTag(id: string, handle: Db | Tx = db): Promise<void> {
+  await handle.transaction(async (tx) => {
+    const recipeIds = await recipeIdsWithTag(id, tx);
+    await tx.delete(tag).where(eq(tag.id, id));
+    await runAfterTagsChanged(tx, { tagIds: [id], recipeIds });
+  });
+}

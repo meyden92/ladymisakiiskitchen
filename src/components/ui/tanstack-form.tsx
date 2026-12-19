@@ -34,12 +34,14 @@ export type FormConfig<TFormData = FormValues> = {
 };
 
 // Legacy support for Zod schemas
+// The form holds and submits the fields as typed, so values are the schema's
+// input; a schema that transforms is parsed by the caller in `onSubmit`.
 export type FormConfigWithSchema<TSchema extends z.ZodType> = {
   schema: TSchema;
-  onSubmit: (values: z.infer<TSchema>) => Promise<void> | void;
-  defaultValues?: Partial<z.infer<TSchema>>;
+  onSubmit: (values: z.input<TSchema>) => Promise<void> | void;
+  defaultValues?: Partial<z.input<TSchema>>;
   mode?: 'onChange' | 'onBlur' | 'onSubmit';
-  asyncInitialValues?: () => Promise<Partial<z.infer<TSchema>>>;
+  asyncInitialValues?: () => Promise<Partial<z.input<TSchema>>>;
 };
 
 // Context for form state with simplified typing
@@ -863,6 +865,8 @@ export function SelectField({
             value={value ?? ''}
             onValueChange={onChange}
             disabled={disabled}
+            // Without `items` the trigger shows the raw value instead of its label.
+            items={options}
           >
             <FormControl>
               <SelectTrigger>

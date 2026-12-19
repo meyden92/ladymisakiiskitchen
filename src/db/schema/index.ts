@@ -6,3 +6,4 @@
  * object, so every table has to be reachable from a single import.
  */
 export * from './auth';
+export * from './catalog';
