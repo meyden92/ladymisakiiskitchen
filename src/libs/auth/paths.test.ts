@@ -9,12 +9,19 @@ describe('safeRedirectPath', () => {
     expect(safeRedirectPath(input)).toBe(expected);
   });
 
-  test.each([['//evil.example'], ['/\\evil.example'], ['/\t/evil.example'], ['https://evil.example/'], ['javascript:alert(1)']])(
-    'turns %p into the start page',
-    (input) => {
-      expect(safeRedirectPath(input)).toBe('/');
-    },
-  );
+  test.each([
+    ['//evil.example'],
+    ['/\\evil.example'],
+    ['/\t/evil.example'],
+    ['https://evil.example/'],
+    ['javascript:alert(1)'],
+    ['/.//evil.example'],
+    ['/a/..//evil.example'],
+    ['/./\\evil.example'],
+    ['/%2e//evil.example'],
+  ])('turns %p into the start page', (input) => {
+    expect(safeRedirectPath(input)).toBe('/');
+  });
 
   test('turns a missing value into the start page', () => {
     expect(safeRedirectPath(undefined)).toBe('/');
