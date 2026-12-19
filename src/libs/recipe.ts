@@ -1,0 +1,26 @@
+/** Recipe vocabulary shared by the schema, the server and the pages. Imported by the browser, so nothing server-only. */
+
+export const RECIPE_STATUSES = ['draft', 'published'] as const;
+export type RecipeStatus = (typeof RECIPE_STATUSES)[number];
+
+const DIFFICULTY_LABELS = { easy: 'einfach', medium: 'mittel', hard: 'anspruchsvoll' } as const;
+
+export type Difficulty = keyof typeof DIFFICULTY_LABELS;
+export const DIFFICULTIES = Object.keys(DIFFICULTY_LABELS) as Difficulty[]; // as: Object.keys loses the key union; DIFFICULTY_LABELS is the single source
+
+export function difficultyLabel<D extends Difficulty>(difficulty: D): (typeof DIFFICULTY_LABELS)[D] {
+  return DIFFICULTY_LABELS[difficulty];
+}
+
+/** Working, cooking and resting time together; a time left empty counts as none. */
+export function totalMinutes(times: { prepMinutes: number | null; cookMinutes: number | null; restMinutes: number | null }): number {
+  return (times.prepMinutes ?? 0) + (times.cookMinutes ?? 0) + (times.restMinutes ?? 0);
+}
+
+/** "50 Min." or "1 Std. 20 Min." */
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} Min.`;
+  return rest === 0 ? `${hours} Std.` : `${hours} Std. ${rest} Min.`;
+}

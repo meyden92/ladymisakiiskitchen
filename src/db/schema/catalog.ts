@@ -9,7 +9,7 @@ export const INGREDIENT_SOURCES = ['usda', 'manual'] as const;
 export type IngredientSource = (typeof INGREDIENT_SOURCES)[number];
 
 /** A SQL `in (...)` list of fixed literals; the values come from code constants, never from input. */
-function literalList(values: readonly string[]) {
+export function literalList(values: readonly string[]) {
   return sql.raw(values.map((value) => `'${value}'`).join(', '));
 }
 

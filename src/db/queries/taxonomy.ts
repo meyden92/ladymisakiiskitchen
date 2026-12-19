@@ -2,7 +2,7 @@ import { and, asc, eq, ne, sql } from 'drizzle-orm';
 import { UserFacingError } from '@/libs/errors';
 import { slugify, uniqueSlug } from '@/libs/slug';
 import { type Db, db, type Tx } from '../client';
-import { category, tag } from '../schema';
+import { category, recipe, recipeTag, tag } from '../schema';
 
 export type TaxonomyEntry = { id: string; name: string; slug: string };
 
@@ -29,19 +29,21 @@ function freeSlug(table: NamedTable, name: string, fallback: string, exceptId: s
   });
 }
 
-/*
- * Recipe usage. The recipe tables arrive with the recipe ticket (#7), which
- * fills these in place; until then no recipe uses a category or tag.
- */
+// --- recipe usage ---------------------------------------------------------------
 
-/** The recipes filed under the category. */
-export async function getCategoryUsage(_id: string, _handle: Db | Tx = db): Promise<{ recipeId: string; title: string }[]> {
-  return [];
+/** The recipes filed under the category, alphabetical. */
+export async function getCategoryUsage(id: string, handle: Db | Tx = db): Promise<{ recipeId: string; title: string }[]> {
+  return handle
+    .select({ recipeId: recipe.id, title: recipe.title })
+    .from(recipe)
+    .where(eq(recipe.categoryId, id))
+    .orderBy(asc(recipe.title));
 }
 
 /** The ids of every recipe that carries the tag. */
-async function recipeIdsWithTag(_id: string, _handle: Db | Tx): Promise<string[]> {
-  return [];
+async function recipeIdsWithTag(id: string, handle: Db | Tx): Promise<string[]> {
+  const rows = await handle.select({ recipeId: recipeTag.recipeId }).from(recipeTag).where(eq(recipeTag.tagId, id));
+  return rows.map((row) => row.recipeId);
 }
 
 // --- categories ---------------------------------------------------------------
@@ -141,7 +143,7 @@ export async function saveTagEntry(input: { id?: string; name: string }, handle:
   });
 }
 
-/** Deletes a tag; its assignments to recipes go with it (`recipe_tag` cascades, #7). */
+/** Deletes a tag; its assignments to recipes go with it (`recipe_tag` cascades). */
 export async function removeTag(id: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
     const recipeIds = await recipeIdsWithTag(id, tx);

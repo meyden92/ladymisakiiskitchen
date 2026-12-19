@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
+import { createMinimalDraft } from '../fixtures/recipes';
 import { test } from '../fixtures/test';
 
 async function addEntry(page: Page, label: string, name: string): Promise<void> {
@@ -71,4 +72,20 @@ test('the author creates and deletes a tag; colliding slugs get a suffix', async
 
   await remove(page, `Schnell & einfach ${id}`);
   await remove(page, `Schnell, einfach ${id}`);
+});
+
+test('a category a recipe uses cannot be deleted; the refusal names the recipe', async ({ authorPage: page }) => {
+  // Fills a recipe through the editor.
+  test.slow();
+  const name = `Resteessen ${randomUUID().slice(0, 8)}`;
+  const title = `Restepfanne ${randomUUID().slice(0, 8)}`;
+  await page.goto('/verwaltung/kategorien');
+  await addEntry(page, 'Neue Kategorie', name);
+  await createMinimalDraft(page, title, undefined, name);
+
+  await page.goto('/verwaltung/kategorien');
+  await page.getByRole('listitem').filter({ hasText: name }).getByRole('button', { name: 'Löschen' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click();
+
+  await expect(page.getByRole('alertdialog').getByRole('alert')).toHaveText(`Diese Kategorie hat noch dieses Rezept: ${title}.`);
 });

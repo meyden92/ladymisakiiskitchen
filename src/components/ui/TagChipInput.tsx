@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import styles from './TagChipInput.module.css';
 
 type TagChipInputProps = {
@@ -7,6 +7,8 @@ type TagChipInputProps = {
   onChange: (tags: string[]) => void;
   /** No more tags can be added past this many; unlimited when absent. */
   max?: number;
+  /** Offered while typing (a `<datalist>`); any other text is accepted too. */
+  suggestions?: string[];
 };
 
 /**
@@ -18,7 +20,8 @@ type TagChipInputProps = {
  * Tags are lowercased and de-duplicated here because that is how the runner
  * stores them (`mergeTags` in src/libs/flows/run-flow.ts).
  */
-function TagChipInput({ tags, onChange, max }: TagChipInputProps) {
+function TagChipInput({ tags, onChange, max, suggestions }: TagChipInputProps) {
+  const listId = useId();
   const [draft, setDraft] = useState('');
   const full = max !== undefined && tags.length >= max;
 
@@ -50,6 +53,7 @@ function TagChipInput({ tags, onChange, max }: TagChipInputProps) {
       <input
         value={draft}
         aria-label="Tag hinzufügen"
+        list={suggestions ? listId : undefined}
         className={styles.input}
         placeholder={full ? '' : 'Tag eingeben, Enter drücken'}
         readOnly={full}
@@ -64,6 +68,16 @@ function TagChipInput({ tags, onChange, max }: TagChipInputProps) {
           if (event.key === 'Backspace' && !draft && tags.length) onChange(tags.slice(0, -1));
         }}
       />
+      {suggestions && (
+        <datalist id={listId}>
+          {suggestions.map((suggestion) => (
+            <option
+              key={suggestion}
+              value={suggestion}
+            />
+          ))}
+        </datalist>
+      )}
     </div>
   );
 }

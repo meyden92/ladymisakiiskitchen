@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { FormWithSchema, InputField, SelectField } from '@/components/ui/tanstack-form';
 import { AISLES, aisleLabel, COUNT_UNITS, type IngredientFacts } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
-import { type IngredientFormValues, ingredientFormSchema } from '@/schemas/catalog-schema';
+import { formatDecimalInput, type IngredientFormValues, ingredientFormSchema } from '@/schemas/catalog-schema';
 import { createIngredient, getIngredient, updateIngredient } from '@/server/fns/ingredients';
 import styles from './IngredientDialog.module.css';
 
@@ -16,23 +16,18 @@ export type IngredientDialogTarget = { kind: 'new' } | { kind: 'edit'; id: strin
 
 const AISLE_OPTIONS = AISLES.map((aisle) => ({ value: aisle, label: aisleLabel(aisle) }));
 
-/** A stored number as the author types it: German decimal comma, no grouping; empty when unknown. */
-function decimalText(value: number | null | undefined): string {
-  return value == null ? '' : value.toLocaleString('de-DE', { useGrouping: false, maximumFractionDigits: 3 });
-}
-
 function formValues(facts: IngredientFacts | null): Partial<IngredientFormValues> {
   return {
     name: facts?.name ?? '',
     aisle: facts?.aisle,
-    densityGPerMl: decimalText(facts?.densityGPerMl),
+    densityGPerMl: formatDecimalInput(facts?.densityGPerMl),
     unitWeights: Object.fromEntries(
-      COUNT_UNITS.map((unit) => [unit, decimalText(facts?.unitWeights[unit])]),
+      COUNT_UNITS.map((unit) => [unit, formatDecimalInput(facts?.unitWeights[unit])]),
     ) as IngredientFormValues['unitWeights'], // as: fromEntries loses the key union; COUNT_UNITS is the single source
-    kcal: decimalText(facts?.per100g?.kcal),
-    protein: decimalText(facts?.per100g?.protein),
-    fat: decimalText(facts?.per100g?.fat),
-    carbs: decimalText(facts?.per100g?.carbs),
+    kcal: formatDecimalInput(facts?.per100g?.kcal),
+    protein: formatDecimalInput(facts?.per100g?.protein),
+    fat: formatDecimalInput(facts?.per100g?.fat),
+    carbs: formatDecimalInput(facts?.per100g?.carbs),
   };
 }
 

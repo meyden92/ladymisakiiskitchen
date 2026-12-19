@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
+import { createMinimalDraft } from '../fixtures/recipes';
 import { test } from '../fixtures/test';
 
 /** A name no other test uses. */
@@ -151,4 +152,56 @@ test('the search ignores case and spelled-out umlauts', async ({ authorPage: pag
   await searchCatalogue(page, name.replace('Bä', 'BAE'));
 
   await expect(page.getByRole('row', { name: new RegExp(name) })).toBeVisible();
+});
+
+test('an ingredient a recipe uses cannot be deleted; the refusal names the recipe', async ({ authorPage: page }) => {
+  // Fills a recipe through the editor.
+  test.slow();
+  const name = uniqueName('Verwendet');
+  const title = uniqueName('Rezept mit Zutat');
+  await page.goto('/verwaltung/zutaten');
+  await createIngredient(page, name);
+  await createMinimalDraft(page, title, [{ ingredient: name }]);
+
+  await page.goto('/verwaltung/zutaten');
+  await searchCatalogue(page, name);
+  const row = page.getByRole('row', { name: new RegExp(name) });
+  await expect(row.getByRole('cell').nth(2)).toHaveText('1');
+  await row.getByRole('button', { name: 'Löschen' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click();
+
+  await expect(page.getByRole('alertdialog').getByRole('alert')).toHaveText(`Diese Zutat steckt noch in diesem Rezept: ${title}.`);
+});
+
+test('merging two ingredients of the same recipe keeps both lines with the remaining one', async ({ authorPage: page }) => {
+  // Fills a recipe through the editor.
+  test.slow();
+  const tag = randomUUID().slice(0, 8);
+  const keep = `Rohrzucker ${tag}`;
+  const remove = `Brauner Zucker ${tag}`;
+  await page.goto('/verwaltung/zutaten');
+  await createIngredient(page, keep);
+  await createIngredient(page, remove);
+  const { slug } = await createMinimalDraft(page, uniqueName('Zuckerrezept'), [
+    { ingredient: keep, amount: '100', unit: 'g' },
+    { ingredient: remove, amount: '50', unit: 'g' },
+  ]);
+
+  await page.goto('/verwaltung/zutaten');
+  await searchCatalogue(page, tag);
+  await page
+    .getByRole('row', { name: new RegExp(remove) })
+    .getByRole('button', { name: 'Zusammenführen mit …' })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Zutat suchen').fill(keep);
+  await dialog.getByRole('button', { name: keep }).click();
+  await dialog.getByRole('button', { name: 'Zusammenführen' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto(`/rezepte/${slug}`);
+  await expect(page.getByRole('region', { name: 'Zutaten' }).getByRole('listitem')).toHaveText([
+    new RegExp(`^100 g\\s*${keep}$`),
+    new RegExp(`^50 g\\s*${keep}$`),
+  ]);
 });

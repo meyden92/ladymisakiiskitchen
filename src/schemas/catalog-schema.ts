@@ -3,9 +3,9 @@ import { AISLES, COUNT_UNITS, type CountUnit } from '@/libs/kitchen';
 
 const idSchema = z.string().min(1);
 
-const nameSchema = z.string().trim().min(1, 'Bitte gib einen Namen ein.').max(100, 'Der Name darf höchstens 100 Zeichen haben.');
+export const nameSchema = z.string().trim().min(1, 'Bitte gib einen Namen ein.').max(100, 'Der Name darf höchstens 100 Zeichen haben.');
 
-const aisleSchema = z.enum(AISLES, 'Bitte wähl eine Abteilung.');
+export const aisleSchema = z.enum(AISLES, 'Bitte wähl eine Abteilung.');
 
 const per100gSchema = z.object({
   kcal: z.number().nonnegative(),
@@ -43,6 +43,11 @@ export const nameOnlySchema = saveNamedSchema.pick({ name: true });
 
 export const reorderCategoriesSchema = z.object({ ids: z.array(idSchema).min(1) });
 
+/** A stored number as the author types it: German decimal comma, no grouping; empty when unknown. The reverse of `decimalText`. */
+export function formatDecimalInput(value: number | null | undefined): string {
+  return value == null ? '' : value.toLocaleString('de-DE', { useGrouping: false, maximumFractionDigits: 3 });
+}
+
 /** A German decimal as typed ("1,5" or "1.5"), empty for "unknown". */
 const decimalText = z
   .string()
@@ -50,7 +55,7 @@ const decimalText = z
   .regex(/^(\d+([.,]\d+)?)?$/, 'Bitte gib eine Zahl ein, etwa 1,5.')
   .transform((text) => (text === '' ? null : Number(text.replace(',', '.'))));
 
-const positiveDecimalText = decimalText.refine((value) => value !== 0, 'Der Wert muss größer als 0 sein.');
+export const positiveDecimalText = decimalText.refine((value) => value !== 0, 'Der Wert muss größer als 0 sein.');
 
 /**
  * The ingredient dialog's fields, all text as typed, parsed into an

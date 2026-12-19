@@ -11,5 +11,12 @@ export const queryKeys = {
     suggest: (q: string) => ['ingredients', 'suggest', q],
   },
   categories: ['categories'],
+  recipes: {
+    all: ['recipes'],
+    forAuthor: ['recipes', 'author'],
+    edit: (id: string) => ['recipes', 'edit', id],
+    bySlug: (slug: string) => ['recipes', 'slug', slug],
+    newest: ['recipes', 'newest'],
+  },
   tags: ['tags'],
 } as const;

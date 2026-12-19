@@ -1,9 +1,9 @@
-import { and, asc, count, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, countDistinct, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
 import { UserFacingError } from '@/libs/errors';
 import type { Aisle, CountUnit, IngredientFacts } from '@/libs/kitchen';
 import type { IngredientInput } from '@/schemas/catalog-schema';
 import { type Db, db, type Tx } from '../client';
-import { ingredient, ingredientUnitWeight } from '../schema';
+import { ingredient, ingredientGroup, ingredientUnitWeight, recipe, recipeIngredient } from '../schema';
 
 export const INGREDIENTS_PAGE_SIZE = 25;
 const SUGGESTION_LIMIT = 10;
@@ -83,24 +83,39 @@ export async function listIngredientsPage({ q, page }: { q: string; page: number
   };
 }
 
-/*
- * Recipe usage. The recipe tables arrive with the recipe ticket (#7), which
- * fills these three in place; until then nothing uses an ingredient.
- */
+// --- recipe usage ---------------------------------------------------------------
 
-/** The recipes in which the ingredient occurs. */
-export async function getIngredientUsage(_id: string, _handle: Db | Tx = db): Promise<{ recipeId: string; title: string }[]> {
-  return [];
+/** The recipes in which the ingredient occurs, alphabetical. */
+export async function getIngredientUsage(id: string, handle: Db | Tx = db): Promise<{ recipeId: string; title: string }[]> {
+  return handle
+    .selectDistinct({ recipeId: recipe.id, title: recipe.title })
+    .from(recipeIngredient)
+    .innerJoin(ingredientGroup, eq(ingredientGroup.id, recipeIngredient.groupId))
+    .innerJoin(recipe, eq(recipe.id, ingredientGroup.recipeId))
+    .where(eq(recipeIngredient.ingredientId, id))
+    .orderBy(asc(recipe.title));
 }
 
 /** How many recipes use each of `ids`; ids without recipes are missing. */
-async function countRecipesUsingIngredients(_ids: string[]): Promise<Map<string, number>> {
-  return new Map();
+async function countRecipesUsingIngredients(ids: string[]): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db
+    .select({ ingredientId: recipeIngredient.ingredientId, total: countDistinct(ingredientGroup.recipeId) })
+    .from(recipeIngredient)
+    .innerJoin(ingredientGroup, eq(ingredientGroup.id, recipeIngredient.groupId))
+    .where(inArray(recipeIngredient.ingredientId, ids))
+    .groupBy(recipeIngredient.ingredientId);
+  return new Map(rows.map((row) => [row.ingredientId, row.total]));
 }
 
 /** The ids of every recipe that uses any of `ids`. */
-async function recipeIdsUsingIngredients(_ids: string[], _handle: Db | Tx): Promise<string[]> {
-  return [];
+async function recipeIdsUsingIngredients(ids: string[], handle: Db | Tx): Promise<string[]> {
+  const rows = await handle
+    .selectDistinct({ recipeId: ingredientGroup.recipeId })
+    .from(recipeIngredient)
+    .innerJoin(ingredientGroup, eq(ingredientGroup.id, recipeIngredient.groupId))
+    .where(inArray(recipeIngredient.ingredientId, ids));
+  return rows.map((row) => row.recipeId);
 }
 
 type AfterIngredientsChanged = (tx: Tx, info: { ingredientIds: string[]; recipeIds: string[] }) => Promise<void>;
@@ -184,9 +199,8 @@ export async function updateIngredientDetails(id: string, input: IngredientInput
 /**
  * Folds `removeId` into `keepId` and deletes it. Every recipe ingredient moves
  * over; a recipe that already uses `keepId` keeps both lines, which the
- * Küchenrechner adds up. The recipe ticket (#7) adds the re-pointing of
- * `recipe_ingredient`, the shopping-list ticket (#12) the re-keying of
- * `shopping_list_check`; neither table exists yet.
+ * Küchenrechner adds up. The shopping-list ticket (#12) adds the re-keying of
+ * `shopping_list_check`; that table does not exist yet.
  */
 export async function mergeIngredientRecords(keepId: string, removeId: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
@@ -196,6 +210,7 @@ export async function mergeIngredientRecords(keepId: string, removeId: string, h
       .where(inArray(ingredient.id, [keepId, removeId]));
     if (found.length !== 2) throw new UserFacingError('Eine der beiden Zutaten gibt es nicht mehr.', 404);
     const recipeIds = await recipeIdsUsingIngredients([removeId], tx);
+    await tx.update(recipeIngredient).set({ ingredientId: keepId }).where(eq(recipeIngredient.ingredientId, removeId));
     await tx.delete(ingredient).where(eq(ingredient.id, removeId));
     await runAfterIngredientsChanged(tx, { ingredientIds: [keepId, removeId], recipeIds });
   });

@@ -1,0 +1,89 @@
+import { DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import sharp from 'sharp';
+import { insertImage, type StoredImage } from '@/db/queries/images';
+import { env } from './env';
+import { UserFacingError } from './errors';
+import { IMAGE_REFUSED, type ImageRef, variantKey, variantWidthsFor } from './images';
+import { s3Client } from './s3';
+
+// Server-only module. Do NOT import from client components.
+
+const ORIGINAL_FORMATS = { jpeg: 'jpg', png: 'png', webp: 'webp' } as const;
+type OriginalFormat = keyof typeof ORIGINAL_FORMATS;
+
+const CONTENT_TYPES = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' } as const satisfies Record<OriginalFormat, string>;
+
+const CACHE_CONTROL = 'public, max-age=31536000, immutable';
+
+function isOriginalFormat(format: string | undefined): format is OriginalFormat {
+  return format !== undefined && format in ORIGINAL_FORMATS;
+}
+
+/**
+ * The photo upright and without metadata, in its own format, plus one WebP per
+ * variant width. Refuses anything sharp does not read as JPEG, PNG or WebP,
+ * whatever the upload claimed to be.
+ */
+async function renderObjects(imageId: string, bytes: Buffer) {
+  const { format } = await sharp(bytes)
+    .metadata()
+    .catch(() => ({ format: undefined }));
+  if (!isOriginalFormat(format)) throw new UserFacingError(IMAGE_REFUSED, 415);
+  // sharp drops EXIF, XMP and ICC by default; `rotate()` applies the EXIF orientation first.
+  const upright = await sharp(bytes).rotate().toFormat(format, { quality: 90 }).toBuffer({ resolveWithObject: true });
+  const { width, height } = upright.info;
+  const variantWidths = variantWidthsFor(width);
+  const objects: { key: string; body: Buffer; contentType: string }[] = [
+    { key: `images/${imageId}/original.${ORIGINAL_FORMATS[format]}`, body: upright.data, contentType: CONTENT_TYPES[format] },
+  ];
+  for (const variant of variantWidths) {
+    const body = await sharp(upright.data).resize({ width: variant }).webp({ quality: 80 }).toBuffer();
+    objects.push({ key: variantKey(imageId, variant), body, contentType: 'image/webp' });
+  }
+  return { width, height, variantWidths, objects };
+}
+
+async function deleteObjects(keys: string[]): Promise<void> {
+  if (keys.length === 0) return;
+  await s3Client.send(new DeleteObjectsCommand({ Bucket: env.AWS_BUCKET_NAME, Delete: { Objects: keys.map((Key) => ({ Key })) } }));
+}
+
+async function removeAfterFailure(keys: string[]): Promise<void> {
+  await deleteObjects(keys).catch((error) => console.error('[images] removing the objects of a failed upload failed', error));
+}
+
+/**
+ * Writes the photo's objects to the media bucket, then its `image` row. When
+ * either fails, the objects already written are removed again.
+ */
+export async function storeImage(bytes: Buffer): Promise<ImageRef> {
+  const imageId = crypto.randomUUID();
+  const { width, height, variantWidths, objects } = await renderObjects(imageId, bytes);
+  const results = await Promise.allSettled(
+    objects.map(({ key, body, contentType }) =>
+      s3Client.send(
+        new PutObjectCommand({ Bucket: env.AWS_BUCKET_NAME, Key: key, Body: body, ContentType: contentType, CacheControl: CACHE_CONTROL }),
+      ),
+    ),
+  );
+  const failure = results.find((result) => result.status === 'rejected');
+  if (failure) {
+    await removeAfterFailure(objects.filter((_, index) => results[index]?.status === 'fulfilled').map((object) => object.key));
+    throw failure.reason;
+  }
+  try {
+    // `!`: renderObjects always puts the original first.
+    await insertImage({ id: imageId, originalKey: objects[0]!.key, width, height, variantWidths });
+  } catch (error) {
+    await removeAfterFailure(objects.map((object) => object.key));
+    throw error;
+  }
+  return { imageId, width, height, variantWidths };
+}
+
+/** Removes every object of the given images from the media bucket. */
+export async function deleteImageObjects(images: Pick<StoredImage, 'id' | 'originalKey' | 'variantWidths'>[]): Promise<void> {
+  await deleteObjects(
+    images.flatMap((stored) => [stored.originalKey, ...stored.variantWidths.map((width) => variantKey(stored.id, width))]),
+  );
+}

@@ -6,17 +6,17 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),
-  AWS_ACCESS_KEY_ID: z.string().min(1).optional(),
-  AWS_SECRET_ACCESS_KEY: z.string().min(1).optional(),
-  AWS_REGION: z.string().min(1).optional(),
-  AWS_ENDPOINT: z.string().min(1).optional(),
+  AWS_ACCESS_KEY_ID: z.string().min(1),
+  AWS_SECRET_ACCESS_KEY: z.string().min(1),
+  AWS_REGION: z.string().min(1),
+  AWS_ENDPOINT: z.string().min(1),
   // Public media bucket, served under CDN_URL.
-  AWS_BUCKET_NAME: z.string().min(1).optional(),
+  AWS_BUCKET_NAME: z.string().min(1),
   // Private bucket for database backups; never the media bucket.
   AWS_BACKUP_BUCKET_NAME: z.string().min(1).optional(),
   // Public base URL of the media bucket. Read at runtime and handed to the
   // browser via the snapshot in libs/runtime-config, so one image serves any domain.
-  CDN_URL: z.url().optional(),
+  CDN_URL: z.url(),
   SMTP_HOST: z.string().min(1),
   SMTP_PORT: z.coerce.number().int().positive(),
   // `true` for implicit TLS (port 465), `false` for plain SMTP (Mailpit in dev and E2E).

@@ -35,7 +35,8 @@ function germanAnnouncements(ids: string[], label: (id: UniqueIdentifier) => str
 /**
  * A vertical list the user reorders by dragging each item's handle, or with
  * the keyboard (focus the handle, Space, arrows, Space). `onReorder` gets the
- * items in their new order; `getLabel` names an item to screen readers.
+ * items in their new order and the one that was moved; `getLabel` names an
+ * item to screen readers.
  */
 function SortableList<T>({
   items,
@@ -48,7 +49,7 @@ function SortableList<T>({
   items: T[];
   getId: (item: T) => string;
   getLabel: (item: T) => string;
-  onReorder: (items: T[]) => void;
+  onReorder: (items: T[], moved: T) => void;
   /** Place `handle` where the item should be grabbed. */
   renderItem: (item: T, handle: React.ReactNode) => React.ReactNode;
   className?: string;
@@ -61,8 +62,10 @@ function SortableList<T>({
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return;
-    onReorder(arrayMove(items, ids.indexOf(String(active.id)), ids.indexOf(String(over.id))));
+    const from = ids.indexOf(String(active.id));
+    const moved = items[from];
+    if (!over || active.id === over.id || moved === undefined) return;
+    onReorder(arrayMove(items, from, ids.indexOf(String(over.id))), moved);
   };
 
   return (
