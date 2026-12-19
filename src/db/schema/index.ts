@@ -1,5 +1,8 @@
 /**
- * Schema barrel: the single object handed to the Drizzle client and to
- * drizzle-kit. Empty until the first tables arrive.
+ * Schema barrel: the single object handed to drizzle-kit and to better-auth's
+ * adapter.
+ *
+ * biome-ignore-all lint/performance/noBarrelFile: both take the schema as one
+ * object, so every table has to be reachable from a single import.
  */
-export {};
+export * from './auth';

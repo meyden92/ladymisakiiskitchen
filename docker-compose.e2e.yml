@@ -90,6 +90,9 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       SMTP_SECURE: "false"
+      # Mailpit accepts any login (MP_SMTP_AUTH_ACCEPT_ANY).
+      SMTP_USER: e2e
+      SMTP_PASSWORD: e2e
       MAIL_FROM: JulsKitchen <kueche@julskitchen.lunashare.app>
       # The suite plays the one reverse proxy in front of the app: each test
       # context sends its own `x-forwarded-for` (tests/e2e/fixtures/test.ts),

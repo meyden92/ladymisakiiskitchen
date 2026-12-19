@@ -4,8 +4,8 @@ import { z } from 'zod';
 // Variables a later ticket needs stay optional until that ticket makes them required.
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
-  BETTER_AUTH_SECRET: z.string().min(32).optional(),
-  BETTER_AUTH_URL: z.url().optional(),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.url(),
   AWS_ACCESS_KEY_ID: z.string().min(1).optional(),
   AWS_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   AWS_REGION: z.string().min(1).optional(),
@@ -17,13 +17,13 @@ const envSchema = z.object({
   // Public base URL of the media bucket. Read at runtime and handed to the
   // browser via the snapshot in libs/runtime-config, so one image serves any domain.
   CDN_URL: z.url().optional(),
-  SMTP_HOST: z.string().min(1).optional(),
-  SMTP_PORT: z.coerce.number().int().positive().optional(),
-  // `true` for implicit TLS (port 465), `false` for plain SMTP (Mailpit in E2E).
-  SMTP_SECURE: z.stringbool().optional(),
-  SMTP_USER: z.string().min(1).optional(),
-  SMTP_PASSWORD: z.string().min(1).optional(),
-  MAIL_FROM: z.string().min(1).optional(),
+  SMTP_HOST: z.string().min(1),
+  SMTP_PORT: z.coerce.number().int().positive(),
+  // `true` for implicit TLS (port 465), `false` for plain SMTP (Mailpit in dev and E2E).
+  SMTP_SECURE: z.stringbool(),
+  SMTP_USER: z.string().min(1),
+  SMTP_PASSWORD: z.string().min(1),
+  MAIL_FROM: z.string().min(1),
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   BUILD_COMMIT: z.string().optional(),
   BUILD_TIME: z.string().optional(),

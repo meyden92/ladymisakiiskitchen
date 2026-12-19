@@ -9,13 +9,27 @@ import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from '@tanst
 import { AppShell } from '@/components/layout/AppShell';
 import { AppToaster } from '@/components/layout/app-toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { queryKeys } from '@/libs/query-keys';
 import { getRuntimeConfig, runtimeConfigScript } from '@/libs/runtime-config';
 import type { RootRouteContext } from '@/route-context';
+import { getCurrentSession } from '@/server/fns/session';
 
 /** `--color-bg`: a meta tag cannot read a CSS custom property. */
 const THEME_COLOR = '#18161B';
 
 export const Route = createRootRouteWithContext<RootRouteContext>()({
+  // Runs on every navigation. Through the query client, the session fetched
+  // during SSR hydrates into the browser cache, so client-side navigations
+  // read it from there instead of a server round trip per click.
+  beforeLoad: async ({ context }) => {
+    const session = await context.queryClient.ensureQueryData({
+      queryKey: queryKeys.session,
+      queryFn: () => getCurrentSession(),
+      staleTime: 30_000,
+      revalidateIfStale: true,
+    });
+    return { session };
+  },
   head: () => ({
     meta: [
       { charSet: 'utf-8' },

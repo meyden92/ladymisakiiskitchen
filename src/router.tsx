@@ -111,4 +111,9 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }
+
+  interface HistoryState {
+    /** The address just registered, handed from `/registrieren` to `/registrieren/bestaetigen` without putting it in a URL. */
+    email?: string;
+  }
 }

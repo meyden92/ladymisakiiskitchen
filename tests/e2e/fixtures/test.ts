@@ -1,7 +1,8 @@
 import { randomInt } from 'node:crypto';
 import { S3Client } from '@aws-sdk/client-s3';
-import { test as base, type Page } from '@playwright/test';
+import { type Browser, type BrowserContextOptions, test as base, type Page } from '@playwright/test';
 import { S3_REGION, type StackEnv, stackEnv } from '../stack-env';
+import { registerAndVerify, signIn, uniqueEmail } from './accounts';
 import { createTestDb, type TestDb } from './db';
 import { createMailbox, type Mailbox } from './mailbox';
 
@@ -14,9 +15,15 @@ export function clientIpHeader(): { 'x-forwarded-for': string } {
   return { 'x-forwarded-for': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` };
 }
 
+type StorageState = Exclude<BrowserContextOptions['storageState'], string | undefined>;
+
 type TestFixtures = {
   /** A signed-out page in its own context and address. */
   emptyPage: Page;
+  /** Signed in as the author the runner created. */
+  authorPage: Page;
+  /** Signed in as this worker's own member, registered and confirmed through the real forms. Never delete it. */
+  memberPage: Page;
 };
 
 type WorkerFixtures = {
@@ -27,7 +34,25 @@ type WorkerFixtures = {
   db: TestDb;
   /** Mailpit: `latestTo(address)` and `extractLink(mail)`. */
   mailbox: Mailbox;
+  authorState: StorageState;
+  memberState: StorageState;
 };
+
+/** Runs `signInAction` in a fresh context of its own and returns the signed-in session to reuse. */
+async function signedInState(browser: Browser, baseURL: string, signInAction: (page: Page) => Promise<void>): Promise<StorageState> {
+  const context = await browser.newContext({ baseURL, extraHTTPHeaders: clientIpHeader() });
+  await signInAction(await context.newPage());
+  const state = await context.storageState();
+  await context.close();
+  return state;
+}
+
+/** A page in its own context and address, loaded with a stored session. */
+async function pageWithState(browser: Browser, storageState: StorageState, use: (page: Page) => Promise<void>): Promise<void> {
+  const context = await browser.newContext({ storageState, extraHTTPHeaders: clientIpHeader() });
+  await use(await context.newPage());
+  await context.close();
+}
 
 /** The suite's `test`. Every spec imports this instead of Playwright's. */
 export const test = base.extend<TestFixtures, WorkerFixtures>({
@@ -62,6 +87,21 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   ],
 
   mailbox: [async ({ stack }, use) => use(createMailbox(stack.E2E_MAILPIT_URL)), { scope: 'worker' }],
+
+  authorState: [
+    async ({ browser, stack }, use) =>
+      use(await signedInState(browser, stack.E2E_BASE_URL, (page) => signIn(page, stack.E2E_AUTHOR_EMAIL, stack.E2E_AUTHOR_PASSWORD))),
+    { scope: 'worker' },
+  ],
+
+  memberState: [
+    async ({ browser, stack, mailbox }, use) =>
+      use(await signedInState(browser, stack.E2E_BASE_URL, (page) => registerAndVerify(page, mailbox, uniqueEmail('mitglied')))),
+    { scope: 'worker' },
+  ],
+
+  authorPage: async ({ browser, authorState }, use) => pageWithState(browser, authorState, use),
+  memberPage: async ({ browser, memberState }, use) => pageWithState(browser, memberState, use),
 
   emptyPage: async ({ browser }, use) => {
     const context = await browser.newContext({ extraHTTPHeaders: clientIpHeader() });

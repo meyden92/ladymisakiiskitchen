@@ -1,0 +1,58 @@
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { and, eq, ne } from 'drizzle-orm';
+import { type Db, db, type Tx } from '../client';
+import * as schema from '../schema';
+import { type Role, user } from '../schema';
+
+/**
+ * better-auth's database adapter, built here so `db` never leaves `src/db/`.
+ * Joins stay off: the adapter's join path uses the relational `where` that
+ * Drizzle 1.0 no longer accepts (see luna).
+ */
+export function authDatabaseAdapter() {
+  return drizzleAdapter(db, { provider: 'pg', schema, transaction: true });
+}
+
+export async function findUserByEmail(email: string, handle: Db | Tx = db) {
+  const [row] = await handle.select({ id: user.id, role: user.role }).from(user).where(eq(user.email, email.toLowerCase()));
+  return row;
+}
+
+/** The author other than `exceptUserId`, if there is one. */
+export async function findOtherAuthor(exceptUserId: string | null, handle: Db | Tx = db) {
+  const isAuthor = eq(user.role, 'author' satisfies Role);
+  const [row] = await handle
+    .select({ email: user.email })
+    .from(user)
+    .where(exceptUserId ? and(isAuthor, ne(user.id, exceptUserId)) : isAuthor);
+  return row;
+}
+
+/** Makes an existing account the author, with its address counted as confirmed. */
+export async function promoteToAuthor(userId: string, handle: Db | Tx = db): Promise<void> {
+  await handle.update(user).set({ role: 'author', emailVerified: true, updatedAt: new Date() }).where(eq(user.id, userId));
+}
+
+type AfterAccountDeleted = (tx: Tx, info: { userId: string }) => Promise<void>;
+
+const afterAccountDeletedHooks: AfterAccountDeleted[] = [];
+
+/**
+ * Runs `fn` inside the delete transaction of every account deletion, after the
+ * user row and everything hanging off it by `on delete cascade` are gone.
+ */
+export function registerAfterAccountDeleted(fn: AfterAccountDeleted): void {
+  afterAccountDeletedHooks.push(fn);
+}
+
+/**
+ * Deletes an account for good. Sessions, password and every member table go
+ * with the user row by `on delete cascade`, so the account is signed out on
+ * every device at once.
+ */
+export async function deleteUserAccount(userId: string, handle: Db | Tx = db): Promise<void> {
+  await handle.transaction(async (tx) => {
+    await tx.delete(user).where(eq(user.id, userId));
+    for (const hook of afterAccountDeletedHooks) await hook(tx, { userId });
+  });
+}

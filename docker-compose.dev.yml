@@ -1,10 +1,12 @@
-# Local development database. Disposable: safe to destroy and recreate.
+# Local development database and mail catcher. Disposable: safe to destroy and recreate.
 #
 #   docker compose -f docker-compose.dev.yml up -d --wait
 #   docker compose -f docker-compose.dev.yml down -v   # -v also drops the data
 #
 # Then in your local .env:
 #   DATABASE_URL=postgresql://julskitchen:julskitchen@127.0.0.1:5432/julskitchen
+#   SMTP_HOST=127.0.0.1, SMTP_PORT=1025, SMTP_SECURE=false
+# Every mail the dev server sends lands in Mailpit: http://localhost:8025
 services:
   postgres:
     image: postgres:18-alpine
@@ -23,6 +25,21 @@ services:
       - julskitchen-pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U julskitchen -d julskitchen"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: julskitchen-mailpit-dev
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
       interval: 5s
       timeout: 5s
       retries: 10

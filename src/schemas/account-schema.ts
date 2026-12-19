@@ -1,0 +1,27 @@
+import { z } from 'zod';
+
+/** Global Constraint: passwords have at least 10 characters. */
+export const PASSWORD_MIN_LENGTH = 10;
+
+export const emailSchema = z.email('Bitte gib eine gültige E-Mail-Adresse ein.');
+
+export const newPasswordSchema = z.string().min(PASSWORD_MIN_LENGTH, `Dein Passwort braucht mindestens ${PASSWORD_MIN_LENGTH} Zeichen.`);
+
+const passwordSchema = z.string().min(1, 'Bitte gib dein Passwort ein.');
+
+export const registerSchema = z.object({
+  email: emailSchema,
+  password: newPasswordSchema,
+  /** The honeypot: hidden from people, so only a bot fills it. */
+  website: z.string(),
+});
+
+export const signInSchema = z.object({ email: emailSchema, password: passwordSchema });
+
+export const emailOnlySchema = z.object({ email: emailSchema });
+
+export const resetPasswordSchema = z.object({ password: newPasswordSchema });
+
+export const changePasswordSchema = z.object({ currentPassword: passwordSchema, newPassword: newPasswordSchema });
+
+export const deleteAccountSchema = z.object({ password: passwordSchema });

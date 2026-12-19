@@ -29,8 +29,9 @@ Chromium (`bun run test:e2e:install`). No `.env`, no dev database, no dev server
 4. Builds the production `Dockerfile` from the working tree as `julskitchen:e2e`.
 5. Starts Postgres 18, RustFS and Mailpit (`docker-compose.e2e.yml`), creates the media bucket (anonymous read) and the private backup bucket.
 6. Starts the app. Its entrypoint applies the migrations, as in a deployment, and the runner waits for `/api/health`.
-7. Runs Playwright with the stack described in `E2E_*` env vars (`stack-env.ts`).
-8. Removes the stack and its volumes (`down -v`), also after a failure, Ctrl-C or SIGTERM. The image and build cache stay.
+7. Creates the author with `auth:create-author` inside the app container, the password piped in as an operator would type it.
+8. Runs Playwright with the stack described in `E2E_*` env vars (`stack-env.ts`).
+9. Removes the stack and its volumes (`down -v`), also after a failure, Ctrl-C or SIGTERM. The image and build cache stay.
 
 The run exits with Playwright's exit code. Reports, traces, screenshots and
 videos stay in `playwright-report/` and `test-results/` after the stack is gone.
@@ -43,10 +44,15 @@ Import `test` from `fixtures/test.ts`, not from `@playwright/test`. It provides:
 | --- | --- |
 | `page`, `context`, `request` | Playwright's own, signed out |
 | `emptyPage` | A signed-out page in its own context and address |
+| `authorPage` | Signed in as the author the runner created |
+| `memberPage` | Signed in as this worker's own member, registered and confirmed through the real forms. Never sign it out or delete it |
 | `bucket` | `{ client, name, backupName }`: an S3 client on the stack's RustFS and both bucket names |
 | `db` | Drizzle on the stack's Postgres, for reads and the few writes no screen can make |
 | `mailbox` | Mailpit: `latestTo(address)` waits for the newest mail to an address, `extractLink(mail)` returns its first link |
-| `stack` | The `E2E_*` values (base URL, CDN URL, Mailpit URL, …) |
+| `stack` | The `E2E_*` values (base URL, CDN URL, Mailpit URL, the author's credentials, the app container, …) |
+
+`fixtures/accounts.ts` has the helpers for specs about accounts: `uniqueEmail`, `register`,
+`registerAndVerify(page, mailbox, email)`, `followMailLink` and `signIn`.
 
 - Specs that change data only assert on items they created, found by a prefix unique to the test.
 - Every browser and API context sends its own random `x-forwarded-for`, which the stack

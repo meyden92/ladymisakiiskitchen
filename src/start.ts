@@ -1,5 +1,5 @@
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start';
-import { errorMappingMiddleware } from '@/server/middleware/error-mapping';
+import { errorMappingMiddleware, errorStatusFnMiddleware } from '@/server/middleware/error-mapping';
 import { loggingFnMiddleware, loggingRequestMiddleware } from '@/server/middleware/logging';
 
 const csrfMiddleware = createCsrfMiddleware({
@@ -8,5 +8,5 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [loggingRequestMiddleware, csrfMiddleware, errorMappingMiddleware],
-  functionMiddleware: [loggingFnMiddleware],
+  functionMiddleware: [loggingFnMiddleware, errorStatusFnMiddleware],
 }));

@@ -161,6 +161,7 @@ const s3Endpoint = `http://127.0.0.1:${s3Port}`;
 const databaseUrl = `postgresql://julskitchen:julskitchen@127.0.0.1:${postgresPort}/julskitchen`;
 const mailpitUrl = `http://127.0.0.1:${mailpitPort}`;
 const s3Credentials = { accessKeyId: secret(10), secretAccessKey: secret(20) };
+const author = { email: 'jul@julskitchen.test', password: secret(12) };
 
 /** Interpolated into docker-compose.e2e.yml. */
 const composeEnv: Record<string, string> = {
@@ -187,6 +188,10 @@ const playwrightEnv: StackEnv = {
   E2E_S3_BACKUP_BUCKET: BACKUP_BUCKET,
   E2E_CDN_URL: `http://host.docker.internal:${s3Port}/${BUCKET}`,
   E2E_MAILPIT_URL: mailpitUrl,
+  E2E_AUTHOR_EMAIL: author.email,
+  E2E_AUTHOR_PASSWORD: author.password,
+  // Compose's default container name for the one `app` replica.
+  E2E_APP_CONTAINER: `${project}-app-1`,
 };
 
 const compose = (...args: string[]) => ['docker', 'compose', '--env-file', '/dev/null', '-f', COMPOSE_FILE, '-p', project, ...args];
@@ -229,6 +234,15 @@ async function waitForHealth(): Promise<void> {
   throw new Error(`${baseUrl}/api/health did not answer within ${HEALTH_TIMEOUT_MS / 1000}s`);
 }
 
+/** The operator's first-run path: `auth:create-author` inside the app container, the password piped in. */
+async function createAuthor(): Promise<void> {
+  await runOrThrow(compose('exec', '-T', 'app', 'bun', 'run', 'auth:create-author', author.email), {
+    env: composeEnv,
+    stdin: `${author.password}\n${author.password}\n`,
+    quiet: true,
+  });
+}
+
 let teardown: Promise<void> | undefined;
 
 /** Idempotent: the main flow and a signal handler may both ask for it. */
@@ -267,6 +281,9 @@ try {
   log('migrate: starting the app, whose entrypoint applies the migrations');
   await runOrThrow(compose('up', '-d', '--no-build', 'app'), { env: composeEnv });
   await waitForHealth();
+
+  log('seed: creating the author through auth:create-author');
+  await createAuthor();
 
   log(
     `stack up\n  app       ${baseUrl}\n  postgres  ${databaseUrl}\n  rustfs    ${s3Endpoint} (buckets ${BUCKET}, ${BACKUP_BUCKET})\n  mailpit   ${mailpitUrl}`,

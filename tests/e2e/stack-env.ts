@@ -21,6 +21,11 @@ export const STACK_ENV_KEYS = [
   'E2E_CDN_URL',
   /** Mailpit's API on its published port, `http://127.0.0.1:<port>`, for the `mailbox` fixture. */
   'E2E_MAILPIT_URL',
+  /** The author the runner created through `auth:create-author`, for the `authorPage` fixture. */
+  'E2E_AUTHOR_EMAIL',
+  'E2E_AUTHOR_PASSWORD',
+  /** The app's container, for specs that run a maintenance script in it (`docker exec`). */
+  'E2E_APP_CONTAINER',
 ] as const;
 
 export type StackEnvKey = (typeof STACK_ENV_KEYS)[number];

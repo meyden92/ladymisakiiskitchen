@@ -48,3 +48,23 @@ export const errorMappingMiddleware = createMiddleware({ type: 'request' }).serv
     });
   }
 });
+
+/**
+ * Server functions answer in-band: Start serializes a thrown error into the
+ * response body, so `errorMappingMiddleware` above never sees it and the call
+ * would answer 200. This gives a refused call the same status (and
+ * `Retry-After`) on the wire; the client still rethrows the error itself.
+ */
+export const errorStatusFnMiddleware = createMiddleware({ type: 'function' }).server(async ({ next }) => {
+  try {
+    return await next();
+  } catch (err) {
+    const mapped = payloadFor(err);
+    if (mapped) {
+      const { setResponseHeader, setResponseStatus } = await import('@tanstack/react-start/server');
+      setResponseStatus(mapped.status);
+      for (const [name, value] of Object.entries(mapped.headers ?? {})) setResponseHeader(name, value);
+    }
+    throw err;
+  }
+});
