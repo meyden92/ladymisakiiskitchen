@@ -5,14 +5,17 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { authClient } from '@/libs/auth/auth-client';
 import styles from './HeaderAccountSlot.module.css';
 
-/** The sign-in area at the right of the header: sign-in links for a visitor, the account menu once signed in. */
+/**
+ * The sign-in area at the right of the header: sign-in links for a visitor
+ * (from 48rem; narrower, they sit in the menu sheet), the account menu once signed in.
+ */
 function HeaderAccountSlot() {
   const { session } = useRouteContext({ from: '__root__' });
   const navigate = useNavigate();
 
   if (!session) {
     return (
-      <div className={styles.root}>
+      <div className={styles.visitor}>
         <Link
           to="/anmelden"
           className={buttonVariants({ variant: 'ghost', size: 'sm' })}

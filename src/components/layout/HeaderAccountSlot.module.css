@@ -4,4 +4,17 @@
     align-items: center;
     gap: var(--space-2);
   }
+
+  /* Too wide beside the logo on a phone; there the menu sheet offers the same links. */
+  .visitor {
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 48rem) {
+    .visitor {
+      display: flex;
+    }
+  }
 }

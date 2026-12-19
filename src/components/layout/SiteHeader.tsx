@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouteContext } from '@tanstack/react-router';
 import { MenuIcon } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -6,8 +6,9 @@ import { HeaderAccountSlot } from './HeaderAccountSlot';
 import { MAIN_NAV } from './nav-links';
 import styles from './SiteHeader.module.css';
 
-/** Logo, wordmark and navigation: a bar on the desktop, a menu (sheet) on a phone. */
+/** Logo, wordmark and navigation: a bar on the desktop, a menu (sheet) on a phone, which also offers a visitor sign-in. */
 function SiteHeader() {
+  const { session } = useRouteContext({ from: '__root__' });
   return (
     <header
       className={styles.root}
@@ -74,6 +75,22 @@ function SiteHeader() {
                   {item.label}
                 </a>
               ))}
+              {!session && (
+                <>
+                  <a
+                    href="/anmelden"
+                    className={styles.link}
+                  >
+                    Anmelden
+                  </a>
+                  <a
+                    href="/registrieren"
+                    className={styles.link}
+                  >
+                    Registrieren
+                  </a>
+                </>
+              )}
             </nav>
           </SheetContent>
         </Sheet>

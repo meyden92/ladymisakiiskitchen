@@ -189,7 +189,9 @@ test('without Wake Lock support the cook mode switch is missing and nothing fail
   });
 
   await page.goto(`/rezepte/${slug}`);
-  await expect(page.getByRole('button', { name: 'Drucken' })).toBeVisible();
+  // The switch renders only after hydration; the stepper changing the URL proves React is running.
+  await stepServings(page, 'Mehr Portionen', 1);
+  await expect(page).toHaveURL(/[?&]portionen=5(&|$)/);
   await expect(page.getByRole('switch', { name: 'Kochmodus' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

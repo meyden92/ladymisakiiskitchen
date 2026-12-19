@@ -14,7 +14,6 @@ import { largestImageUrl } from '@/libs/images';
 import { nutritionPerServing } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
 import { difficultyLabel, formatMinutes, SERVINGS_RANGE, servingsLabel } from '@/libs/recipe';
-import { getRuntimeConfig } from '@/libs/runtime-config';
 import { getRecipeBySlug } from '@/server/fns/recipes';
 import styles from './$slug.module.css';
 
@@ -32,11 +31,11 @@ export const Route = createFileRoute('/rezepte/$slug')({
     const page = await context.queryClient.ensureQueryData(recipeQuery(params.slug));
     // Unknown, and drafts for everyone but the author.
     if (!page) throw notFound();
-    const { recipe, jsonLd } = page;
+    const { recipe, jsonLd, url } = page;
     return {
       title: recipe.title,
       summary: recipe.summary,
-      url: new URL(`/rezepte/${recipe.slug}`, getRuntimeConfig().siteUrl).toString(),
+      url,
       image: recipe.cover ? largestImageUrl(recipe.cover) : null,
       jsonLd,
     };

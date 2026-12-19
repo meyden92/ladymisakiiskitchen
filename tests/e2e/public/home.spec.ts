@@ -36,6 +36,17 @@ test('on a phone the navigation opens as a menu', async ({ page }) => {
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Rezepte' })).toBeVisible();
 });
 
+test('on a phone a visitor finds sign-in in the menu and the page does not scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await page.getByRole('banner').getByRole('button', { name: 'Menü' }).click();
+  const menu = page.getByRole('dialog');
+  await expect(menu.getByRole('link', { name: 'Anmelden' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Registrieren' })).toBeVisible();
+});
+
 test('the footer links to the legal pages', async ({ page }) => {
   await page.goto('/');
 

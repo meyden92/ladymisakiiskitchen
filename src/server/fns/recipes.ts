@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { insertIngredient } from '@/db/queries/ingredients';
 import * as recipes from '@/db/queries/recipes';
 import { getOptionalUser } from '@/libs/auth/guards';
+import { env } from '@/libs/env';
 import { UserFacingError } from '@/libs/errors';
 import { recipeJsonLd, recipeJsonLdExtras } from '@/libs/recipe-json-ld';
 import { idOnlySchema } from '@/schemas/catalog-schema';
@@ -16,7 +17,7 @@ export const listNewestRecipes = createServerFn({ method: 'GET' })
   .validator(z.object({ limit: z.number().int().min(1).max(48) }))
   .handler(({ data }) => recipes.listPublishedRecipeCards({ limit: data.limit, offset: 0 }));
 
-/** A recipe page's content and JSON-LD; drafts only for the author, everyone else gets null (the page answers 404). */
+/** A recipe page's content, JSON-LD and canonical URL; drafts only for the author, everyone else gets null (the page answers 404). */
 export const getRecipeBySlug = createServerFn({ method: 'GET' })
   .middleware(appMiddleware({ auth: 'none' }))
   .validator(z.object({ slug: z.string().min(1).max(200) }))
@@ -24,7 +25,11 @@ export const getRecipeBySlug = createServerFn({ method: 'GET' })
     const user = await getOptionalUser(getRequestHeaders());
     const recipe = await recipes.getRecipeView({ slug: data.slug, includeDrafts: user?.role === 'author' });
     if (!recipe) return null;
-    return { recipe, jsonLd: recipeJsonLd(recipe, await recipeJsonLdExtras(recipe)) };
+    return {
+      recipe,
+      jsonLd: recipeJsonLd(recipe, await recipeJsonLdExtras(recipe)),
+      url: new URL(`/rezepte/${recipe.slug}`, env.BETTER_AUTH_URL).toString(),
+    };
   });
 
 /** Every recipe for the author's list. */
