@@ -1,0 +1,64 @@
+@layer components {
+  .root {
+    display: block;
+    width: 100%;
+    min-height: var(--space-16);
+    /* Grows with its content instead of scrolling inside a fixed box. */
+    field-sizing: content;
+    resize: none;
+    padding: var(--space-3);
+    border: 1px solid color-mix(in oklab, var(--color-text-muted) 45%, var(--color-border));
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    box-shadow: var(--shadow-sm);
+    outline: none;
+    transition:
+      background-color 200ms ease-out,
+      border-color 200ms ease-out,
+      color 200ms ease-out,
+      box-shadow 200ms ease-out,
+      transform 200ms ease-out;
+
+    @media (width >= 768px) {
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+    }
+
+    &::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    &:hover {
+      border-color: var(--color-text-muted);
+      background-color: var(--color-surface-raised);
+    }
+
+    &:focus-visible {
+      transform: translateY(-1px);
+      border-color: var(--color-secondary);
+      background-color: var(--color-bg);
+      box-shadow:
+        var(--shadow-md),
+        0 0 0 2px color-mix(in oklab, var(--color-secondary) 35%, transparent);
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--color-strawberry);
+
+      &:focus-visible {
+        box-shadow:
+          var(--shadow-md),
+          0 0 0 2px color-mix(in oklab, var(--color-strawberry) 35%, transparent);
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+}

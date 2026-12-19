@@ -1,0 +1,282 @@
+/**
+ * `bun run test:e2e [-- <playwright args>]`: builds the production image from
+ * the working tree, starts it in a disposable Compose stack (Postgres, RustFS,
+ * Mailpit, app), runs Playwright against it and removes the stack and its
+ * volumes, whether the run passed, failed or was interrupted. The images and
+ * the build cache are kept. See luna's ADR 0006 and tests/e2e/README.md.
+ *
+ * Never reads `.env`: package.json runs this with `bun --no-env-file`, and
+ * Compose gets `--env-file /dev/null`. Exits with Playwright's exit code.
+ */
+import { randomBytes } from 'node:crypto';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { resolve } from 'node:path';
+import { CreateBucketCommand, PutBucketCorsCommand, PutBucketPolicyCommand, S3Client } from '@aws-sdk/client-s3';
+import { S3_REGION, type StackEnv } from '../../tests/e2e/stack-env';
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const COMPOSE_FILE = resolve(ROOT, 'docker-compose.e2e.yml');
+const PROJECT_PREFIX = 'julskitchen-e2e-';
+const BUCKET = 'julskitchen-e2e-media';
+const BACKUP_BUCKET = 'julskitchen-e2e-backups';
+const HEALTH_TIMEOUT_MS = 120_000;
+/** One run per checkout: runs share test-results/ and playwright-report/, so a second one would clobber the first. */
+const LOCK_FILE = resolve(ROOT, 'tests/e2e/.run.lock');
+
+/** Carries this runner's PID, so a later sweep can tell a live stack from a leftover. */
+const project = `${PROJECT_PREFIX}${process.pid}-${randomBytes(4).toString('hex')}`;
+
+/** The child in the foreground, so a signal can be forwarded to it. */
+let current: ReturnType<typeof Bun.spawn> | undefined;
+
+function log(message: string): void {
+  console.log(`\x1b[36m[e2e]\x1b[0m ${message}`);
+}
+
+/** Runs a command with inherited stdio and resolves with its exit code. */
+async function run(cmd: string[], opts: { env?: Record<string, string>; stdin?: string; quiet?: boolean } = {}): Promise<number> {
+  const child = Bun.spawn(cmd, {
+    cwd: ROOT,
+    env: { ...process.env, ...opts.env },
+    stdin: opts.stdin === undefined ? 'inherit' : new TextEncoder().encode(opts.stdin),
+    stdout: opts.quiet ? 'ignore' : 'inherit',
+    stderr: 'inherit',
+  });
+  current = child;
+  const code = await child.exited;
+  current = undefined;
+  return code;
+}
+
+async function runOrThrow(cmd: string[], opts?: Parameters<typeof run>[1]): Promise<void> {
+  const code = await run(cmd, opts);
+  if (code !== 0) throw new Error(`\`${cmd.join(' ')}\` exited with ${code}`);
+}
+
+/** Captures stdout of a short docker query. */
+async function output(cmd: string[]): Promise<string> {
+  const child = Bun.spawn(cmd, { cwd: ROOT, stdout: 'pipe', stderr: 'inherit' });
+  const text = await new Response(child.stdout).text();
+  await child.exited;
+  return text;
+}
+
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    // EPERM: the process exists but belongs to someone else.
+    // `as`: process.kill throws only Node system errors.
+    return (error as NodeJS.ErrnoException).code !== 'ESRCH';
+  }
+}
+
+/** True while the runner that owns `name` is alive; another run's stack is not a leftover. */
+function ownerAlive(name: string): boolean {
+  const pid = Number(name.slice(PROJECT_PREFIX.length).split('-')[0]);
+  return !Number.isInteger(pid) || pid <= 0 || pidAlive(pid);
+}
+
+/** Exits if another run in this checkout is still alive; otherwise takes the lock until this process exits. */
+function lockCheckout(): void {
+  try {
+    writeFileSync(LOCK_FILE, String(process.pid), { flag: 'wx' });
+  } catch (error) {
+    // `as`: writeFileSync throws only Node system errors.
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    const holder = Number(readFileSync(LOCK_FILE, 'utf8'));
+    if (Number.isInteger(holder) && holder > 0 && pidAlive(holder)) {
+      console.error(`Another e2e run (pid ${holder}) is using this checkout. Wait for it, or run from a separate worktree.`);
+      process.exit(1);
+    }
+    // Left by a run that died without its exit handler.
+    writeFileSync(LOCK_FILE, String(process.pid));
+  }
+  process.on('exit', () => rmSync(LOCK_FILE, { force: true }));
+}
+
+/**
+ * Removes every resource left by an earlier run that never reached its own
+ * teardown (`kill -9`, a sleeping laptop), skipping stacks whose runner is still
+ * alive. Goes by the Compose project label rather than `docker compose down`,
+ * which would need that run's env.
+ */
+async function sweepLeftovers(): Promise<void> {
+  const kinds = [
+    { list: ['docker', 'ps', '-a'], id: '{{.ID}}', remove: ['docker', 'rm', '-f', '-v'] },
+    { list: ['docker', 'volume', 'ls'], id: '{{.Name}}', remove: ['docker', 'volume', 'rm', '-f'] },
+    { list: ['docker', 'network', 'ls'], id: '{{.ID}}', remove: ['docker', 'network', 'rm'] },
+  ];
+  for (const { list, id: idField, remove } of kinds) {
+    const lines = await output([
+      ...list,
+      '--filter',
+      'label=com.docker.compose.project',
+      '--format',
+      `${idField} {{.Label "com.docker.compose.project"}}`,
+    ]);
+    const ids = lines
+      .split('\n')
+      .map((line) => line.trim().split(' '))
+      .filter(([id, name]) => id && name?.startsWith(PROJECT_PREFIX) && !ownerAlive(name))
+      // `!`: the filter above kept only lines with an id.
+      .map(([id]) => id!);
+    if (ids.length > 0) {
+      log(`sweeping ${ids.length} leftover ${list[1] === 'ps' ? 'container' : list[1]}(s)`);
+      await run([...remove, ...ids], { quiet: true });
+    }
+  }
+}
+
+/** Asks the OS for distinct free ports by binding port 0, then releases them. */
+async function freePorts(count: number): Promise<number[]> {
+  const servers = await Promise.all(
+    Array.from(
+      { length: count },
+      () =>
+        new Promise<ReturnType<typeof createServer>>((done, fail) => {
+          const server = createServer();
+          server.once('error', fail);
+          server.listen(0, '127.0.0.1', () => done(server));
+        }),
+    ),
+  );
+  const ports = servers.map((server) => {
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('Could not read a free port');
+    return address.port;
+  });
+  await Promise.all(servers.map((server) => new Promise((done) => server.close(done))));
+  return ports;
+}
+
+const secret = (bytes: number) => randomBytes(bytes).toString('hex');
+
+// `as`: freePorts returns exactly as many ports as asked for.
+const [appPort, postgresPort, s3Port, mailpitPort] = (await freePorts(4)) as [number, number, number, number];
+const baseUrl = `http://localhost:${appPort}`;
+const s3Endpoint = `http://127.0.0.1:${s3Port}`;
+const databaseUrl = `postgresql://julskitchen:julskitchen@127.0.0.1:${postgresPort}/julskitchen`;
+const mailpitUrl = `http://127.0.0.1:${mailpitPort}`;
+const s3Credentials = { accessKeyId: secret(10), secretAccessKey: secret(20) };
+
+/** Interpolated into docker-compose.e2e.yml. */
+const composeEnv: Record<string, string> = {
+  E2E_APP_PORT: String(appPort),
+  E2E_POSTGRES_PORT: String(postgresPort),
+  E2E_S3_PORT: String(s3Port),
+  E2E_MAILPIT_PORT: String(mailpitPort),
+  E2E_S3_BUCKET: BUCKET,
+  E2E_S3_BACKUP_BUCKET: BACKUP_BUCKET,
+  E2E_S3_ACCESS_KEY_ID: s3Credentials.accessKeyId,
+  E2E_S3_SECRET_ACCESS_KEY: s3Credentials.secretAccessKey,
+  E2E_BETTER_AUTH_SECRET: secret(32),
+  E2E_BUILD_COMMIT: (await output(['git', 'rev-parse', 'HEAD'])).trim() || 'unknown',
+};
+
+/** Handed to Playwright; read by tests/e2e/stack-env.ts. */
+const playwrightEnv: StackEnv = {
+  E2E_BASE_URL: baseUrl,
+  E2E_DATABASE_URL: databaseUrl,
+  E2E_S3_ENDPOINT: s3Endpoint,
+  E2E_S3_ACCESS_KEY_ID: s3Credentials.accessKeyId,
+  E2E_S3_SECRET_ACCESS_KEY: s3Credentials.secretAccessKey,
+  E2E_S3_BUCKET: BUCKET,
+  E2E_S3_BACKUP_BUCKET: BACKUP_BUCKET,
+  E2E_CDN_URL: `http://host.docker.internal:${s3Port}/${BUCKET}`,
+  E2E_MAILPIT_URL: mailpitUrl,
+};
+
+const compose = (...args: string[]) => ['docker', 'compose', '--env-file', '/dev/null', '-f', COMPOSE_FILE, '-p', project, ...args];
+
+/**
+ * Creates both buckets as production has them: the media bucket with an
+ * anonymous-read policy (photos are served straight from CDN_URL) and a CORS
+ * rule, the backup bucket private.
+ */
+async function createBuckets(): Promise<void> {
+  const s3 = new S3Client({ endpoint: s3Endpoint, region: S3_REGION, forcePathStyle: true, credentials: s3Credentials });
+  await s3.send(new CreateBucketCommand({ Bucket: BUCKET }));
+  await s3.send(new CreateBucketCommand({ Bucket: BACKUP_BUCKET }));
+  const policy = {
+    Version: '2012-10-17',
+    Statement: [{ Effect: 'Allow', Principal: { AWS: ['*'] }, Action: ['s3:GetObject'], Resource: [`arn:aws:s3:::${BUCKET}/*`] }],
+  };
+  await s3.send(new PutBucketPolicyCommand({ Bucket: BUCKET, Policy: JSON.stringify(policy) }));
+  await s3.send(
+    new PutBucketCorsCommand({
+      Bucket: BUCKET,
+      CORSConfiguration: { CORSRules: [{ AllowedOrigins: ['*'], AllowedMethods: ['GET', 'HEAD'], AllowedHeaders: ['*'] }] },
+    }),
+  );
+  s3.destroy();
+}
+
+async function waitForHealth(): Promise<void> {
+  const deadline = Date.now() + HEALTH_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${baseUrl}/api/health`);
+      if (response.ok) return;
+    } catch {
+      // Not listening yet: the entrypoint is still migrating.
+    }
+    await Bun.sleep(500);
+  }
+  await run(compose('logs', 'app'));
+  throw new Error(`${baseUrl}/api/health did not answer within ${HEALTH_TIMEOUT_MS / 1000}s`);
+}
+
+let teardown: Promise<void> | undefined;
+
+/** Idempotent: the main flow and a signal handler may both ask for it. */
+function tearDown(): Promise<void> {
+  teardown ??= (async () => {
+    log(`teardown: removing ${project} and its volumes`);
+    await run(compose('down', '-v', '--remove-orphans'), { env: composeEnv, quiet: true });
+  })();
+  return teardown;
+}
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, async () => {
+    log(`${signal} received`);
+    // Once teardown runs, `current` is `compose down` itself: let it finish.
+    if (!teardown) current?.kill(signal);
+    await tearDown();
+    process.exit(signal === 'SIGINT' ? 130 : 143);
+  });
+}
+
+lockCheckout();
+
+let exitCode = 1;
+try {
+  log('sweeping leftover stacks');
+  await sweepLeftovers();
+
+  log(`build: julskitchen:e2e from the working tree (project ${project})`);
+  await runOrThrow(compose('build', 'app'), { env: composeEnv });
+
+  log('start: postgres, rustfs and mailpit');
+  await runOrThrow(compose('up', '-d', '--wait', 'postgres', 'rustfs', 'mailpit'), { env: composeEnv });
+  await createBuckets();
+
+  log('migrate: starting the app, whose entrypoint applies the migrations');
+  await runOrThrow(compose('up', '-d', '--no-build', 'app'), { env: composeEnv });
+  await waitForHealth();
+
+  log(
+    `stack up\n  app       ${baseUrl}\n  postgres  ${databaseUrl}\n  rustfs    ${s3Endpoint} (buckets ${BUCKET}, ${BACKUP_BUCKET})\n  mailpit   ${mailpitUrl}`,
+  );
+  log(`test: playwright test ${process.argv.slice(2).join(' ')}`);
+  exitCode = await run(['bunx', 'playwright', 'test', ...process.argv.slice(2)], { env: playwrightEnv });
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+} finally {
+  await tearDown();
+}
+log(`done (exit ${exitCode})`);
+process.exit(exitCode);

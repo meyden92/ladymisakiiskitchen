@@ -1,2 +1,30 @@
 # Personal meyden-devflow skill rules stay on this machine
 .claude/skill-context/**/*.local.md
+.claude/settings.local.json
+
+# dependencies
+/node_modules
+
+# testing
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+tests/e2e/.run.lock
+
+# misc
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# local env files
+.env
+.env*.local
+
+# TanStack Router auto-generated tree
+src/routeTree.gen.ts
+
+# Vite/Nitro build output
+.output/
+.nitro/
+.tanstack/

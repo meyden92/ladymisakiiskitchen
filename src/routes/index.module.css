@@ -1,0 +1,18 @@
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .title {
+    font-size: var(--text-4xl);
+    line-height: var(--leading-4xl);
+  }
+
+  .lead {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    color: var(--color-text-muted);
+  }
+}
