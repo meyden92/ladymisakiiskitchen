@@ -37,14 +37,16 @@ test('the author creates, sorts, renames and deletes categories', async ({ autho
     (async () => {
       const handle = ours.filter({ hasText: second }).getByRole('button', { name: 'Ziehen zum Sortieren' });
       await handle.focus();
-      // dnd-kit announces each step in its live region; the next key waits for it.
-      const announcement = page.getByRole('status').filter({ hasText: /draggable item/i });
+      // The list announces each step in its live region; the next key waits for it.
+      const announcement = page.getByRole('status').filter({ hasText: `„${second}“` });
       await page.keyboard.press('Space');
-      await expect(announcement).toContainText(/picked up|moved over/i);
+      const position = new RegExp(`„${second}“ (aufgenommen, Position|ist jetzt auf Position) (\\d+) von \\d+\\.`);
+      await expect(announcement).toHaveText(position);
+      const from = Number(position.exec((await announcement.textContent()) ?? '')?.[2]);
       await page.keyboard.press('ArrowUp');
-      // Moved over another item's area, not its own.
-      await expect(announcement).toContainText(/item (\S+) was moved over droppable area (?!\1\.)/i);
+      await expect(announcement).toHaveText(new RegExp(`„${second}“ ist jetzt auf Position ${from - 1} von \\d+\\.`));
       await page.keyboard.press('Space');
+      await expect(announcement).toHaveText(new RegExp(`„${second}“ abgelegt auf Position ${from - 1} von \\d+\\.`));
     })(),
   ]);
   expect(saved.status()).toBe(200);

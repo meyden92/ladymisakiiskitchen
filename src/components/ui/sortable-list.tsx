@@ -1,4 +1,14 @@
-import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import {
+  type Announcements,
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  type UniqueIdentifier,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
@@ -6,20 +16,38 @@ import type * as React from 'react';
 import { cn } from '@/libs/utils';
 import styles from './sortable-list.module.css';
 
+const SCREEN_READER_INSTRUCTIONS = {
+  draggable:
+    'Drück die Leertaste, um den Eintrag aufzunehmen. Verschieb ihn mit den Pfeiltasten, leg ihn mit der Leertaste ab oder brich mit Escape ab.',
+};
+
+/** What the screen reader hears at each step, naming the item by `label` and its place in the list. */
+function germanAnnouncements(ids: string[], label: (id: UniqueIdentifier) => string): Announcements {
+  const place = (id: UniqueIdentifier | undefined) => `Position ${ids.indexOf(String(id)) + 1} von ${ids.length}`;
+  return {
+    onDragStart: ({ active }) => `„${label(active.id)}“ aufgenommen, ${place(active.id)}.`,
+    onDragOver: ({ active, over }) => (over ? `„${label(active.id)}“ ist jetzt auf ${place(over.id)}.` : undefined),
+    onDragEnd: ({ active, over }) => `„${label(active.id)}“ abgelegt auf ${place(over?.id ?? active.id)}.`,
+    onDragCancel: ({ active }) => `Sortieren abgebrochen. „${label(active.id)}“ bleibt auf ${place(active.id)}.`,
+  };
+}
+
 /**
  * A vertical list the user reorders by dragging each item's handle, or with
  * the keyboard (focus the handle, Space, arrows, Space). `onReorder` gets the
- * items in their new order.
+ * items in their new order; `getLabel` names an item to screen readers.
  */
 function SortableList<T>({
   items,
   getId,
+  getLabel,
   onReorder,
   renderItem,
   className,
 }: {
   items: T[];
   getId: (item: T) => string;
+  getLabel: (item: T) => string;
   onReorder: (items: T[]) => void;
   /** Place `handle` where the item should be grabbed. */
   renderItem: (item: T, handle: React.ReactNode) => React.ReactNode;
@@ -27,6 +55,10 @@ function SortableList<T>({
 }) {
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const ids = items.map(getId);
+  const labelOf = (id: UniqueIdentifier) => {
+    const item = items[ids.indexOf(String(id))];
+    return item === undefined ? '' : getLabel(item);
+  };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
@@ -38,6 +70,7 @@ function SortableList<T>({
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={onDragEnd}
+      accessibility={{ announcements: germanAnnouncements(ids, labelOf), screenReaderInstructions: SCREEN_READER_INSTRUCTIONS }}
     >
       <SortableContext
         items={ids}

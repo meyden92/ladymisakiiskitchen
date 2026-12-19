@@ -39,6 +39,7 @@ function CategoriesPage() {
       <SortableList
         items={order}
         getId={(entry) => entry.id}
+        getLabel={(entry) => entry.name}
         onReorder={async (next) => {
           setOrder(next);
           try {

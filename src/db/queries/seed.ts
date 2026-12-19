@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import type { IngredientInput } from '@/schemas/catalog-schema';
-import { db } from '../client';
-import { category, ingredient } from '../schema';
+import { db, type Tx } from '../client';
+import { category, ingredient, type SeedKind, seedEntry } from '../schema';
 import { detailColumns, replaceUnitWeights } from './ingredients';
 import { saveCategoryEntry } from './taxonomy';
 
@@ -13,20 +13,36 @@ export type SeedIngredient = Pick<IngredientInput, 'name' | 'aisle'> & {
   fdcId?: number;
 };
 
-export type SeedReport = { categoriesAdded: number; ingredientsAdded: number; ingredientsUpdated: number; ingredientsKeptManual: number };
+export type SeedReport = { categoriesAdded: number; ingredientsAdded: number; ingredientsUpdated: number; ingredientsLeftAlone: number };
+
+/** Records the entry as applied; true when it was applied before. */
+async function markApplied(kind: SeedKind, name: string, tx: Tx): Promise<boolean> {
+  const inserted = await tx
+    .insert(seedEntry)
+    .values({ kind, name: name.toLowerCase() })
+    .onConflictDoNothing()
+    .returning({ name: seedEntry.name });
+  return inserted.length === 0;
+}
 
 /**
  * Brings the default categories and the starter catalogue into the database,
  * matched by name (ignoring case), so running it again changes nothing.
+ *
+ * Each entry is inserted at most once in the database's life (`seed_entry`
+ * remembers it): an entry the author deleted, merged away or renamed is not
+ * brought back. Later runs only refresh a seeded ingredient still under its
+ * seeded name and never one the author changed (`source = 'manual'`).
  * Missing categories are appended to the order; existing ones stay as the
- * author arranged them. A seeded ingredient is refreshed from the file; one
- * the author changed (`source = 'manual'`) is never touched.
+ * author arranged them.
  */
 export async function seedCatalog(categoryNames: string[], ingredients: SeedIngredient[]): Promise<SeedReport> {
   return db.transaction(async (tx) => {
-    const report: SeedReport = { categoriesAdded: 0, ingredientsAdded: 0, ingredientsUpdated: 0, ingredientsKeptManual: 0 };
+    const report: SeedReport = { categoriesAdded: 0, ingredientsAdded: 0, ingredientsUpdated: 0, ingredientsLeftAlone: 0 };
 
     for (const name of categoryNames) {
+      const appliedBefore = await markApplied('category', name, tx);
+      if (appliedBefore) continue;
       const [existing] = await tx
         .select({ id: category.id })
         .from(category)
@@ -44,13 +60,14 @@ export async function seedCatalog(categoryNames: string[], ingredients: SeedIngr
         source: 'usda' as const,
         ...detailColumns(entry),
       };
+      const appliedBefore = await markApplied('ingredient', entry.name, tx);
       const [existing] = await tx
         .select({ id: ingredient.id, source: ingredient.source })
         .from(ingredient)
         .where(eq(sql`lower(${ingredient.name})`, entry.name.toLowerCase()));
 
-      if (existing?.source === 'manual') {
-        report.ingredientsKeptManual++;
+      if (existing?.source === 'manual' || (!existing && appliedBefore)) {
+        report.ingredientsLeftAlone++;
         continue;
       }
       const id = existing?.id ?? crypto.randomUUID();

@@ -40,7 +40,7 @@ async function main() {
   const report = await seedCatalog(categories, ingredients);
   console.log(
     `✔ Seed: ${report.categoriesAdded} Kategorien neu, ${report.ingredientsAdded} Zutaten neu, ` +
-      `${report.ingredientsUpdated} aktualisiert, ${report.ingredientsKeptManual} von der Autorin geändert und übersprungen.`,
+      `${report.ingredientsUpdated} aktualisiert, ${report.ingredientsLeftAlone} von der Autorin geändert, gelöscht oder umbenannt und übersprungen.`,
   );
   process.exit(0);
 }

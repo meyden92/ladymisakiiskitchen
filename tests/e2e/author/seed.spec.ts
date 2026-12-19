@@ -18,8 +18,9 @@ async function occurrences(db: TestDb, table: typeof ingredient | typeof categor
   return Object.fromEntries(rows.map((row) => [row.name, row.n]));
 }
 
-// The runner seeded the stack once already; this run is the second.
-test('db:seed run again creates no duplicates and leaves the author’s changes alone', async ({ stack, db }) => {
+// The runner seeded the stack once already; this run is the second. The
+// seeded rows changed here are reserved for this spec.
+test('db:seed run again adds no duplicates and leaves the author’s changes alone', async ({ stack, db }) => {
   const ingredientNames = z
     .array(z.object({ name: z.string() }))
     .parse(readSeed('ingredients.json'))
@@ -28,15 +29,21 @@ test('db:seed run again creates no duplicates and leaves the author’s changes 
     .array(z.string())
     .parse(readSeed('categories.json'))
     .map((name) => name.toLowerCase());
-  const once = (names: string[]) => Object.fromEntries(names.map((name) => [name, 1]));
-  // Reserved for this spec: no other spec touches the seeded "Zimt".
+  // The author's edits, as her screens store them.
   await db.update(ingredient).set({ aisle: 'other', densityGPerMl: 9, source: 'manual' }).where(eq(ingredient.name, 'Zimt'));
+  await db.update(ingredient).set({ name: 'Waldhonig', source: 'manual' }).where(eq(ingredient.name, 'Honig'));
+  // Deleted, or merged into another ingredient, which deletes it as well.
+  await db.delete(ingredient).where(eq(ingredient.name, 'Orangensaft'));
+  await db.update(category).set({ name: 'Drinks', slug: 'drinks' }).where(eq(category.name, 'Getränk'));
+  await db.delete(category).where(eq(category.name, 'Snack'));
+  const gone = new Set(['honig', 'orangensaft', 'getränk', 'snack']);
+  const onceExcept = (names: string[]) => Object.fromEntries(names.filter((name) => !gone.has(name)).map((name) => [name, 1]));
 
   const result = spawnSync('docker', ['exec', stack.E2E_APP_CONTAINER, 'bun', 'run', 'db:seed'], { encoding: 'utf8' });
 
   expect(result.status, result.stderr).toBe(0);
-  expect(await occurrences(db, ingredient, ingredientNames)).toEqual(once(ingredientNames));
-  expect(await occurrences(db, category, categoryNames)).toEqual(once(categoryNames));
+  expect(await occurrences(db, ingredient, ingredientNames)).toEqual(onceExcept(ingredientNames));
+  expect(await occurrences(db, category, categoryNames)).toEqual(onceExcept(categoryNames));
   expect(
     await db
       .select({ aisle: ingredient.aisle, densityGPerMl: ingredient.densityGPerMl, source: ingredient.source })

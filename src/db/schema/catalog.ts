@@ -77,3 +77,20 @@ export const tag = pgTable(
   },
   (t) => [uniqueIndex('tag_name_lower_key').on(sql`lower(${t.name})`)],
 );
+
+export const SEED_KINDS = ['ingredient', 'category'] as const;
+export type SeedKind = (typeof SEED_KINDS)[number];
+
+/**
+ * Every seed entry `db:seed` has applied once, by kind and lower-cased name.
+ * A recorded entry is never inserted again, so what the author merged away,
+ * deleted or renamed stays that way.
+ */
+export const seedEntry = pgTable(
+  'seed_entry',
+  {
+    kind: text('kind').$type<SeedKind>().notNull(),
+    name: text('name').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.name] }), check('seed_entry_kind_check', sql`${t.kind} in (${literalList(SEED_KINDS)})`)],
+);
