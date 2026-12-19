@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
-import { VERIFIED_CALLBACK_PATH } from '@/libs/auth/paths';
-import { deleteAccountSchema, registerSchema } from '@/schemas/account-schema';
+import { RESET_PASSWORD_PATH, VERIFIED_CALLBACK_PATH } from '@/libs/auth/paths';
+import { deleteAccountSchema, emailOnlySchema, registerSchema } from '@/schemas/account-schema';
 import { userIdFromCtx } from '@/server/middleware/auth';
 import { appMiddleware } from '@/server/server-fn';
 
@@ -8,18 +8,38 @@ import { appMiddleware } from '@/server/server-fn';
  * Opens a member account and sends the confirmation mail. Answers the same
  * whether it created an account, found the address taken (better-auth sends
  * nothing then) or caught a bot in the honeypot, so no answer tells which
- * addresses have an account.
+ * addresses have an account. Only a confirmation mail that could not be sent
+ * is reported: the account exists then, and "send again" retries the mail.
  */
 export const registerMember = createServerFn({ method: 'POST' })
   // `auth.api` bypasses better-auth's limiter, so registration carries its own.
   .middleware(appMiddleware({ auth: 'none', rateLimit: { scope: 'register', windowMs: 60 * 60 * 1000, max: 3 } }))
   .validator(registerSchema)
+  .handler(async ({ data }): Promise<{ mail: 'sent' } | { mail: 'failed'; message: string }> => {
+    if (data.website !== '') return { mail: 'sent' };
+    const { auth, unsentMailDuring } = await import('@/libs/auth/auth');
+    const failure = await unsentMailDuring(() =>
+      auth.api.signUpEmail({
+        body: { email: data.email.toLowerCase(), password: data.password, name: '', callbackURL: VERIFIED_CALLBACK_PATH },
+      }),
+    );
+    return failure ? { mail: 'failed', message: failure.message } : { mail: 'sent' };
+  });
+
+/**
+ * Sends the link to set a new password. Answers the same whether or not the
+ * address has an account, unless the mail could not be sent.
+ */
+export const requestPasswordReset = createServerFn({ method: 'POST' })
+  // `auth.api` bypasses better-auth's limiter, so the request carries its own.
+  .middleware(appMiddleware({ auth: 'none', rateLimit: { scope: 'password-reset', windowMs: 60 * 60 * 1000, max: 3 } }))
+  .validator(emailOnlySchema)
   .handler(async ({ data }) => {
-    if (data.website !== '') return;
-    const { auth } = await import('@/libs/auth/auth');
-    await auth.api.signUpEmail({
-      body: { email: data.email.toLowerCase(), password: data.password, name: '', callbackURL: VERIFIED_CALLBACK_PATH },
-    });
+    const { auth, unsentMailDuring } = await import('@/libs/auth/auth');
+    const failure = await unsentMailDuring(() =>
+      auth.api.requestPasswordReset({ body: { email: data.email, redirectTo: RESET_PASSWORD_PATH } }),
+    );
+    if (failure) throw failure;
   });
 
 /** Deletes the signed-in account for good, after checking its password. */

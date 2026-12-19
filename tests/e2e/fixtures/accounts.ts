@@ -10,6 +10,17 @@ export function uniqueEmail(prefix: string): string {
   return `${prefix}-${randomUUID().slice(0, 8)}@julskitchen.test`;
 }
 
+/**
+ * An address the stack's Mailpit refuses (`MP_SMTP_ALLOWED_RECIPIENTS` takes
+ * only `@julskitchen.test`), so every mail to it fails as in an SMTP outage.
+ */
+export function undeliverableEmail(prefix: string): string {
+  return `${prefix}-${randomUUID().slice(0, 8)}@unzustellbar.test`;
+}
+
+/** The Mailer's message when a mail cannot be sent. */
+export const MAIL_FAILED = 'Die E-Mail konnte gerade nicht verschickt werden. Versuch es gleich noch einmal.';
+
 /** Fills and sends the registration form; resolves once the "check your inbox" page shows. */
 export async function register(page: Page, email: string, password = TEST_PASSWORD): Promise<void> {
   await page.goto('/registrieren');

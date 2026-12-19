@@ -7,12 +7,8 @@ import { SubmitButton } from '@/components/account/SubmitButton';
 import { FormWithSchema, InputField } from '@/components/ui/tanstack-form';
 import { authClient } from '@/libs/auth/auth-client';
 import { authErrorMessage, retryAfterTracker } from '@/libs/auth/auth-errors';
+import { safeRedirectPath } from '@/libs/auth/paths';
 import { signInSchema } from '@/schemas/account-schema';
-
-/** Only a path on this site: an absolute or protocol-relative URL would make the form an open redirect. */
-function safeRedirectPath(value: string | undefined): string {
-  return value?.startsWith('/') && !value.startsWith('//') ? value : '/';
-}
 
 export const Route = createFileRoute('/anmelden')({
   validateSearch: z.object({ redirect: z.string().optional() }),

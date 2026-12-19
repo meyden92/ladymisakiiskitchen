@@ -32,11 +32,18 @@ export class UserFacingError extends Error {
   }
 }
 
+/** The German "wait and retry" text for every rate limit, naming the waiting time when it is known. */
+export function rateLimitMessage(retryAfterSeconds: number | null): string {
+  if (retryAfterSeconds === null) return 'Zu viele Versuche. Bitte warte einen Moment und versuch es dann noch einmal.';
+  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+  return `Zu viele Versuche. Bitte warte ${minutes === 1 ? 'eine Minute' : `${minutes} Minuten`} und versuch es dann noch einmal.`;
+}
+
 export class RateLimitError extends Error {
   readonly retryAfterMs: number;
 
   constructor(retryAfterMs: number) {
-    super('Zu viele Anfragen. Bitte versuche es gleich noch einmal.');
+    super(rateLimitMessage(retryAfterMs / 1000));
     this.name = 'RateLimitError';
     this.retryAfterMs = retryAfterMs;
   }

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AccountPanel, FormNotice } from '@/components/account/AccountPanel';
+import { ResendVerificationForm } from '@/components/account/ResendVerificationForm';
 import { SubmitButton } from '@/components/account/SubmitButton';
 import { FormField, FormWithSchema, InputField } from '@/components/ui/tanstack-form';
 import { registerSchema } from '@/schemas/account-schema';
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/registrieren/')({
 function RegisterPage() {
   const navigate = useNavigate();
   const [failure, setFailure] = useState<string | null>(null);
+  const [unsentMail, setUnsentMail] = useState<{ email: string; message: string } | null>(null);
 
   return (
     <AccountPanel title="Registrieren">
@@ -28,13 +30,26 @@ function RegisterPage() {
           defaultValues: { email: '', password: '', website: '' },
           onSubmit: async (values) => {
             setFailure(null);
+            setUnsentMail(null);
+            let result: Awaited<ReturnType<typeof registerMember>>;
             try {
-              await registerMember({ data: values });
+              result = await registerMember({ data: values });
             } catch (error) {
               setFailure(error instanceof Error ? error.message : 'Das hat gerade nicht geklappt. Versuch es gleich noch einmal.');
               return;
             }
-            await navigate({ to: '/registrieren/bestaetigen', state: { email: values.email } });
+            switch (result.mail) {
+              case 'sent':
+                await navigate({ to: '/registrieren/bestaetigen', state: { email: values.email } });
+                return;
+              case 'failed':
+                setUnsentMail({ email: values.email, message: result.message });
+                return;
+              default: {
+                const unhandled: never = result;
+                throw new Error(`Unhandled registration result: ${JSON.stringify(unhandled)}`);
+              }
+            }
           },
         }}
       >
@@ -73,6 +88,15 @@ function RegisterPage() {
         {failure && <FormNotice tone="error">{failure}</FormNotice>}
         <SubmitButton>Konto anlegen</SubmitButton>
       </FormWithSchema>
+      {unsentMail && (
+        <>
+          <FormNotice tone="error">{unsentMail.message}</FormNotice>
+          <ResendVerificationForm
+            email={unsentMail.email}
+            submitLabel="Mail erneut senden"
+          />
+        </>
+      )}
       <p>
         Schon registriert? <Link to="/anmelden">Melde dich an</Link>
       </p>

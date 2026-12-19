@@ -14,7 +14,10 @@ export function authDatabaseAdapter() {
 }
 
 export async function findUserByEmail(email: string, handle: Db | Tx = db) {
-  const [row] = await handle.select({ id: user.id, role: user.role }).from(user).where(eq(user.email, email.toLowerCase()));
+  const [row] = await handle
+    .select({ id: user.id, emailVerified: user.emailVerified })
+    .from(user)
+    .where(eq(user.email, email.toLowerCase()));
   return row;
 }
 
@@ -28,9 +31,9 @@ export async function findOtherAuthor(exceptUserId: string | null, handle: Db | 
   return row;
 }
 
-/** Makes an existing account the author, with its address counted as confirmed. */
+/** Makes an existing, confirmed account the author. */
 export async function promoteToAuthor(userId: string, handle: Db | Tx = db): Promise<void> {
-  await handle.update(user).set({ role: 'author', emailVerified: true, updatedAt: new Date() }).where(eq(user.id, userId));
+  await handle.update(user).set({ role: 'author', updatedAt: new Date() }).where(eq(user.id, userId));
 }
 
 type AfterAccountDeleted = (tx: Tx, info: { userId: string }) => Promise<void>;

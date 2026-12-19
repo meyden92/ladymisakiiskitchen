@@ -60,8 +60,9 @@ test('a visitor on /konto is sent to sign in and comes back afterwards', async (
   await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
 });
 
-test('a member on /verwaltung sees the 403 page', async ({ memberPage }) => {
+test('a member on /verwaltung is sent to the 403 page', async ({ memberPage }) => {
   await memberPage.goto('/verwaltung');
+  await expect(memberPage).toHaveURL('/kein-zutritt');
   await expect(memberPage.getByRole('heading', { name: 'Kein Zutritt' })).toBeVisible();
 });
 
@@ -114,14 +115,25 @@ test.describe('auth:create-author', () => {
     });
   }
 
-  test('refuses a second author and leaves the account a member', async ({ page, stack, db }) => {
+  test('refuses a second author and leaves the account a member', async ({ page, stack, db, mailbox }) => {
     const email = uniqueEmail('zweite-autorin');
+    await registerAndVerify(page, mailbox, email);
+
+    const result = createAuthor(stack, email);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(`${stack.E2E_AUTHOR_EMAIL} ist schon die Autorin.`);
+    expect(await db.select({ role: user.role }).from(user).where(eq(user.email, email))).toEqual([{ role: 'member' }]);
+  });
+
+  test('refuses to promote an unconfirmed account', async ({ page, stack, db }) => {
+    const email = uniqueEmail('unbestaetigte-autorin');
     await register(page, email);
 
     const result = createAuthor(stack, email);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain(`${stack.E2E_AUTHOR_EMAIL} is already the author`);
+    expect(result.stderr).toContain(`Das Konto ${email} ist noch nicht bestätigt.`);
     expect(await db.select({ role: user.role }).from(user).where(eq(user.email, email))).toEqual([{ role: 'member' }]);
   });
 

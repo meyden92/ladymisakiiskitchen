@@ -50,6 +50,9 @@ services:
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: "true"
       MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      # Refuses every other domain, so specs reach a failing send with an
+      # `@unzustellbar.test` address (fixtures/accounts.ts) without an outage.
+      MP_SMTP_ALLOWED_RECIPIENTS: "@julskitchen\\.test$"
     ports:
       # The API, published for the `mailbox` fixture. SMTP (1025) stays inside the stack.
       - "127.0.0.1:${E2E_MAILPIT_PORT:?}:8025"

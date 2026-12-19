@@ -3,10 +3,16 @@
  * page has no own wording for land here.
  */
 
+import { rateLimitMessage } from '../errors';
+
+/** better-auth error code for a mail the Mailer could not send; its message is the Mailer's German text. */
+export const MAIL_NOT_SENT_CODE = 'MAIL_NOT_SENT';
+
 /** The shape of `error` in a better-auth client result. */
 export interface AuthClientError {
   status: number;
   code?: string | undefined;
+  message?: string | undefined;
 }
 
 /**
@@ -26,13 +32,9 @@ export function retryAfterTracker() {
   };
 }
 
-export function rateLimitMessage(retryAfterSeconds: number | null): string {
-  if (retryAfterSeconds === null) return 'Zu viele Versuche. Bitte warte einen Moment und versuch es dann noch einmal.';
-  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
-  return `Zu viele Versuche. Bitte warte ${minutes === 1 ? 'eine Minute' : `${minutes} Minuten`} und versuch es dann noch einmal.`;
-}
-
 export function authErrorMessage(error: AuthClientError, retryAfterSeconds: number | null = null): string {
   if (error.status === 429) return rateLimitMessage(retryAfterSeconds);
+  // The Mailer's own German text, carried by the APIError `sendAuthMail` throws.
+  if (error.code === MAIL_NOT_SENT_CODE && error.message) return error.message;
   return 'Das hat gerade nicht geklappt. Versuch es gleich noch einmal.';
 }

@@ -3,10 +3,8 @@ import { useState } from 'react';
 import { AccountPanel, FormNotice } from '@/components/account/AccountPanel';
 import { SubmitButton } from '@/components/account/SubmitButton';
 import { FormWithSchema, InputField } from '@/components/ui/tanstack-form';
-import { authClient } from '@/libs/auth/auth-client';
-import { authErrorMessage, retryAfterTracker } from '@/libs/auth/auth-errors';
-import { RESET_PASSWORD_PATH } from '@/libs/auth/paths';
 import { emailOnlySchema } from '@/schemas/account-schema';
+import { requestPasswordReset } from '@/server/fns/account';
 
 export const Route = createFileRoute('/passwort-vergessen')({
   head: () => ({ meta: [{ title: 'Passwort vergessen | JulsKitchen' }] }),
@@ -26,21 +24,20 @@ function ForgotPasswordPage() {
           schema: emailOnlySchema,
           defaultValues: { email: '' },
           onSubmit: async ({ email }) => {
-            const retryAfter = retryAfterTracker();
-            const { error } = await authClient.requestPasswordReset({
-              email,
-              redirectTo: RESET_PASSWORD_PATH,
-              fetchOptions: retryAfter.fetchOptions,
-            });
+            try {
+              await requestPasswordReset({ data: { email } });
+            } catch (error) {
+              setOutcome({
+                tone: 'error',
+                message: error instanceof Error ? error.message : 'Das hat gerade nicht geklappt. Versuch es gleich noch einmal.',
+              });
+              return;
+            }
             // The same answer whether or not the address has an account.
-            setOutcome(
-              error
-                ? { tone: 'error', message: authErrorMessage(error, retryAfter.seconds()) }
-                : {
-                    tone: 'success',
-                    message: 'Wenn es zu dieser Adresse ein Konto gibt, haben wir dir eine Mail mit einem Link geschickt.',
-                  },
-            );
+            setOutcome({
+              tone: 'success',
+              message: 'Wenn es zu dieser Adresse ein Konto gibt, haben wir dir eine Mail mit einem Link geschickt.',
+            });
           },
         }}
       >

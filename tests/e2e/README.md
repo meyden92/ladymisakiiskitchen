@@ -68,3 +68,5 @@ Import `test` from `fixtures/test.ts`, not from `@playwright/test`. It provides:
   presigned URLs sign the host. Node-side code (`bucket`) uses `127.0.0.1` directly.
 - RustFS ignores per-object ACLs. Assert privacy at the app's surfaces, never at the bucket.
 - Mail goes to Mailpit over plain SMTP on port 1025 (`SMTP_SECURE=false`); nothing leaves the stack.
+  Mailpit accepts only `@julskitchen.test` recipients, so a spec reaches a failing send with
+  `undeliverableEmail()` (an `@unzustellbar.test` address).

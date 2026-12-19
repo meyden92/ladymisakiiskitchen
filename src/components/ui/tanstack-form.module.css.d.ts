@@ -8,6 +8,7 @@ declare const styles: {
   readonly "errorsItem": string;
   readonly "errorsList": string;
   readonly "errorsTitle": string;
+  readonly "fieldset": string;
   readonly "fileInput": string;
   readonly "form": string;
   readonly "formMessageIn": string;

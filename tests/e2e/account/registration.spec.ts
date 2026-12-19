@@ -1,7 +1,15 @@
 import { expect } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { user } from '../../../src/db/schema';
-import { followMailLink, register, registerAndVerify, TEST_PASSWORD, uniqueEmail } from '../fixtures/accounts';
+import {
+  followMailLink,
+  MAIL_FAILED,
+  register,
+  registerAndVerify,
+  TEST_PASSWORD,
+  undeliverableEmail,
+  uniqueEmail,
+} from '../fixtures/accounts';
 import { test } from '../fixtures/test';
 
 test('a visitor registers, confirms the mail and is signed in', async ({ page, mailbox }) => {
@@ -105,4 +113,27 @@ test('a filled honeypot field reports success but creates no account', async ({ 
 
   await expect(page.getByRole('heading', { name: 'Schau in dein Postfach' })).toBeVisible();
   expect(await db.select().from(user).where(eq(user.email, email))).toEqual([]);
+});
+
+test('the fourth registration within an hour from one address names the waiting time', async ({ page }) => {
+  for (let attempt = 1; attempt <= 3; attempt++) await register(page, uniqueEmail('viele'));
+
+  await page.goto('/registrieren');
+  await page.getByLabel('E-Mail-Adresse').fill(uniqueEmail('viele'));
+  await page.getByLabel('Passwort', { exact: true }).fill(TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Konto anlegen' }).click();
+  await expect(page.getByRole('alert')).toHaveText(/Zu viele Versuche\. Bitte warte 60 Minuten/);
+});
+
+test('a confirmation mail that cannot be sent is reported, with a way to send it again', async ({ page }) => {
+  const email = undeliverableEmail('registrierung');
+  await page.goto('/registrieren');
+  await page.getByLabel('E-Mail-Adresse').fill(email);
+  await page.getByLabel('Passwort', { exact: true }).fill(TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Konto anlegen' }).click();
+  await expect(page.getByText(MAIL_FAILED)).toBeVisible();
+
+  // The retry goes through "send again": registering a second time would find the address taken and send nothing.
+  await page.getByRole('button', { name: 'Mail erneut senden' }).click();
+  await expect(page.getByText(MAIL_FAILED)).toHaveCount(2);
 });

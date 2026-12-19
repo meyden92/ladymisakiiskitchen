@@ -1,5 +1,13 @@
 import { expect, type Page } from '@playwright/test';
-import { followMailLink, registerAndVerify, signIn, TEST_PASSWORD, uniqueEmail } from '../fixtures/accounts';
+import {
+  followMailLink,
+  MAIL_FAILED,
+  registerAndVerify,
+  signIn,
+  TEST_PASSWORD,
+  undeliverableEmail,
+  uniqueEmail,
+} from '../fixtures/accounts';
 import { test } from '../fixtures/test';
 
 async function requestReset(page: Page, email: string): Promise<string> {
@@ -76,4 +84,16 @@ test('a wrong current password changes nothing', async ({ page, mailbox }) => {
   await page.getByLabel('Neues Passwort').fill('noch-ein-passwort');
   await page.getByRole('button', { name: 'Passwort ändern' }).click();
   await expect(page.getByText('Dein aktuelles Passwort stimmt nicht.')).toBeVisible();
+});
+
+test('a reset mail that cannot be sent is reported', async ({ page }) => {
+  const email = undeliverableEmail('vergessen');
+  // The account exists even though its confirmation mail could not be sent.
+  await page.goto('/registrieren');
+  await page.getByLabel('E-Mail-Adresse').fill(email);
+  await page.getByLabel('Passwort', { exact: true }).fill(TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Konto anlegen' }).click();
+  await expect(page.getByText(MAIL_FAILED)).toBeVisible();
+
+  expect(await requestReset(page, email)).toBe(MAIL_FAILED);
 });

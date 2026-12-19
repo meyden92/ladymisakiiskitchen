@@ -5,8 +5,11 @@
  *
  * A new account is created confirmed, with the password read from stdin
  * (typed hidden, or piped as two lines: password and confirmation). An
- * existing account keeps its password. There is only ever one author: the
- * script refuses while another account holds the role. It loads the real auth
+ * existing confirmed account keeps its password. An unconfirmed one is
+ * refused: anyone could have registered the address, and promoting it would
+ * hand the author's role to whoever set its password. There is only ever one
+ * author: the script refuses while another account holds the role. Its
+ * messages are German, for the operator. It loads the real auth
  * instance and so needs the app's full environment; run it where the app runs.
  */
 import { emailSchema, newPasswordSchema } from '../../src/schemas/account-schema';
@@ -95,28 +98,32 @@ async function createAuthorAccount(email: string, password: string): Promise<voi
 
 async function main() {
   const parsedEmail = emailSchema.safeParse(process.argv[2]);
-  if (!parsedEmail.success) fail('Usage: bun run auth:create-author <email>');
+  if (!parsedEmail.success) fail('Aufruf: bun run auth:create-author <email>');
   const email = parsedEmail.data.toLowerCase();
 
   const { findOtherAuthor, findUserByEmail, promoteToAuthor } = await import('../../src/db/queries/auth');
   const existing = await findUserByEmail(email);
 
+  if (existing && !existing.emailVerified) {
+    fail(`Das Konto ${email} ist noch nicht bestätigt. Lösch es und führ das Skript dann noch einmal aus.`);
+  }
+
   const otherAuthor = await findOtherAuthor(existing?.id ?? null);
-  if (otherAuthor) fail(`${otherAuthor.email} is already the author. There can only be one.`);
+  if (otherAuthor) fail(`${otherAuthor.email} ist schon die Autorin. Es kann nur eine geben.`);
 
   if (existing) {
     await promoteToAuthor(existing.id);
-    console.log(`\n✔ ${email} is now the author and keeps their password.\n`);
+    console.log(`\n✔ ${email} ist jetzt die Autorin und behält ihr Passwort.\n`);
     process.exit(0);
   }
 
-  const password = await promptHidden('Password (at least 10 characters): ');
+  const password = await promptHidden('Passwort (mindestens 10 Zeichen): ');
   const parsedPassword = newPasswordSchema.safeParse(password);
-  if (!parsedPassword.success) fail('The password needs at least 10 characters.');
-  if ((await promptHidden('Confirm password: ')) !== password) fail('The passwords do not match.');
+  if (!parsedPassword.success) fail('Das Passwort braucht mindestens 10 Zeichen.');
+  if ((await promptHidden('Passwort wiederholen: ')) !== password) fail('Die Passwörter stimmen nicht überein.');
 
   await createAuthorAccount(email, password);
-  console.log(`\n✔ Created the author account ${email}.\n`);
+  console.log(`\n✔ Das Konto der Autorin ${email} ist angelegt.\n`);
   process.exit(0);
 }
 

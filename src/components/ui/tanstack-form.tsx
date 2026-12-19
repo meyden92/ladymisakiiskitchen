@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { cn } from '@/libs/utils';
 
 import styles from './tanstack-form.module.css';
@@ -149,6 +150,7 @@ export function FormWithSchema<TSchema extends z.ZodType>({
   className?: string;
 } & Omit<React.FormHTMLAttributes<HTMLFormElement>, 'children'>) {
   const { defaultValues, asyncInitialValues, schema, onSubmit } = config;
+  const hydrated = useHydrated();
   const [initialValues, setInitialValues] = React.useState(defaultValues || {});
   const [isLoadingInitial, setIsLoadingInitial] = React.useState(!!asyncInitialValues);
 
@@ -203,7 +205,15 @@ export function FormWithSchema<TSchema extends z.ZodType>({
         }}
         {...props}
       >
-        {typeof children === 'function' ? children(form) : children}
+        {/* Disabled until hydration: what is typed earlier is wiped when React takes
+            over the inputs, and a submit would be the browser's own GET with every
+            field, the password too, in the URL. */}
+        <fieldset
+          className={styles.fieldset}
+          disabled={!hydrated}
+        >
+          {typeof children === 'function' ? children(form) : children}
+        </fieldset>
       </form>
     </FormContext.Provider>
   );
