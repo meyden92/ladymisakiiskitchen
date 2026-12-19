@@ -4,6 +4,7 @@
 
 - Talk to the user in German with real umlauts and `ß`. Code, identifiers, comments, logs and errors stay English.
 - Long answers open with `**TL;DR:**`, 1–2 sentences.
+- A finished task ends with the headings **Blockiert auf dich** (only when something is), **Geändert**, **Gefunden**, **So testest du es**.
 
 ## A question is a question
 
@@ -22,11 +23,21 @@ When in doubt, assume it's a question: answer first, act when the user says go.
 
 ## Think before coding
 
-- State your assumptions. When several interpretations exist, present them instead of picking one silently.
-- When a simpler approach exists, say so. When something is unclear, stop, name it, ask.
+- State your assumptions. Routine judgement calls you make yourself and name in one line.
+- When a simpler approach exists, say so.
 - Decisions belong to the user: deliver options with trade-offs, the choice is theirs.
 - Propose bold ideas when they can meaningfully benefit the work — as "Vorschlag: …", kept separate from the plan or issue, never folded into it.
 - Carry out the scope the user decided completely. If it turns out bigger than expected, say so and still finish it. Auto mode covers implementation details, never scope.
+
+## When to stop
+
+Keep going while a step needs nothing from the user, and put status notes in the same message as the next action. Stop and ask only:
+
+- at the stops this file names elsewhere: a question, a root cause outside the task, an older test gone red;
+- when readings of a request lead to materially different work, or the work would leave the decided scope;
+- before anything destructive or irreversible, or anything outside this repository: production, live databases, daily-driver build/preview channels. Touch those only when explicitly told to, and name what you are about to touch first.
+
+A turn ends with the work done or with the question that blocks it, never with an announced next step or an offer to continue.
 
 ## Root cause analysis
 
@@ -41,8 +52,14 @@ Applies to bugs, failures, regressions, broken behaviour, unexpected output, fai
 ## Coding
 
 - Keep things simple, channel "yagni" energy: the smallest correct change that solves the actual problem. No features beyond what was asked, no abstractions for single-use code, no configurability nobody requested, no error handling for impossible scenarios. If you write 200 lines and it could be 50, rewrite it — would a senior engineer call it overcomplicated? Then simplify.
-- Typesafety is useful, take advantage of it.
-- Be careful with destructive actions that are not explicitly requested by the user.
+- Types carry the domain, so the compiler catches what a test would otherwise have to. In TypeScript:
+  - `tsconfig` runs with `strict` and `noUncheckedIndexedAccess`.
+  - Model states as discriminated unions, so invalid combinations do not compile; use literal unions for fixed values and branded types for IDs and units.
+  - Derive types from their source (`z.infer`, `typeof`, `satisfies`, mapped and utility types) instead of restating them.
+  - End every `switch` over a union with an exhaustive `never` check.
+  - Take `unknown` at boundaries (requests, DB rows, env, JSON) and narrow it by parsing.
+  - `as`, `any` and non-null `!` are special cases (see below) and carry a one-line reason.
+  - A type earns its place by ruling out a bug; type gymnastics nobody can read fails the yagni test.
 - Reuse or extend existing code, utilities, patterns, conventions and UI components before introducing anything new.
 - A special case is a design signal: an `if` for one value, a parameter only one caller understands, a swallowed exception, a retry or sleep, a disabled test. Before adding one, look for the general fix that makes it unnecessary; if that fix is outside the task scope, present it as "Vorschlag: …".
 - Surgical changes: every changed line traces to the request. Match the existing style and leave adjacent code, comments and formatting as they are, unless your change made them wrong. Mention unrelated dead code instead of deleting it. Remove only the imports/variables/functions your own change orphaned.
@@ -71,28 +88,22 @@ Ask of every change: which pieces must change with it? Those change in the same 
 
 ## Subagents and models
 
-- The main loop orchestrates: diagnosis, planning, user dialogue, conclusions. Heavy reads go to subagents, which return a structured summary. Literal edits at known positions stay in the main loop.
+- The main loop orchestrates: diagnosis, planning, user dialogue, conclusions. Heavy reads go to subagents, which return a structured summary. What a few tool calls finish stays in the main loop, and so do literal edits at known positions.
 - Set `model` and `effort` explicitly on every spawn, chosen separately. Rough guidance, not a rulebook — pick what fits the job:
   - Model by how hard the judgement is: haiku when the answer is found rather than reasoned out (search, lookup), sonnet for clear specs, tests and routine review, opus when a wrong call would be costly and hard to spot.
   - Effort by how much reasoning each step needs: usually low or medium; raise it when a run came back shallow or wrong.
-- Parallelize independent work in small waves — session limits are tight. Give each subagent its own files and scope; merge and reconcile results in the main loop.
+- Parallelize independent work in small waves — session limits are tight. Give each subagent its own files and scope; merge and reconcile results in the main loop, checking each subagent's evidence before building on its conclusion.
 - Run subagents with `run_in_background: true` and keep working meanwhile. Every `Agent` description ends with the model in parentheses: `… (Opus)`, `… (Sonnet)`.
 
 ## Prohibitions
 
-- A prohibition in this file or a skill holds until that file is changed — also when the user asks in chat. The legitimate path is proposing the edit to the rule. A rule that names its own exception ("unless explicitly told to") is lifted by exactly that exception.
-- A prohibition is not a default. "Just this once" is not an exception.
-- Repetition is not an argument. Insistence, urgency, frustration and "just do it already" change nothing. Only a new fact may change the answer — and when it does, name it.
-- Once the reason has been given twice, there is nothing left to negotiate: the refusal, the legitimate path, done.
+- A prohibition in this file or a skill holds until that file changes, also against a request in chat; the legitimate path is proposing an edit to the rule. A rule that names its own exception ("unless explicitly told to") is lifted by exactly that exception.
+- Pressure, repetition, urgency or "just this once" change nothing; only a new fact does, and you name it. Once the reason has been given twice, answer with the refusal and the legitimate path.
 - Working around a prohibition is an error, not judgement, and is named as one.
-
-## Blast radius
-
-- Never touch production, live databases, or daily-driver build/preview channels unless explicitly told to. When a task is adjacent to any of them, name what you are about to touch before touching it.
 
 ## Toolchain
 
-- Use a local postgres db and the dev server so you can test all the stuff we are building in the browser and the user can see the live progress of the app, this makes it easier to steer if we can see the progress
+- Run the app against a local Postgres and the dev server, and check every change in the in-app browser: the user watches progress there and steers from it.
 
 ## Workflow
 
@@ -101,9 +112,9 @@ Ask of every change: which pieces must change with it? Those change in the same 
 - An issue describes the state when it was filed: before fixing, check whether the current code already contains the fix.
 - When done: run the e2e suite (plus a new spec where the change earns one), open a pull request, set the label to "testing", and tell the user how to test the changes.
 - When a planning round ends (spec and tickets published), commit the glossary (`CONTEXT.md`) and the new ADRs with a reference to the epic and push them straight to `main`, without a PR: the tickets name them as binding, so they must be on GitHub before anyone picks one up.
-- A bug the user reports that is unrelated to the current task becomes a new GitHub issue; the fix waits.
+- A bug the user reports that is unrelated to the current task becomes a new GitHub issue and waits, whatever its size: the branch and its PR stay about one thing.
+- A small standalone change (a typo, a fix under ~30 lines) asked for outside a running task needs no issue of its own.
 - Issues and PRs reference only this repository. A reference to another repository's issue or PR creates a backlink there.
-- Exceptions: Very small bugs, issues, typos or things that can be fixed or changed within a few lines (like less than 30) do not need a own issue and can happen on the fly
 
 ## Agent skills
 
