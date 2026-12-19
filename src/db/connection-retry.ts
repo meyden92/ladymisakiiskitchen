@@ -2,12 +2,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const CONNECTION_ERROR_CODES = new Set(['ECONNREFUSED', 'ETIMEDOUT', 'ECONNRESET']);
 
-/** Thrown by pg and pg-pool without a code when a connection drops or is not established in time. */
-const CONNECTION_ERROR_MESSAGES = new Set([
-  'Connection terminated unexpectedly',
-  'Connection terminated due to connection timeout',
-  'timeout exceeded when trying to connect',
-]);
+/**
+ * Thrown by pg and pg-pool without a code when a connection drops or is not
+ * established in time. Deliberately absent: pg-pool's 'timeout exceeded when
+ * trying to connect', which means every client is busy, not a failed connection.
+ */
+const CONNECTION_ERROR_MESSAGES = new Set(['Connection terminated unexpectedly', 'Connection terminated due to connection timeout']);
 
 /** The pause before each retry; one retry per entry. */
 const RETRY_DELAYS_MS = [200, 600, 1500];

@@ -26,23 +26,26 @@ class RetryingPool extends Pool {
 }
 
 /**
- * Lazy singleton connection. This handle stays internal to `src/db/`: call
- * sites import query functions from `src/db/queries/*`, never `db` itself.
+ * The one pool of the process, created when this module is first imported.
+ * `db` stays internal to `src/db/`: call sites import query functions from
+ * `src/db/queries/*`, never `db` itself.
  */
-let pool: Pool | undefined;
-
-function getPool(): Pool {
-  pool ??= new RetryingPool({
+function createPool(): Pool {
+  const pool = new RetryingPool({
     connectionString: env.DATABASE_URL,
     connectionTimeoutMillis: 5000,
     keepAlive: true,
     idleTimeoutMillis: 30_000,
   });
+  // pg-pool emits 'error' when an idle client's socket fails (e.g. NetBird resets
+  // the peer). It has already dropped that client; without a listener the
+  // unhandled event would crash the server.
+  pool.on('error', (error) => console.error('[db] idle client error', error));
   return pool;
 }
 
 // Drizzle 1.0 takes a single config object with `client`.
-export const db = drizzle({ client: getPool() });
+export const db = drizzle({ client: createPool() });
 export type Db = typeof db;
 
 /**

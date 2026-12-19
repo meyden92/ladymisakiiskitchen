@@ -59,8 +59,6 @@ describe('withConnectionRetry', () => {
     'Connection terminated unexpectedly',
     // pg-pool, when connectionTimeoutMillis elapses while a new client connects.
     'Connection terminated due to connection timeout',
-    // pg-pool, when connectionTimeoutMillis elapses while waiting for a free client.
-    'timeout exceeded when trying to connect',
   ])('"%s" is retried', async (message) => {
     let attempts = 0;
 
@@ -71,5 +69,20 @@ describe('withConnectionRetry', () => {
     });
 
     expect(result).toBe('connected');
+    expect(attempts).toBe(2);
+  });
+
+  test('a full pool that times out waiting for a free client is not retried', async () => {
+    // pg-pool's error when every client is busy; retrying would only queue the request again.
+    const poolExhausted = new Error('timeout exceeded when trying to connect');
+    let attempts = 0;
+
+    const run = withConnectionRetry(async () => {
+      attempts++;
+      throw poolExhausted;
+    });
+
+    await expect(run).rejects.toBe(poolExhausted);
+    expect(attempts).toBe(1);
   });
 });

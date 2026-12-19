@@ -14,6 +14,7 @@ import { cn } from '@/libs/utils';
 import styles from './tanstack-form.module.css';
 
 // Core types for TanStack Form integration
+// `any`: field values are whatever the caller's form holds; this wrapper never inspects them.
 export type FormValues = Record<string, any>;
 
 // Enhanced form configuration with better typing
@@ -42,14 +43,16 @@ export type FormConfigWithSchema<TSchema extends z.ZodType> = {
 
 // Context for form state with simplified typing
 type FormContextValue = {
-  form: any; // Simplified to avoid generic complexity
+  // `any`: useForm's instance carries ~10 generic parameters that cannot flow through a React context.
+  form: any;
 };
 
 const FormContext = React.createContext<FormContextValue | null>(null);
 
 // Context for field state with simplified typing
 type FormFieldContextValue = {
-  fieldApi: any; // Simplified to avoid generic complexity
+  // `any`: the FieldApi type is generic over form data and field path, neither known inside the context.
+  fieldApi: any;
   name: string;
 };
 
@@ -70,6 +73,7 @@ export function Form<TFormData = FormValues>({
   ...props
 }: {
   config: FormConfig<TFormData>;
+  // `any`: the render prop receives the untyped form instance (see FormContextValue).
   children: React.ReactNode | ((formApi: any) => React.ReactNode);
   className?: string;
 } & Omit<React.FormHTMLAttributes<HTMLFormElement>, 'children'>) {
@@ -87,6 +91,7 @@ export function Form<TFormData = FormValues>({
   }, [asyncInitialValues, defaultValues]);
 
   const form = useForm({
+    // `as any`: useForm infers its data type from defaultValues; the casts keep it from narrowing to Partial<TFormData>.
     defaultValues: initialValues as any,
     validators: validators as any,
     onSubmit: async ({ value }) => {
@@ -99,6 +104,7 @@ export function Form<TFormData = FormValues>({
     if (!isLoadingInitial && asyncInitialValues) {
       Object.entries(initialValues).forEach(([key, value]) => {
         if (value !== undefined) {
+          // `as any`: `key` comes from Object.entries, so its value type is not tied to the field.
           form.setFieldValue(key, value as any);
         }
       });
@@ -138,6 +144,7 @@ export function FormWithSchema<TSchema extends z.ZodType>({
   ...props
 }: {
   config: FormConfigWithSchema<TSchema>;
+  // `any`: the render prop receives the untyped form instance (see FormContextValue).
   children: React.ReactNode | ((formApi: any) => React.ReactNode);
   className?: string;
 } & Omit<React.FormHTMLAttributes<HTMLFormElement>, 'children'>) {
@@ -155,6 +162,7 @@ export function FormWithSchema<TSchema extends z.ZodType>({
   }, [asyncInitialValues, defaultValues]);
 
   const form = useForm({
+    // `as any`: useForm infers its data type from defaultValues, and the zod schema's type does not match that inference.
     defaultValues: initialValues as any,
     validators: {
       onChange: schema as any,
@@ -169,6 +177,7 @@ export function FormWithSchema<TSchema extends z.ZodType>({
     if (!isLoadingInitial && asyncInitialValues) {
       Object.entries(initialValues).forEach(([key, value]) => {
         if (value !== undefined) {
+          // `as any`: `key` comes from Object.entries, so its value type is not tied to the field.
           form.setFieldValue(key, value as any);
         }
       });
@@ -217,6 +226,7 @@ export function FormField({
   asyncDebounceMs,
 }: {
   name: string;
+  // `any`: field names are plain strings, so a field's value type is unknown here (as in the validators below).
   renderFieldAction: (field: {
     value: any;
     error?: string;
@@ -245,9 +255,11 @@ export function FormField({
   return (
     <form.Field
       name={name}
+      // `as any`: form.Field's validator types depend on the field path, which is a plain string here.
       validators={validators as any}
       asyncDebounceMs={asyncDebounceMs}
     >
+      {/* `any`: the untyped form instance yields an untyped field (see FormContextValue). */}
       {(field: any) => {
         // Enhanced error extraction with better handling
         const errors = field.state.meta.errors;
@@ -358,6 +370,7 @@ export function FormLabel({ className, ...props }: React.ComponentProps<'label'>
 
 // Enhanced Form Control Component with better accessibility
 // Uses React.cloneElement to pass props to child element (similar to Radix Slot)
+// `any`: the child can be any control element; only the accessibility props are injected.
 export function FormControl({ children }: { children: React.ReactElement<any> }) {
   const { error, formItemId, formDescriptionId, formMessageId, isValidating } = useFormField();
 
@@ -445,6 +458,7 @@ type BaseFieldProps = {
   disabled?: boolean;
   hidden?: boolean;
   className?: string;
+  // `any`: field names are plain strings, so the validated value's type is unknown here.
   validators?: {
     onChange?: (opts: { value: any }) => string | undefined;
     onChangeAsync?: (opts: { value: any }) => Promise<string | undefined>;
@@ -463,6 +477,7 @@ type BaseFieldProps = {
 export function useLinkedField(
   fieldName: string,
   dependencies: string[],
+  // `any`: dependencies and target are named by string, so their value types are unknown here.
   transform: (values: Record<string, any>) => any,
   options: {
     debounceMs?: number;
@@ -482,6 +497,7 @@ export function useLinkedField(
           acc[dep] = currentValues[dep];
           return acc;
         },
+        // `as`: reduce needs the accumulator's type; values are untyped as in `transform`.
         {} as Record<string, any>,
       );
 
@@ -557,6 +573,7 @@ export function FormErrors({
 
   // Extract readable error messages
   const errorMessages = form.state.errors
+    // `any`: form-level errors are whatever the validators returned (strings, zod issues, objects).
     .map((error: any) => extractErrorMessage(error))
     .filter((msg: string) => msg && msg !== 'Eingabe ungültig'); // Filter out generic messages
 
@@ -584,6 +601,7 @@ export function FormErrors({
 }
 
 // Enhanced error message extraction with better support for different error types
+// `any`: accepts every error shape a validator can return and narrows it below.
 function extractErrorMessage(error: any): string {
   if (!error) return 'Eingabe ungültig';
 
@@ -1168,6 +1186,7 @@ export function FormArray({
 }: {
   name: string;
   renderItemAction: (arrayApi: {
+    // `any`: array items are typed by the caller's form, unknown inside this wrapper.
     fields: Array<{ key: string; index: number; value: any }>;
     append: (value: any) => void;
     prepend: (value: any) => void;
@@ -1194,6 +1213,7 @@ export function FormArray({
           value: item,
         }));
 
+        // `any` (append, prepend, filter): array items are untyped, as in renderItemAction.
         const append = (newValue: any) => {
           const current = form.getFieldValue(name) || [];
           form.setFieldValue(name, [...current, newValue]);
@@ -1272,6 +1292,7 @@ export function useFormWatch(name: string) {
 }
 
 // Form Subscribe Component for selective re-renders
+// `any`: the selector reads the untyped form state (see FormContextValue).
 export function FormSubscribe<TSelected = any>({
   selectorAction,
   renderAction,
