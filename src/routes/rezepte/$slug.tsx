@@ -1,48 +1,114 @@
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, notFound } from '@tanstack/react-router';
+import { Printer } from 'lucide-react';
+import { z } from 'zod';
 import { NotFoundPage } from '@/components/layout/NotFoundPage';
+import { CookModeToggle } from '@/components/recipe/CookModeToggle';
+import { IngredientList } from '@/components/recipe/IngredientList';
+import { NutritionBox } from '@/components/recipe/NutritionBox';
 import { RecipeImage } from '@/components/recipe/RecipeImage';
+import { ServingsStepper } from '@/components/recipe/ServingsStepper';
+import { Button } from '@/components/ui/button';
 import type { RecipeView } from '@/db/queries/recipes';
-import { formatQuantity } from '@/libs/kitchen';
+import { largestImageUrl } from '@/libs/images';
+import { nutritionPerServing } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
-import { difficultyLabel, formatMinutes } from '@/libs/recipe';
+import { difficultyLabel, formatMinutes, SERVINGS_RANGE, servingsLabel } from '@/libs/recipe';
+import { getRuntimeConfig } from '@/libs/runtime-config';
 import { getRecipeBySlug } from '@/server/fns/recipes';
 import styles from './$slug.module.css';
 
 const recipeQuery = (slug: string) =>
   queryOptions({ queryKey: queryKeys.recipes.bySlug(slug), queryFn: () => getRecipeBySlug({ data: { slug } }) });
 
+/** `portionen` out of range or not a whole number counts as absent: the page shows the Grundportionenzahl. */
+const searchSchema = z.object({
+  portionen: z.coerce.number().int().min(SERVINGS_RANGE.min).max(SERVINGS_RANGE.max).optional().catch(undefined),
+});
+
 export const Route = createFileRoute('/rezepte/$slug')({
+  validateSearch: searchSchema,
   loader: async ({ context, params }) => {
-    const recipe = await context.queryClient.ensureQueryData(recipeQuery(params.slug));
+    const page = await context.queryClient.ensureQueryData(recipeQuery(params.slug));
     // Unknown, and drafts for everyone but the author.
-    if (!recipe) throw notFound();
-    return { title: recipe.title, summary: recipe.summary };
+    if (!page) throw notFound();
+    const { recipe, jsonLd } = page;
+    return {
+      title: recipe.title,
+      summary: recipe.summary,
+      url: new URL(`/rezepte/${recipe.slug}`, getRuntimeConfig().siteUrl).toString(),
+      image: recipe.cover ? largestImageUrl(recipe.cover) : null,
+      jsonLd,
+    };
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [{ title: `${loaderData.title} | JulsKitchen` }, { name: 'description', content: loaderData.summary }]
-      : [{ title: 'Seite nicht gefunden | JulsKitchen' }],
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [{ title: 'Seite nicht gefunden | JulsKitchen' }] };
+    const { title, summary, url, image, jsonLd } = loaderData;
+    return {
+      meta: [
+        { title: `${title} – JulsKitchen` },
+        { name: 'description', content: summary },
+        { property: 'og:type', content: 'article' },
+        { property: 'og:title', content: title },
+        { property: 'og:description', content: summary },
+        { property: 'og:url', content: url },
+        ...(image ? [{ property: 'og:image', content: image }] : []),
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { 'script:ld+json': jsonLd },
+      ],
+      links: [{ rel: 'canonical', href: url }],
+    };
+  },
   notFoundComponent: NotFoundPage,
   component: RecipePage,
 });
 
 /**
- * The recipe page in three areas the later tickets extend: the head (photo,
- * title, facts), the ingredient column and the steps.
+ * The recipe page: the head (photo, title, facts), the ingredient column with
+ * servings and nutrition, and the steps. Parts that make no sense on paper
+ * carry `data-print="hide"`.
  */
 function RecipePage() {
   const { slug } = Route.useParams();
-  const { data: recipe } = useSuspenseQuery(recipeQuery(slug));
+  const { portionen } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { data: page } = useSuspenseQuery(recipeQuery(slug));
   // The loader has thrown notFound() for null.
-  if (!recipe) return null;
+  if (!page) return null;
+  const { recipe } = page;
+  const servings = portionen ?? recipe.baseServings;
 
   return (
     <article className={styles.root}>
       <RecipeHead recipe={recipe} />
       <div className={styles.body}>
-        <IngredientColumn recipe={recipe} />
+        <div className={styles.side}>
+          <section
+            aria-labelledby="zutaten"
+            className={styles.ingredients}
+          >
+            <div className={styles.ingredientsHead}>
+              <h2 id="zutaten">Zutaten</h2>
+              <ServingsStepper
+                value={servings}
+                // Same page, new numbers: no page transition, no jump to the top.
+                onChange={(next) => navigate({ search: { portionen: next }, replace: true, resetScroll: false, viewTransition: false })}
+              />
+            </div>
+            <p className={styles.servings}>für {servingsLabel(servings)}</p>
+            <IngredientList
+              groups={recipe.groups}
+              baseServings={recipe.baseServings}
+              servings={servings}
+            />
+          </section>
+          <NutritionBox
+            nutrition={nutritionPerServing(
+              recipe.groups.flatMap((group) => group.lines),
+              recipe.baseServings,
+            )}
+          />
+        </div>
         <Steps recipe={recipe} />
       </div>
     </article>
@@ -63,7 +129,7 @@ function RecipeHead({ recipe }: { recipe: RecipeView }) {
         <RecipeImage
           image={recipe.cover}
           alt={recipe.title}
-          sizes="(min-width: 1024px) 64rem, 100vw"
+          sizes="(min-width: 1024px) 72rem, 100vw"
           className={styles.cover}
         />
       )}
@@ -71,22 +137,32 @@ function RecipeHead({ recipe }: { recipe: RecipeView }) {
       {recipe.summary && <p className={styles.summary}>{recipe.summary}</p>}
       <dl className={styles.facts}>
         <div>
-          <dt>Kategorie</dt>
-          <dd>{recipe.category.name}</dd>
+          <dt>Gesamtzeit</dt>
+          <dd>
+            {formatMinutes(recipe.totalMinutes)}
+            {times.length > 1 && (
+              <span className={styles.breakdown}>
+                {' '}
+                ({times.map((time) => `${time.label} ${formatMinutes(time.minutes ?? 0)}`).join(', ')})
+              </span>
+            )}
+          </dd>
         </div>
         <div>
           <dt>Schwierigkeit</dt>
           <dd>{difficultyLabel(recipe.difficulty)}</dd>
         </div>
-        {times.map((time) => (
-          <div key={time.label}>
-            <dt>{time.label}</dt>
-            <dd>{formatMinutes(time.minutes ?? 0)}</dd>
-          </div>
-        ))}
         <div>
-          <dt>Gesamtzeit</dt>
-          <dd>{formatMinutes(recipe.totalMinutes)}</dd>
+          <dt>Kategorie</dt>
+          <dd>
+            {/* Plain links: the recipe list with its filters is its own route. */}
+            <a
+              href={`/rezepte?kategorie=${encodeURIComponent(recipe.category.slug)}`}
+              className={styles.categoryLink}
+            >
+              {recipe.category.name}
+            </a>
+          </dd>
         </div>
       </dl>
       {recipe.tags.length > 0 && (
@@ -95,44 +171,30 @@ function RecipeHead({ recipe }: { recipe: RecipeView }) {
           aria-label="Tags"
         >
           {recipe.tags.map((tag) => (
-            <li key={tag.id}>{tag.name}</li>
+            <li key={tag.id}>
+              <a href={`/rezepte?tags=${encodeURIComponent(tag.slug)}`}>{tag.name}</a>
+            </li>
           ))}
         </ul>
       )}
+      <div
+        className={styles.actions}
+        data-print="hide"
+      >
+        <Button
+          variant="outline"
+          className={styles.action}
+          onClick={() => window.print()}
+        >
+          <Printer
+            aria-hidden
+            data-icon="inline-start"
+          />
+          Drucken
+        </Button>
+        <CookModeToggle />
+      </div>
     </header>
-  );
-}
-
-function IngredientColumn({ recipe }: { recipe: RecipeView }) {
-  return (
-    <section
-      aria-labelledby="zutaten"
-      className={styles.ingredients}
-    >
-      <h2 id="zutaten">Zutaten</h2>
-      <p className={styles.servings}>für {recipe.baseServings.toLocaleString('de-DE')} Portionen</p>
-      {recipe.groups.map((group) => (
-        <div key={group.id}>
-          {group.name && <h3 className={styles.groupName}>{group.name}</h3>}
-          <ul className={styles.lines}>
-            {group.lines.map((line) => (
-              <li key={line.id}>
-                {line.quantity && (
-                  <>
-                    <span className={styles.quantity}>{formatQuantity(line.quantity)}</span>{' '}
-                  </>
-                )}
-                <span>
-                  {line.ingredient.name}
-                  {line.note && `, ${line.note}`}
-                </span>
-                {!line.quantity && <span className={styles.toTaste}> nach Geschmack</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </section>
   );
 }
 
@@ -151,7 +213,7 @@ function Steps({ recipe }: { recipe: RecipeView }) {
               <RecipeImage
                 image={step.image}
                 alt={`${recipe.title}, Schritt ${index + 1}`}
-                sizes="(min-width: 1024px) 40rem, 100vw"
+                sizes="(min-width: 1024px) 46rem, 100vw"
                 className={styles.stepImage}
               />
             )}

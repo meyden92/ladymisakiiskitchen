@@ -24,3 +24,11 @@ export function formatMinutes(minutes: number): string {
   if (hours === 0) return `${rest} Min.`;
   return rest === 0 ? `${hours} Std.` : `${hours} Std. ${rest} Min.`;
 }
+
+/** The servings a visitor can scale a recipe to. */
+export const SERVINGS_RANGE = { min: 1, max: 50 } as const;
+
+/** "1 Portion", "4 Portionen". */
+export function servingsLabel(servings: number): string {
+  return `${servings.toLocaleString('de-DE')} ${servings === 1 ? 'Portion' : 'Portionen'}`;
+}

@@ -13,6 +13,8 @@
 export interface RuntimeConfig {
   /** Public base URL of the media bucket. */
   cdnUrl: string;
+  /** Public origin of the site itself, for canonical and sharing links. */
+  siteUrl: string;
 }
 
 declare global {
@@ -26,12 +28,12 @@ declare global {
 function readFromProcessEnv(): RuntimeConfig {
   // `as`: `process` is not in the DOM lib this module is typed against.
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  return { cdnUrl: env?.CDN_URL ?? '' };
+  return { cdnUrl: env?.CDN_URL ?? '', siteUrl: env?.BETTER_AUTH_URL ?? '' };
 }
 
 export function getRuntimeConfig(): RuntimeConfig {
   if (typeof window === 'undefined') return readFromProcessEnv();
-  return window.__JULSKITCHEN_RUNTIME_CONFIG__ ?? { cdnUrl: '' };
+  return window.__JULSKITCHEN_RUNTIME_CONFIG__ ?? { cdnUrl: '', siteUrl: '' };
 }
 
 /**

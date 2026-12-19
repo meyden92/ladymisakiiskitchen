@@ -10,16 +10,21 @@
     }
 
     body {
-      background: var(--color-text);
-      color: var(--color-bg);
+      background: white;
+      color: black;
     }
 
     h1,
     h2,
     h3 {
-      color: var(--color-bg);
+      color: black;
     }
+  }
+}
 
+/* In the top layer, so it wins over the `display` a component module gives the element. */
+@layer utilities {
+  @media print {
     [data-print="hide"] {
       display: none;
     }

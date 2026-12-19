@@ -143,6 +143,11 @@ export async function listRecipesForAuthor(handle: Db | Tx = db): Promise<Author
     .orderBy(desc(recipe.updatedAt));
 }
 
+/** Slug and last change of every published recipe, for the sitemap. */
+export async function listPublishedRecipeSlugs(handle: Db | Tx = db): Promise<{ slug: string; updatedAt: Date }[]> {
+  return handle.select({ slug: recipe.slug, updatedAt: recipe.updatedAt }).from(recipe).where(isPublished).orderBy(asc(recipe.slug));
+}
+
 /** Whole recipes matching `where`, in no particular order. */
 async function loadRecipeViews(where: SQL | undefined, handle: Db | Tx): Promise<RecipeView[]> {
   const rows = await handle

@@ -39,3 +39,8 @@ export function variantKey(imageId: string, width: number): string {
 export function imageUrl(imageId: string, width: number): string {
   return `${getRuntimeConfig().cdnUrl}/${variantKey(imageId, width)}`;
 }
+
+/** The widest stored variant: the 1600 one, or the only one of a narrower photo. For `src` and sharing previews. */
+export function largestImageUrl(image: ImageRef): string {
+  return imageUrl(image.imageId, image.variantWidths.at(-1) ?? image.width);
+}
