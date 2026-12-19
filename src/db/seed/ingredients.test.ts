@@ -32,7 +32,7 @@ const entrySchema = z.strictObject({
   unitWeights: z.partialRecord(z.enum(COUNT_UNITS), z.number().positive()).optional(),
   per100g: z
     .strictObject({
-      kcal: z.number().min(0).max(900),
+      kcal: z.number().min(0).max(950),
       protein: z.number().min(0).max(100),
       fat: z.number().min(0).max(100),
       carbs: z.number().min(0).max(100),

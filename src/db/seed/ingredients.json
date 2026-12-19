@@ -1017,6 +1017,13 @@
     "per100g": { "kcal": 876, "protein": 0.28, "fat": 99.48, "carbs": 0 }
   },
   {
+    "name": "Schweineschmalz",
+    "aisle": "spices_oils",
+    "fdcId": 171401,
+    "densityGPerMl": 0.866,
+    "per100g": { "kcal": 902, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
     "name": "Apfelessig",
     "aisle": "spices_oils",
     "fdcId": 173469,
