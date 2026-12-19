@@ -5,6 +5,15 @@ import { stackEnv } from './tests/e2e/stack-env';
 // can never run against the dev server or the dev database.
 const { E2E_BASE_URL } = stackEnv();
 
+const browserUse = {
+  ...devices['Desktop Chrome'],
+  timezoneId: 'Europe/Berlin',
+  locale: 'de-DE',
+  // The app signs storage URLs for host.docker.internal; the browser has
+  // to reach RustFS under that same name.
+  launchOptions: { args: ['--host-resolver-rules=MAP host.docker.internal 127.0.0.1'] },
+};
+
 export default defineConfig({
   testDir: './tests/e2e',
 
@@ -22,15 +31,17 @@ export default defineConfig({
 
   projects: [
     {
+      // Specs about the stack before any data exists (the empty home page).
+      // Every other spec waits for them, so nothing can publish a recipe first.
+      name: 'fresh-stack',
+      testDir: './tests/e2e/fresh-stack',
+      use: browserUse,
+    },
+    {
       name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        timezoneId: 'Europe/Berlin',
-        locale: 'de-DE',
-        // The app signs storage URLs for host.docker.internal; the browser has
-        // to reach RustFS under that same name.
-        launchOptions: { args: ['--host-resolver-rules=MAP host.docker.internal 127.0.0.1'] },
-      },
+      testIgnore: 'fresh-stack/**',
+      dependencies: ['fresh-stack'],
+      use: browserUse,
     },
   ],
 });

@@ -4,6 +4,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
 /** Test photos: a 2000×1333 landscape JPEG with a camera tag, and a 400×300 JPEG with EXIF orientation 6. */
 export const PHOTO = resolve(import.meta.dirname, '../assets/photo.jpg');
 export const SMALL_PORTRAIT = resolve(import.meta.dirname, '../assets/small-portrait.jpg');
+/** A 600×400 RGB gradient PNG with far more than 256 colours. */
+export const GRADIENT_PNG = resolve(import.meta.dirname, '../assets/gradient.png');
 
 /** What `/api/upload/image` answers. */
 export type UploadedImage = { imageId: string; width: number; height: number; urls: { width: number; url: string }[] };

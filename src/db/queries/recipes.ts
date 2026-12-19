@@ -321,6 +321,17 @@ export async function saveRecipe(input: RecipeInput, handle: Db | Tx = db): Prom
     const tagIds = await tagIdsFor(input.tags, tx);
     if (tagIds.length > 0) await tx.insert(recipeTag).values(tagIds.map((tagId) => ({ recipeId: id, tagId })));
 
+    // A published recipe stays fit for publishing; taking parts away needs going back to draft first.
+    const [stored] = await tx.select({ status: recipe.status }).from(recipe).where(eq(recipe.id, id));
+    if (stored?.status === 'published') {
+      const missing = await missingForPublishing(id, tx);
+      if (missing.length > 0) {
+        throw new UserFacingError(
+          `Ein veröffentlichtes Rezept braucht ${missing.join(', ')}. Setz es zuerst zurück auf Entwurf, wenn du das entfernen willst.`,
+        );
+      }
+    }
+
     await runHooks(afterRecipeSavedHooks, tx, id);
     return { id, slug };
   });

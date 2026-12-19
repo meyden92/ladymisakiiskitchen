@@ -71,7 +71,7 @@ test('the author reaches /verwaltung through her account menu', async ({ authorP
   await authorPage.getByRole('button', { name: 'Konto-Menü' }).click();
   await authorPage.getByRole('menuitem', { name: 'Verwaltung' }).click();
 
-  await expect(authorPage.getByRole('heading', { name: 'Verwaltung' })).toBeVisible();
+  await expect(authorPage.getByRole('heading', { level: 1, name: 'Rezepte' })).toBeVisible();
   await expect(authorPage.getByRole('heading', { name: 'Kein Zutritt' })).toHaveCount(0);
 });
 

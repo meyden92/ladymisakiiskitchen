@@ -13,6 +13,9 @@ type OriginalFormat = keyof typeof ORIGINAL_FORMATS;
 
 const CONTENT_TYPES = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' } as const satisfies Record<OriginalFormat, string>;
 
+/** Re-encoding the original only to drop its metadata; PNG stays lossless, because a `quality` turns on sharp's palette quantisation. */
+const ORIGINAL_OPTIONS = { jpeg: { quality: 90 }, png: {}, webp: { quality: 90 } } as const satisfies Record<OriginalFormat, object>;
+
 const CACHE_CONTROL = 'public, max-age=31536000, immutable';
 
 function isOriginalFormat(format: string | undefined): format is OriginalFormat {
@@ -30,14 +33,15 @@ async function renderObjects(imageId: string, bytes: Buffer) {
     .catch(() => ({ format: undefined }));
   if (!isOriginalFormat(format)) throw new UserFacingError(IMAGE_REFUSED, 415);
   // sharp drops EXIF, XMP and ICC by default; `rotate()` applies the EXIF orientation first.
-  const upright = await sharp(bytes).rotate().toFormat(format, { quality: 90 }).toBuffer({ resolveWithObject: true });
+  const upright = await sharp(bytes).rotate().toFormat(format, ORIGINAL_OPTIONS[format]).toBuffer({ resolveWithObject: true });
   const { width, height } = upright.info;
   const variantWidths = variantWidthsFor(width);
   const objects: { key: string; body: Buffer; contentType: string }[] = [
     { key: `images/${imageId}/original.${ORIGINAL_FORMATS[format]}`, body: upright.data, contentType: CONTENT_TYPES[format] },
   ];
   for (const variant of variantWidths) {
-    const body = await sharp(upright.data).resize({ width: variant }).webp({ quality: 80 }).toBuffer();
+    // From the upload itself, not from the re-encoded original.
+    const body = await sharp(bytes).rotate().resize({ width: variant }).webp({ quality: 80 }).toBuffer();
     objects.push({ key: variantKey(imageId, variant), body, contentType: 'image/webp' });
   }
   return { width, height, variantWidths, objects };

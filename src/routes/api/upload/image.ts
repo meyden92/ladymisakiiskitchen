@@ -23,9 +23,10 @@ function enforceRateLimit(request: Request): void {
 }
 
 /**
- * Takes one photo as the multipart field `file`. The declared size is checked
- * before the body is read, the part's type and size before its bytes are;
- * errors are thrown and answered by `errorMappingMiddleware`.
+ * Takes one photo as the multipart field `file`. The declared Content-Length
+ * is checked before the body is read; the part's type and size only once
+ * `formData()` has parsed it, and sharp then checks the real format. Errors
+ * are thrown and answered by `errorMappingMiddleware`.
  */
 async function handle(request: Request): Promise<Response> {
   await requireAuthor(request.headers);

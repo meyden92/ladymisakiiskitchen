@@ -363,7 +363,7 @@ export function RecipeEditor({
             type="submit"
             disabled={submitting}
           >
-            Als Entwurf speichern
+            {recipe?.status === 'published' ? 'Speichern' : 'Als Entwurf speichern'}
           </Button>
           {recipe?.status === 'published' ? (
             <Button

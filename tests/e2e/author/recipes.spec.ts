@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { expect, type Locator, type Page } from '@playwright/test';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
 import sharp from 'sharp';
-import { ingredientGroup, recipeIngredient } from '../../../src/db/schema';
+import { ingredientGroup, recipe, recipeIngredient } from '../../../src/db/schema';
 import {
   addGroup,
   addLine,
   addStep,
   createMinimalDraft,
+  GRADIENT_PNG,
   ingredientLines,
   ingredientsSection,
   nameFirstGroup,
@@ -171,7 +172,9 @@ test('saving the same recipe in two tabs keeps exactly the second save', async (
   ]);
 });
 
-test('an emoji-only title gets the slug rezept, the next one rezept-2', async ({ authorPage: page }) => {
+test('an emoji-only title gets the slug rezept, the next one rezept-2', async ({ authorPage: page, db }) => {
+  // Only this test makes these slugs; earlier runs on the same database leave theirs behind.
+  await db.delete(recipe).where(sql`${recipe.slug} ~ '^rezept(-[0-9]+)?$'`);
   const first = await createMinimalDraft(page, '🍓🍓');
   const second = await createMinimalDraft(page, '🍓🍓');
 
@@ -226,6 +229,37 @@ test('a small portrait photo gets one upright variant without metadata and is sh
     true,
     true,
   ]);
+});
+
+test('a PNG original is stored without palette quantisation', async ({ authorPage: page, bucket }) => {
+  await page.goto('/verwaltung/rezepte/neu');
+
+  const uploaded = await upload(page, page.getByLabel('Titelfoto'), GRADIENT_PNG);
+
+  const original = await bucket.client.send(new GetObjectCommand({ Bucket: bucket.name, Key: `images/${uploaded.imageId}/original.png` }));
+  const meta = await sharp(Buffer.from((await original.Body?.transformToByteArray()) ?? [])).metadata();
+  expect({ width: meta.width, height: meta.height, isPalette: meta.isPalette }).toEqual({ width: 600, height: 400, isPalette: false });
+});
+
+test('a published recipe cannot be saved without what publishing needs', async ({ authorPage: page, emptyPage: visitor }) => {
+  const title = uniqueTitle('Veröffentlicht');
+  await startRecipe(page, title);
+  await upload(page, page.getByLabel('Titelfoto'), PHOTO);
+  await addLine(page, { ingredient: 'Salz' });
+  await addStep(page, 'Salzen.');
+  const { slug } = await saveDraft(page);
+  await page.getByRole('button', { name: 'Veröffentlichen' }).click();
+  await expect(page.getByRole('button', { name: 'Zurück auf Entwurf' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Als Entwurf speichern' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Foto entfernen' }).click();
+  await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+
+  await expect(page.getByRole('alert')).toHaveText(
+    'Ein veröffentlichtes Rezept braucht ein Titelfoto. Setz es zuerst zurück auf Entwurf, wenn du das entfernen willst.',
+  );
+  await visitor.goto(`/rezepte/${slug}`);
+  await expect(visitor.getByRole('img', { name: title }).first()).toBeVisible();
 });
 
 test('publishing without a photo lists what is missing', async ({ authorPage: page }) => {

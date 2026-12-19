@@ -11,13 +11,13 @@ test('the home page shows the JulsKitchen branding in German on the dark backgro
   await expect(page.getByRole('banner').getByRole('img', { name: 'JulsKitchen' })).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', COLOR_BG);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByText('Hier erscheinen bald Juls Rezepte')).toBeVisible();
 });
 
-test('the home page loads nothing from another domain', async ({ page, baseURL }) => {
+test('the home page loads nothing from another domain than its own and the media domain', async ({ page, baseURL, stack }) => {
+  const allowed = [baseURL, new URL(stack.E2E_CDN_URL).origin];
   const foreign: string[] = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).origin !== baseURL) foreign.push(request.url());
+    if (!allowed.includes(new URL(request.url()).origin)) foreign.push(request.url());
   });
 
   await page.goto('/');

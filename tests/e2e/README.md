@@ -56,6 +56,8 @@ Import `test` from `fixtures/test.ts`, not from `@playwright/test`. It provides:
 `registerAndVerify(page, mailbox, email)`, `followMailLink` and `signIn`.
 
 - Specs that change data only assert on items they created, found by a prefix unique to the test.
+- A spec about the stack before any data exists (the empty home page) goes in `fresh-stack/`:
+  that project finishes before every other spec starts (`dependencies` in `playwright.config.ts`).
 - Every browser and API context sends its own random `x-forwarded-for`, which the stack
   trusts as one proxy hop (`TRUSTED_PROXY_HOPS: 1`), so each gets its own rate-limit bucket.
 - The browser runs with locale `de-DE` and time zone `Europe/Berlin`, as the visitors do.
