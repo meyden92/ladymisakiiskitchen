@@ -57,9 +57,6 @@
     align-items: center;
     gap: var(--space-2);
     margin-left: auto;
-    /* Rests on the logo's bottom edge rather than the bar's middle. */
-    align-self: flex-end;
-    padding-bottom: var(--space-2);
   }
 
   .sheetBody {
