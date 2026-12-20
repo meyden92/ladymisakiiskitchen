@@ -5,8 +5,6 @@
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true,
     "target": "esnext",
-    "outDir": "out",
-    "sourceMap": true,
     "allowJs": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
@@ -45,10 +43,8 @@
       "@/*": ["./src/*"]
     }
   },
-  "typeRoots": ["./node_modules/@types", "./src/types"],
   "include": ["**/*.ts", "**/*.tsx", "vite.config.ts", "playwright.config.ts", "tests/**/*.ts"],
   "exclude": [
-    "./out/**/*",
     "./node_modules/**/*",
     "./.output/**/*",
     "./.storybook/**/*",
