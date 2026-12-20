@@ -105,6 +105,19 @@ function DropdownMenuItem({
   );
 }
 
+/** A menu item that is a link; pass the router `<Link>` as `render`. Closes the menu, since a router navigation keeps the page. */
+function DropdownMenuLinkItem({ className, ...props }: MenuPrimitive.LinkItem.Props) {
+  return (
+    <MenuPrimitive.LinkItem
+      data-slot="dropdown-menu-item"
+      data-variant="default"
+      closeOnClick
+      className={cn(styles.item, className)}
+      {...props}
+    />
+  );
+}
+
 function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
   return (
     <MenuPrimitive.SubmenuRoot
@@ -233,6 +246,7 @@ export {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuLinkItem,
   DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,

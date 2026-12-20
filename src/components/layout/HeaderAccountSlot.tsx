@@ -1,7 +1,13 @@
-import { Link, useNavigate, useRouteContext } from '@tanstack/react-router';
+import { Link, useRouteContext } from '@tanstack/react-router';
 import { CircleUserRound } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { authClient } from '@/libs/auth/auth-client';
 import styles from './HeaderAccountSlot.module.css';
 
@@ -11,7 +17,6 @@ import styles from './HeaderAccountSlot.module.css';
  */
 function HeaderAccountSlot() {
   const { session } = useRouteContext({ from: '__root__' });
-  const navigate = useNavigate();
 
   if (!session) {
     return (
@@ -42,10 +47,8 @@ function HeaderAccountSlot() {
           <CircleUserRound aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => navigate({ to: '/konto' })}>Mein Konto</DropdownMenuItem>
-          {session.user.role === 'author' && (
-            <DropdownMenuItem onClick={() => navigate({ to: '/verwaltung' })}>Verwaltung</DropdownMenuItem>
-          )}
+          <DropdownMenuLinkItem render={<Link to="/konto" />}>Mein Konto</DropdownMenuLinkItem>
+          {session.user.role === 'author' && <DropdownMenuLinkItem render={<Link to="/verwaltung" />}>Verwaltung</DropdownMenuLinkItem>}
           <DropdownMenuItem
             onClick={async () => {
               await authClient.signOut();

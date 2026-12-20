@@ -43,13 +43,13 @@ function SiteHeader() {
         className={styles.desktopNav}
       >
         {MAIN_NAV.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
+          <Link
+            key={item.to}
+            to={item.to}
             className={styles.link}
           >
             {item.label}
-          </a>
+          </Link>
         ))}
         {session && (
           <>
@@ -88,13 +88,13 @@ function SiteHeader() {
               }}
             >
               {MAIN_NAV.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
+                <Link
+                  key={item.to}
+                  to={item.to}
                   className={styles.link}
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
               {session && (
                 <>
@@ -109,18 +109,18 @@ function SiteHeader() {
               )}
               {!session && (
                 <>
-                  <a
-                    href="/anmelden"
+                  <Link
+                    to="/anmelden"
                     className={styles.link}
                   >
                     Anmelden
-                  </a>
-                  <a
-                    href="/registrieren"
+                  </Link>
+                  <Link
+                    to="/registrieren"
                     className={styles.link}
                   >
                     Registrieren
-                  </a>
+                  </Link>
                 </>
               )}
             </nav>

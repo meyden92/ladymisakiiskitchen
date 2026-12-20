@@ -1,5 +1,5 @@
 import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, notFound, useLocation } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound, useLocation } from '@tanstack/react-router';
 import { Printer } from 'lucide-react';
 import { z } from 'zod';
 import { NotFoundPage } from '@/components/layout/NotFoundPage';
@@ -193,13 +193,13 @@ function RecipeHead({ recipe, servings }: { recipe: RecipeView; servings: number
         <div>
           <dt>Kategorie</dt>
           <dd>
-            {/* Plain links: the recipe list with its filters is its own route. */}
-            <a
-              href={`/rezepte?kategorie=${encodeURIComponent(recipe.category.slug)}`}
+            <Link
+              to="/rezepte"
+              search={{ kategorie: recipe.category.slug }}
               className={styles.categoryLink}
             >
               {recipe.category.name}
-            </a>
+            </Link>
           </dd>
         </div>
       </dl>
@@ -210,7 +210,12 @@ function RecipeHead({ recipe, servings }: { recipe: RecipeView; servings: number
         >
           {recipe.tags.map((tag) => (
             <li key={tag.id}>
-              <a href={`/rezepte?tags=${encodeURIComponent(tag.slug)}`}>{tag.name}</a>
+              <Link
+                to="/rezepte"
+                search={{ tags: [tag.slug] }}
+              >
+                {tag.name}
+              </Link>
             </li>
           ))}
         </ul>

@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from '../fixtures/test';
 
 /** `--color-bg` (#18161B) as the browser reports a computed colour. */
@@ -52,6 +52,39 @@ test('on a phone a visitor finds sign-in in the menu and the page does not scrol
   const menu = page.getByRole('dialog');
   await expect(menu.getByRole('link', { name: 'Anmelden' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Registrieren' })).toBeVisible();
+});
+
+/** A marker on `window` survives only a navigation inside the app, never a full page load. */
+async function markDocument(page: Page): Promise<() => Promise<boolean>> {
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  return () => page.evaluate(() => 'sameDocument' in window);
+}
+
+test('the header navigates inside the app, on the desktop and in the phone menu', async ({ page }) => {
+  await page.goto('/');
+  const banner = page.getByRole('banner');
+  // The header renders before hydration; its account slot shows the visitor links only once React runs.
+  await expect(banner.getByRole('link', { name: 'Anmelden' })).toBeVisible();
+  let stillSameDocument = await markDocument(page);
+  await banner.getByRole('link', { name: 'Rezepte' }).click();
+  await expect(page).toHaveURL('/rezepte');
+  expect(await stillSameDocument()).toBe(true);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  stillSameDocument = await markDocument(page);
+  await banner.getByRole('button', { name: 'Menü' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Registrieren' }).click();
+  await expect(page).toHaveURL('/registrieren');
+  expect(await stillSameDocument()).toBe(true);
+});
+
+test('the account menu items are links', async ({ memberPage }) => {
+  await memberPage.goto('/');
+  await memberPage.getByRole('button', { name: 'Konto-Menü' }).click();
+  const item = memberPage.getByRole('menuitem', { name: 'Mein Konto' });
+  await expect(item).toHaveAttribute('href', '/konto');
+  await item.click();
+  await expect(memberPage.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
 });
 
 test('the footer links to the legal pages', async ({ page }) => {

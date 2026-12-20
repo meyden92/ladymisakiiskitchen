@@ -122,7 +122,11 @@ test('the nutrition box names ingredients without values and is missing when non
 test('the head links category and tag to the recipe list', async ({ page }) => {
   await page.goto(`/rezepte/${slug}`);
   await expect(page.getByRole('link', { name: 'Hauptgericht' })).toHaveAttribute('href', '/rezepte?kategorie=hauptgericht');
-  await expect(page.getByRole('link', { name: tagName })).toHaveAttribute('href', `/rezepte?tags=${tagName}`);
+  // The router writes a list parameter as JSON, as the filter bar does.
+  await expect(page.getByRole('link', { name: tagName })).toHaveAttribute(
+    'href',
+    `/rezepte?tags=${encodeURIComponent(JSON.stringify([tagName]))}`,
+  );
 });
 
 test('on a desktop the ingredient column stays in view while the steps scroll', async ({ page }) => {
@@ -209,6 +213,23 @@ test('a granted Wake Lock is requested when switched on and released when switch
   await expect(toggle).not.toBeChecked();
   await expect.poll(calls).toEqual({ requested: 1, released: 1 });
   await expect(page.getByRole('status').filter({ hasText: 'Bildschirm' })).toHaveCount(0);
+});
+
+test('the category and tag links open the filtered recipe list inside the app', async ({ page }) => {
+  await page.goto(`/rezepte/${slug}`);
+  // The stepper changing the URL proves React is running.
+  await stepServings(page, 'Mehr Portionen', 1);
+  await expect(page).toHaveURL(/[?&]portionen=5(&|$)/);
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  await page.getByRole('link', { name: 'Hauptgericht', exact: true }).click();
+  await expect(page).toHaveURL(/\/rezepte\?kategorie=hauptgericht$/);
+  expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
+
+  await page.goBack();
+  await page.getByRole('list', { name: 'Tags' }).getByRole('link', { name: tagName }).click();
+  await expect(page).toHaveURL(/\/rezepte\?tags=/);
+  await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
+  expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
 });
 
 test('without Wake Lock support the cook mode switch is missing and nothing fails', async ({ page }) => {
