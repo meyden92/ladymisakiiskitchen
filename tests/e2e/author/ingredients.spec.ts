@@ -36,9 +36,9 @@ test('the author creates an ingredient with density, piece weight and nutrition,
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Name').fill(name);
   await chooseAisle(page, 'Trockenwaren & Backen');
-  await dialog.getByLabel('Dichte in g/ml').fill('0,53');
+  await dialog.getByLabel('Gramm pro ml').fill('0,53');
   await dialog.getByLabel('Gramm pro Packung').fill('1000');
-  await dialog.getByLabel('Kalorien in kcal').fill('364');
+  await dialog.getByLabel('Energie in kcal').fill('364');
   await dialog.getByLabel('Eiweiß in g').fill('10,3');
   await dialog.getByLabel('Fett in g').fill('1');
   await dialog.getByLabel('Kohlenhydrate in g').fill('76,3');
@@ -50,7 +50,7 @@ test('the author creates an ingredient with density, piece weight and nutrition,
   await expect(row.getByRole('cell')).toHaveText([name, 'Trockenwaren & Backen', '0', 'ja', /Bearbeiten/]);
 
   await row.getByRole('button', { name: 'Bearbeiten' }).click();
-  await expect(dialog.getByLabel('Dichte in g/ml')).toHaveValue('0,53');
+  await expect(dialog.getByLabel('Gramm pro ml')).toHaveValue('0,53');
   await expect(dialog.getByLabel('Gramm pro Packung')).toHaveValue('1000');
   await expect(dialog.getByLabel('Eiweiß in g')).toHaveValue('10,3');
   const renamed = `${name} Type 405`;

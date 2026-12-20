@@ -120,7 +120,7 @@ function IngredientForm({ facts, onSaved }: { facts: IngredientFacts | null; onS
         <div className={styles.grid}>
           <InputField
             name="densityGPerMl"
-            label="Dichte in g/ml"
+            label="Gramm pro ml"
             inputMode="decimal"
           />
           {COUNT_UNITS.map((unit) => (
@@ -139,7 +139,7 @@ function IngredientForm({ facts, onSaved }: { facts: IngredientFacts | null; onS
         <div className={styles.grid}>
           <InputField
             name="kcal"
-            label="Kalorien in kcal"
+            label="Energie in kcal"
             inputMode="decimal"
           />
           <InputField
