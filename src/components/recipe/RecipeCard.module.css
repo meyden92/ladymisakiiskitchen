@@ -34,10 +34,12 @@
     padding: var(--space-4);
   }
 
+  /* White, not the heading pink: a page of cards would otherwise be mostly pink. */
   .title {
     margin: 0;
     font-size: var(--text-lg);
     line-height: var(--leading-lg);
+    color: var(--color-text);
   }
 
   .meta {

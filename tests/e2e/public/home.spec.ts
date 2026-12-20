@@ -37,10 +37,11 @@ test('on a phone the navigation opens as a menu', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
 
-  const banner = page.getByRole('banner');
-  await expect(banner.getByRole('link', { name: 'Rezepte' })).toBeHidden();
-  await banner.getByRole('button', { name: 'Menü' }).click();
-  await expect(page.getByRole('dialog').getByRole('link', { name: 'Rezepte' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toBeHidden();
+  await page.getByRole('banner').getByRole('button', { name: 'Menü' }).click();
+  const menu = page.getByRole('dialog');
+  await menu.getByRole('button', { name: 'Rezepte' }).click();
+  await expect(menu.getByRole('link', { name: 'Alle Rezepte' })).toBeVisible();
 });
 
 test('on a phone a visitor finds sign-in in the menu and the page does not scroll sideways', async ({ page }) => {
@@ -60,13 +61,15 @@ async function markDocument(page: Page): Promise<() => Promise<boolean>> {
   return () => page.evaluate(() => 'sameDocument' in window);
 }
 
-test('the header navigates inside the app, on the desktop and in the phone menu', async ({ page }) => {
+test('the navigation navigates inside the app, in the sidebar and in the phone menu', async ({ page }) => {
   await page.goto('/');
   const banner = page.getByRole('banner');
   // The header renders before hydration; its account slot shows the visitor links only once React runs.
   await expect(banner.getByRole('link', { name: 'Anmelden' })).toBeVisible();
   let stillSameDocument = await markDocument(page);
-  await banner.getByRole('link', { name: 'Rezepte' }).click();
+  const sidebar = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  await sidebar.getByRole('button', { name: 'Rezepte' }).click();
+  await sidebar.getByRole('link', { name: 'Alle Rezepte' }).click();
   await expect(page).toHaveURL('/rezepte');
   expect(await stillSameDocument()).toBe(true);
 
@@ -76,6 +79,20 @@ test('the header navigates inside the app, on the desktop and in the phone menu'
   await page.getByRole('dialog').getByRole('link', { name: 'Registrieren' }).click();
   await expect(page).toHaveURL('/registrieren');
   expect(await stillSameDocument()).toBe(true);
+});
+
+test('„Rezepte“ in the sidebar folds out to the Kategorien, each opening the list filtered by it', async ({ page }) => {
+  await page.goto('/');
+  const sidebar = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  const recipes = sidebar.getByRole('button', { name: 'Rezepte' });
+  await expect(recipes).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar.getByRole('link', { name: 'Hauptgericht' })).toBeHidden();
+
+  await recipes.click();
+  await sidebar.getByRole('link', { name: 'Hauptgericht' }).click();
+  await expect(page).toHaveURL('/rezepte?kategorie=hauptgericht');
+  await expect(sidebar.getByRole('link', { name: 'Hauptgericht' })).toHaveAttribute('aria-current', 'page');
+  await expect(sidebar.getByRole('link', { name: 'Alle Rezepte' })).not.toHaveAttribute('aria-current', 'page');
 });
 
 test('the account menu items are links', async ({ memberPage }) => {
