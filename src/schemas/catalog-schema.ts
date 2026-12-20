@@ -1,17 +1,13 @@
 import { z } from 'zod';
-import { AISLES, COUNT_UNITS, type CountUnit } from '@/libs/kitchen';
+import { AISLES, COUNT_UNITS, type CountUnit, completeNutrition, NUTRIENTS } from '@/libs/kitchen';
 import { idSchema } from './id-schema';
 
 export const nameSchema = z.string().trim().min(1, 'Bitte gib einen Namen ein.').max(100, 'Der Name darf höchstens 100 Zeichen haben.');
 
 export const aisleSchema = z.enum(AISLES, 'Bitte wähl eine Abteilung.');
 
-const per100gSchema = z.object({
-  kcal: z.number().nonnegative(),
-  protein: z.number().nonnegative(),
-  fat: z.number().nonnegative(),
-  carbs: z.number().nonnegative(),
-});
+// An enum-keyed record requires every key: all four Nährwerte.
+const per100gSchema = z.record(z.enum(NUTRIENTS), z.number().nonnegative());
 
 /** An ingredient as the author saves it: what the catalogue stores apart from id and source. */
 export const ingredientInputSchema = z.object({
@@ -73,8 +69,7 @@ export const ingredientFormSchema = z
     carbs: decimalText,
   })
   .superRefine((form, ctx) => {
-    const nutrition = [form.kcal, form.protein, form.fat, form.carbs];
-    if (nutrition.some((value) => value === null) && nutrition.some((value) => value !== null)) {
+    if (completeNutrition(form) === null && NUTRIENTS.some((nutrient) => form[nutrient] !== null)) {
       ctx.addIssue({ code: 'custom', path: ['kcal'], message: 'Gib alle vier Nährwerte an oder keinen.' });
     }
   })
@@ -87,7 +82,7 @@ export const ingredientFormSchema = z
     return {
       ...rest,
       unitWeights: weights,
-      per100g: kcal !== null && protein !== null && fat !== null && carbs !== null ? { kcal, protein, fat, carbs } : null,
+      per100g: completeNutrition({ kcal, protein, fat, carbs }),
     };
   });
 export type IngredientFormValues = z.input<typeof ingredientFormSchema>;

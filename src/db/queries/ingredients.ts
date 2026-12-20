@@ -1,6 +1,6 @@
 import { and, asc, count, countDistinct, eq, inArray, type SQL, sql } from 'drizzle-orm';
 import { UserFacingError } from '@/libs/errors';
-import type { Aisle, CountUnit, IngredientFacts } from '@/libs/kitchen';
+import { type Aisle, type CountUnit, completeNutrition, type IngredientFacts } from '@/libs/kitchen';
 import { type PageWindow, pageWindow } from '@/libs/paging';
 import type { IngredientInput } from '@/schemas/catalog-schema';
 import { type Db, db, type Tx } from '../client';
@@ -47,14 +47,13 @@ export async function getIngredientFacts(ids: string[], handle: Db | Tx = db): P
   ]);
   const facts = new Map<string, IngredientFacts>();
   for (const row of rows) {
-    const { kcalPer100g: kcal, proteinGPer100g: protein, fatGPer100g: fat, carbsGPer100g: carbs } = row;
     facts.set(row.id, {
       id: row.id,
       name: row.name,
       aisle: row.aisle,
       densityGPerMl: row.densityGPerMl,
       unitWeights: {},
-      per100g: kcal !== null && protein !== null && fat !== null && carbs !== null ? { kcal, protein, fat, carbs } : null,
+      per100g: completeNutrition({ kcal: row.kcalPer100g, protein: row.proteinGPer100g, fat: row.fatGPer100g, carbs: row.carbsGPer100g }),
     });
   }
   for (const weight of weights) {

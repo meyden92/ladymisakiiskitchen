@@ -56,13 +56,24 @@ export type Quantity = { amount: number; unit: Unit } | null;
 /** A Zutat as pickers, chips and the search name it. */
 export type NamedIngredient = { id: string; name: string };
 
+/** The Nährwerte a Zutat stores per 100 g: Energie in kcal, the rest in g. */
+export const NUTRIENTS = ['kcal', 'protein', 'fat', 'carbs'] as const;
+export type Nutrient = (typeof NUTRIENTS)[number];
+export type NutritionValues = Record<Nutrient, number>;
+
+/** All four values or none: the Küchenrechner treats a partial set as unknown. */
+export function completeNutrition(values: Record<Nutrient, number | null>): NutritionValues | null {
+  const { kcal, protein, fat, carbs } = values;
+  return kcal !== null && protein !== null && fat !== null && carbs !== null ? { kcal, protein, fat, carbs } : null;
+}
+
 export type IngredientFacts = {
   id: string;
   name: string;
   aisle: Aisle;
   densityGPerMl?: number | null;
   unitWeights: Partial<Record<Unit, number>>;
-  per100g?: { kcal: number; protein: number; fat: number; carbs: number } | null;
+  per100g?: NutritionValues | null;
 };
 
 export function scaleQuantity(q: Quantity, fromServings: number, toServings: number): Quantity {
@@ -247,13 +258,13 @@ export function aggregateShoppingList(
   });
 }
 
-export type Nutrition = { kcal: number; protein: number; fat: number; carbs: number; missing: string[] };
+export type Nutrition = NutritionValues & { missing: string[] };
 
 const roundToTenth = (value: number) => Math.round(value * 10) / 10;
 
 /** `null` when no line has usable values. Amounts are those of `baseServings` servings. */
 export function nutritionPerServing(lines: { quantity: Quantity; ingredient: IngredientFacts }[], baseServings: number): Nutrition | null {
-  const total = { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+  const total: NutritionValues = { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   const missing = new Set<string>();
   let usableLines = 0;
   for (const { quantity, ingredient } of lines) {
@@ -264,7 +275,7 @@ export function nutritionPerServing(lines: { quantity: Quantity; ingredient: Ing
       continue;
     }
     usableLines++;
-    for (const key of ['kcal', 'protein', 'fat', 'carbs'] as const) {
+    for (const key of NUTRIENTS) {
       total[key] += (ingredient.per100g[key] * grams) / 100;
     }
   }
