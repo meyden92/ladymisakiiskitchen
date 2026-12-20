@@ -266,6 +266,16 @@ test('merging a ticked ingredient into another adds both up under the kept one, 
   await expect(line(page, caneSugar)).toBeChecked();
 });
 
+test('the author keeps an Einkaufsliste too and adds her own entry', async ({ authorPage }) => {
+  const entry = `Backpapier ${tag}`;
+  await authorPage.goto('/einkaufsliste');
+  await authorPage.getByLabel('Eintrag hinzufügen').fill(entry);
+  await authorPage.getByRole('button', { name: 'Hinzufügen' }).click();
+  await expect(aisle(authorPage, 'Sonstiges').getByRole('checkbox', { name: entry })).toBeVisible();
+  await authorPage.getByRole('button', { name: `Löschen: ${entry}` }).click();
+  await expect(line(authorPage, entry)).toHaveCount(0);
+});
+
 test('on a phone nothing scrolls sideways and every line is a large touch target', async ({ page, mailbox }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await memberWithBothRecipes(page, mailbox, 'einkauf-handy');
