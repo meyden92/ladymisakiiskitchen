@@ -1,15 +1,14 @@
-import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDeleteDialog } from '@/components/author/ConfirmDeleteDialog';
 import { CreateNamedForm, RenameButton } from '@/components/author/NamedEntryForms';
+import { categoriesQuery } from '@/components/recipe/recipe-queries';
 import { SortableList } from '@/components/ui/sortable-list';
 import { queryKeys } from '@/libs/query-keys';
-import { deleteCategory, listCategoriesForAuthor, reorderCategories, saveCategory } from '@/server/fns/taxonomy';
+import { deleteCategory, reorderCategories, saveCategory } from '@/server/fns/taxonomy';
 import styles from './verwaltung.module.css';
-
-const categoriesQuery = queryOptions({ queryKey: queryKeys.categories, queryFn: () => listCategoriesForAuthor() });
 
 export const Route = createFileRoute('/_author/verwaltung/kategorien')({
   loader: ({ context }) => context.queryClient.ensureQueryData(categoriesQuery),

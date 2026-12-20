@@ -58,9 +58,6 @@ Import `test` from `fixtures/test.ts`, not from `@playwright/test`. It provides:
 - Specs that change data only assert on items they created, found by a prefix unique to the test.
 - A spec about the stack before any data exists (the empty home page) goes in `fresh-stack/`:
   that project finishes before every other spec starts (`dependencies` in `playwright.config.ts`).
-- A spec that would disturb the others while they run (it adds Bewertungen, which move every
-  popularity score, or writes recipes past the editor) goes in `after-all/`: that project starts
-  once every other spec is done.
 - Every browser and API context sends its own random `x-forwarded-for`, which the stack
   trusts as one proxy hop (`TRUSTED_PROXY_HOPS: 1`), so each gets its own rate-limit bucket.
 - The browser runs with locale `de-DE` and time zone `Europe/Berlin`, as the visitors do.

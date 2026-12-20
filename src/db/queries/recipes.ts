@@ -62,7 +62,7 @@ type AfterRecipeChange = (tx: Tx, recipeId: string) => Promise<void>;
 const afterRecipeSavedHooks: AfterRecipeChange[] = [];
 const afterRecipeStatusChangedHooks: AfterRecipeChange[] = [];
 
-/** Runs `fn` inside the transaction of every `saveRecipe`, after the whole recipe is written. */
+/** Runs `fn` inside the transaction of every `saveRecipe`, after the whole recipe is written; the transaction holds `lockRatingStats`. */
 export function registerAfterRecipeSaved(fn: AfterRecipeChange): void {
   afterRecipeSavedHooks.push(fn);
 }
@@ -276,6 +276,9 @@ async function tagIdsFor(names: string[], tx: Tx): Promise<string[]> {
  */
 export async function saveRecipe(input: RecipeInput, handle: Db | Tx = db): Promise<{ id: string; slug: string }> {
   return handle.transaction(async (tx) => {
+    // First, like every writer of several recipe rows: merging ingredients and deleting tags lock
+    // recipe ingredients and tag assignments before recipe rows, this the other way round.
+    await lockRatingStats(tx);
     const id = input.id ?? crypto.randomUUID();
     const slug = await uniqueSlug(slugify(input.slug) || slugify(input.title), 'rezept', async (candidate) => {
       const [taken] = await tx

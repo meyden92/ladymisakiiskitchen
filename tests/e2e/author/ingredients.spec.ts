@@ -82,7 +82,7 @@ test('a second ingredient with the same name is refused', async ({ authorPage: p
 });
 
 test('merging folds one ingredient into the other', async ({ authorPage: page }) => {
-  const tag = randomUUID().slice(0, 8);
+  const tag = `z${randomUUID().slice(0, 8)}`;
   const keep = `Puderzucker ${tag}`;
   const remove = `Staubzucker ${tag}`;
   await page.goto('/verwaltung/zutaten');
@@ -176,7 +176,7 @@ test('an ingredient a recipe uses cannot be deleted; the refusal names the recip
 test('merging two ingredients of the same recipe keeps both lines with the remaining one', async ({ authorPage: page }) => {
   // Fills a recipe through the editor.
   test.slow();
-  const tag = randomUUID().slice(0, 8);
+  const tag = `z${randomUUID().slice(0, 8)}`;
   const keep = `Rohrzucker ${tag}`;
   const remove = `Brauner Zucker ${tag}`;
   await page.goto('/verwaltung/zutaten');

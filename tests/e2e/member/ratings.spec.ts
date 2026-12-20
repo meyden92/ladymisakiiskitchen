@@ -172,7 +172,7 @@ test('JSON-LD carries aggregateRating and the recipe card shows the Durchschnitt
   });
 
   await page.goto('/');
-  const card = page.getByRole('link', { name: new RegExp(title) });
+  const card = page.getByRole('region', { name: 'Beliebt' }).getByRole('link', { name: new RegExp(title) });
   await expect(card.getByRole('img', { name: /^Durchschnittsbewertung/ })).toHaveText('5,0 ★ (1)');
 });
 

@@ -1,12 +1,11 @@
-import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { ConfirmDeleteDialog } from '@/components/author/ConfirmDeleteDialog';
 import { CreateNamedForm, RenameButton } from '@/components/author/NamedEntryForms';
+import { tagsQuery } from '@/components/recipe/recipe-queries';
 import { queryKeys } from '@/libs/query-keys';
-import { deleteTag, listTags, saveTag } from '@/server/fns/taxonomy';
+import { deleteTag, saveTag } from '@/server/fns/taxonomy';
 import styles from './verwaltung.module.css';
-
-const tagsQuery = queryOptions({ queryKey: queryKeys.tags, queryFn: () => listTags() });
 
 export const Route = createFileRoute('/_author/verwaltung/tags')({
   loader: ({ context }) => context.queryClient.ensureQueryData(tagsQuery),

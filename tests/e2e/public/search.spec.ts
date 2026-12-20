@@ -21,7 +21,7 @@ test.beforeAll(async ({ browser, authorState }) => {
   const page = await context.newPage();
   await publishFixtureRecipe(page, {
     title: SOUP,
-    summary: `Fruchtig und schnell gemacht. ${token}`,
+    summary: `Fruchtig, wärmt im Winter. ${token}`,
     category: 'Suppe',
     difficulty: 'einfach',
     prepMinutes: 10,
@@ -50,7 +50,10 @@ test.beforeAll(async ({ browser, authorState }) => {
     prepMinutes: 30,
     cookMinutes: 40,
     restMinutes: 20,
-    lines: [{ ingredient: 'Kartoffel', amount: '1', unit: 'kg' }],
+    lines: [
+      { ingredient: 'Kartoffel', amount: '1', unit: 'kg' },
+      { ingredient: 'Kloßmehl', amount: '50', unit: 'g', createIn: 'Trockenwaren & Backen' },
+    ],
   });
   await context.close();
 });
@@ -87,6 +90,10 @@ test('the full-text search finds inflected forms, umlauts spelled out and words 
     await search(page, { q });
     await expectResults(page, [DUMPLINGS]);
   }
+
+  // Stop words with umlauts („für“) drop out of the query like the others („den“).
+  await search(page, { q: 'Tomaten für den Winter' });
+  await expectResults(page, [SOUP]);
 });
 
 test('special characters in the search term answer a normal page', async ({ page }) => {
@@ -117,6 +124,14 @@ test('the filters narrow the results and combine', async ({ page }) => {
   await expectResults(page, [DUMPLINGS]);
 
   await search(page, { tags: 'vegetarisch', schwierigkeit: 'einfach', kategorie: 'hauptgericht' });
+  await expectResults(page, []);
+});
+
+test('a minimum of stars leaves out recipes without Bewertung', async ({ page }) => {
+  // No spec but the ratings spec rates (it relies on that), so these three stay unrated.
+  await search(page);
+  await expect(resultTitles(page)).toHaveCount(3);
+  await search(page, { minSterne: '1' });
   await expectResults(page, []);
 });
 
@@ -246,6 +261,28 @@ test('the home page searches, offers the categories and shows the newest recipes
   await page.getByLabel('Rezepte durchsuchen').press('Enter');
   await expect(page).toHaveURL(/\/rezepte\?q=/);
   await expectResults(page, [DUMPLINGS]);
+});
+
+test('after merging two ingredients the search finds the recipe under the kept name only', async ({ authorPage, page }) => {
+  await search(page, { q: 'Weizenmehl' });
+  await expectResults(page, []);
+
+  await authorPage.goto('/verwaltung/zutaten?q=Klo%C3%9Fmehl');
+  await authorPage
+    .getByRole('row', { name: /^Kloßmehl/ })
+    .getByRole('button', { name: 'Zusammenführen mit …' })
+    .click();
+  const dialog = authorPage.getByRole('dialog');
+  await dialog.getByLabel('Zutat suchen').fill('Weizenmehl');
+  // A suggestion names its Abteilung too.
+  await dialog.getByRole('button', { name: /^Weizenmehl Trockenwaren/ }).click();
+  await dialog.getByRole('button', { name: 'Zusammenführen' }).click();
+  await expect(dialog).toBeHidden();
+
+  await search(page, { q: 'Weizenmehl' });
+  await expectResults(page, [DUMPLINGS]);
+  await search(page, { q: 'Kloßmehl' });
+  await expectResults(page, []);
 });
 
 test('after renaming an ingredient and renaming or deleting a tag the search finds the new names only', async ({ authorPage, page }) => {

@@ -12,9 +12,9 @@ import { registerAfterTagsChanged } from './taxonomy';
 /**
  * Recomputes the `search_document` of `recipeIds` from their current title,
  * tags, ingredient names and summary (`jk_recipe_search_document`, defined in
- * the migration that added the column). Updating several recipe rows, so a
- * caller refreshing more than one recipe takes `lockRatingStats` first in its
- * transaction, like the Bewertung statistics recompute that rewrites every row.
+ * the migration that added the column). Every caller takes `lockRatingStats`
+ * first in its transaction, like the Bewertung statistics recompute that
+ * rewrites every row.
  */
 export async function refreshSearchDocuments(tx: Tx, recipeIds: string[]): Promise<void> {
   if (recipeIds.length === 0) return;
@@ -122,7 +122,8 @@ export async function searchRecipes(
   handle: Db | Tx = db,
 ): Promise<{ items: RecipeCard[]; total: number; page: number }> {
   // `websearch_to_tsquery` takes any text without a syntax error; one with only stop words is empty and filters nothing.
-  const query = search.q ? sql`websearch_to_tsquery('german', jk_unaccent(${search.q}))` : undefined;
+  // `jk_german` is the search documents' configuration (stop words, unaccent, German stemmer; see the migration).
+  const query = search.q ? sql`websearch_to_tsquery('jk_german', ${search.q})` : undefined;
   const difficulty = DIFFICULTIES.find((entry) => difficultyLabel(entry) === search.schwierigkeit);
   const where = and(
     eq(recipe.status, 'published'),

@@ -21,11 +21,6 @@ export const listTags = createServerFn({ method: 'GET' })
   .middleware(appMiddleware({ auth: 'none' }))
   .handler(() => listTagEntries());
 
-/** The categories for the author's page; the same list, behind the author check. */
-export const listCategoriesForAuthor = createServerFn({ method: 'GET' })
-  .middleware(appMiddleware({ auth: 'author' }))
-  .handler(() => listCategoryEntries());
-
 export const saveCategory = createServerFn({ method: 'POST' })
   .middleware(appMiddleware({ auth: 'author' }))
   .validator(saveNamedSchema)

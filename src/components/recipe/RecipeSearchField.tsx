@@ -26,7 +26,11 @@ export function RecipeSearchField({
   const sent = useRef(value);
   if (value !== shown) {
     setShown(value);
-    if (value !== sent.current) setDraft(value);
+    if (value !== sent.current) {
+      setDraft(value);
+      // The URL now holds `value`; searching it again would push a new history entry.
+      sent.current = value;
+    }
   }
 
   const search = (q: string) => {

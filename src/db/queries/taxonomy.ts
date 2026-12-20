@@ -130,9 +130,8 @@ export async function listTagEntries(): Promise<TaxonomyEntry[]> {
 /** Creates a tag, or renames one; the slug follows the name. */
 export async function saveTagEntry(input: { id?: string; name: string }, handle: Db | Tx = db): Promise<TaxonomyEntry> {
   return handle.transaction(async (tx) => {
-    // A rename rewrites the search documents of the recipes carrying it (the hooks). Creating
-    // also runs inside `saveRecipe` after its recipe row lock, so only a rename takes the lock.
-    if (input.id) await lockRatingStats(tx);
+    // A rename rewrites the search documents of the recipes carrying it (the hooks).
+    await lockRatingStats(tx);
     await assertNameFree(tag, input.name, input.id, tx, 'Den Tag');
     const slug = await freeSlug(tag, input.name, 'tag', input.id, tx);
     if (!input.id) {
