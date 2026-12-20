@@ -16,10 +16,10 @@ export async function listPageEntries(): Promise<{ slug: PageSlug; title: string
   return db.select({ slug: page.slug, title: page.title, updatedAt: page.updatedAt }).from(page).orderBy(asc(page.title));
 }
 
-export async function updatePage(input: { slug: PageSlug; title: string; bodyMarkdown: string }, handle: Db | Tx = db): Promise<void> {
+export async function updatePage(input: { slug: PageSlug; bodyMarkdown: string }, handle: Db | Tx = db): Promise<void> {
   const [row] = await handle
     .update(page)
-    .set({ title: input.title, bodyMarkdown: input.bodyMarkdown, updatedAt: new Date() })
+    .set({ bodyMarkdown: input.bodyMarkdown, updatedAt: new Date() })
     .where(eq(page.slug, input.slug))
     .returning({ slug: page.slug });
   // Only before the first `db:seed`, which creates the pages.

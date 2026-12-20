@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { NotFoundPage } from '@/components/layout/NotFoundPage';
 import { MarkdownBody } from '@/components/pages/PageView';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -34,7 +33,6 @@ function PageEditorPage() {
   // The loader let only a known slug through.
   const slug = pageSlugSchema.parse(Route.useParams().slug);
   const { data } = useSuspenseQuery(pageForEditingQuery(slug));
-  const [title, setTitle] = useState(data.title);
   const [bodyMarkdown, setBodyMarkdown] = useState(data.bodyMarkdown);
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const save = useAppMutation(savePage, { invalidates: [queryKeys.pages.all], successMessage: 'Die Seite ist gespeichert.' });
@@ -45,20 +43,11 @@ function PageEditorPage() {
       className={styles.editor}
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate({ slug, title, bodyMarkdown });
+        save.mutate({ slug, bodyMarkdown });
       }}
     >
+      {/* The title is fixed: the footer links name the pages the same way. */}
       <h1 className={styles.title}>{data.title} bearbeiten</h1>
-      <div className={styles.field}>
-        <Label htmlFor="page-title">Titel</Label>
-        <Input
-          id="page-title"
-          value={title}
-          required
-          maxLength={100}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-      </div>
       <Tabs
         defaultValue="text"
         onValueChange={(tab) => {

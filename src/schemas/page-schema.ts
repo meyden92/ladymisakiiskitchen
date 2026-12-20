@@ -17,7 +17,6 @@ const bodyMarkdownSchema = z
 /** What the page editor saves. */
 export const savePageSchema = z.object({
   slug: pageSlugSchema,
-  title: z.string().trim().min(1, 'Bitte gib einen Titel ein.').max(100, 'Der Titel darf höchstens 100 Zeichen haben.'),
   bodyMarkdown: bodyMarkdownSchema,
 });
 
