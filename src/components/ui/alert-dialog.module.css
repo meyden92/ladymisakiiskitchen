@@ -4,8 +4,8 @@
     position: fixed;
     inset: 0;
     isolation: isolate;
-    /* Above Preview's lightbox (z-index: 70, Preview.module.css) — a
-       confirmation must always be reachable, even over a full-screen takeover. */
+    /* Above dialogs and sheets (z-index: 50): a confirmation opened from one
+       must always be reachable. */
     z-index: 80;
     background-color: color-mix(in oklab, var(--color-bg) 80%, transparent);
     backdrop-filter: blur(4px);

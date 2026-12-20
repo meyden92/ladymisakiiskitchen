@@ -87,7 +87,7 @@
 
   .positioner {
     isolation: isolate;
-    /* Above Preview's lightbox (z-index: 70, Preview.module.css), whose panel holds a Select. */
+    /* Above dialogs and sheets (z-index: 50), whose panels hold a Select. */
     z-index: 80;
   }
 

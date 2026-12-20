@@ -14,7 +14,9 @@ declare global {
 }
 
 // On globalThis: the dev server evaluates the server modules again after a
-// change, while the timers and runs of the first evaluation go on.
+// change, while the timers and runs of the first evaluation go on. Those timers
+// keep calling the first evaluation's task code, so a changed task only runs on
+// its schedule after a restart of the dev server.
 globalThis.julskitchenScheduler ??= { jobs: [], running: new Map() };
 const { jobs, running } = globalThis.julskitchenScheduler;
 

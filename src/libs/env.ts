@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 // Server-only module. Do NOT import from client components.
-// Variables a later ticket needs stay optional until that ticket makes them required.
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(32),

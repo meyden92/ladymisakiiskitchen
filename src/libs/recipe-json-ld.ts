@@ -3,7 +3,7 @@ import { largestImageUrl } from '@/libs/images';
 import { formatQuantity, nutritionPerServing } from '@/libs/kitchen';
 import { servingsLabel } from '@/libs/recipe';
 
-/** schema.org `Recipe` for a recipe page's head. Imported by the browser, so nothing server-only. */
+/** schema.org `Recipe` for a recipe page's head, built on the server with the page's data. */
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 /** JSON only, so it crosses the server function intact; an `undefined` field is left out. */
