@@ -44,13 +44,14 @@ function AccountPage() {
       <div className={styles.identity}>
         <Avatar
           imageId={user.avatarImageId}
-          email={user.email}
+          name={user.username ?? user.email}
           size="xl"
         />
         <div className={styles.identityText}>
           <p>
-            Angemeldet als <strong>{user.email}</strong>
+            Angemeldet als <strong>{user.username}</strong>
           </p>
+          <p className={styles.status}>{user.email}</p>
           {user.status && <p className={styles.status}>{user.status}</p>}
         </div>
       </div>

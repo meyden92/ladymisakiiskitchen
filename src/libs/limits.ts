@@ -8,3 +8,7 @@ export const SHOPPING_ITEM_MAX_LENGTH = 200;
 
 /** A Status holds 1–80 characters. */
 export const STATUS_MAX_LENGTH = 80;
+
+/** A Benutzername holds 3–24 characters. */
+export const USERNAME_MIN_LENGTH = 3;
+export const USERNAME_MAX_LENGTH = 24;

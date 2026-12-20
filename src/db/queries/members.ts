@@ -13,6 +13,7 @@ const UNVERIFIED_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export type MemberRow = {
   id: string;
   email: string;
+  username: string | null;
   role: Role;
   createdAt: Date;
   emailVerified: boolean;
@@ -34,8 +35,9 @@ export async function listMembersPage({
   q: string;
   page: number;
 }): Promise<{ rows: MemberRow[]; total: number } & PageWindow> {
-  // strpos, not LIKE: `_` and `%` are ordinary characters in an address.
-  const where = q === '' ? undefined : sql`strpos(${user.email}, ${q.toLowerCase()}) > 0`;
+  // strpos, not LIKE: `_` and `%` are ordinary characters in an address and a Benutzername.
+  const where =
+    q === '' ? undefined : sql`(strpos(${user.email}, ${q.toLowerCase()}) > 0 or strpos(lower(${user.username}), ${q.toLowerCase()}) > 0)`;
   const [totals] = await db.select({ total: count() }).from(user).where(where);
   const total = totals?.total ?? 0;
   const window = pageWindow(page, total, MEMBERS_PAGE_SIZE);
@@ -43,6 +45,7 @@ export async function listMembersPage({
     .select({
       id: user.id,
       email: user.email,
+      username: user.username,
       role: user.role,
       createdAt: user.createdAt,
       emailVerified: user.emailVerified,

@@ -7,6 +7,7 @@ import {
   TEST_PASSWORD,
   undeliverableEmail,
   uniqueEmail,
+  uniqueUsername,
 } from '../fixtures/accounts';
 import { test } from '../fixtures/test';
 
@@ -123,6 +124,7 @@ test('a reset mail that cannot be sent is reported', async ({ page }) => {
   // The account exists even though its confirmation mail could not be sent.
   await page.goto('/registrieren');
   await page.getByLabel('E-Mail-Adresse').fill(email);
+  await page.getByLabel('Benutzername').fill(uniqueUsername('vergessen'));
   await page.getByLabel('Passwort', { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole('button', { name: 'Konto anlegen' }).click();
   await expect(page.getByText(MAIL_FAILED)).toBeVisible();

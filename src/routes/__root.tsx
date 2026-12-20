@@ -6,7 +6,7 @@ import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource/m-plus-rounded-1c/400.css';
 import '@fontsource/m-plus-rounded-1c/500.css';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
+import { createRootRouteWithContext, HeadContent, Outlet, redirect, Scripts } from '@tanstack/react-router';
 import { AppShell } from '@/components/layout/AppShell';
 import { AppToaster } from '@/components/layout/app-toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -22,13 +22,17 @@ export const Route = createRootRouteWithContext<RootRouteContext>()({
   // Runs on every navigation. Through the query client, the session fetched
   // during SSR hydrates into the browser cache, so client-side navigations
   // read it from there instead of a server round trip per click.
-  beforeLoad: async ({ context }) => {
+  // An account without a Benutzername chooses one before it goes anywhere else.
+  beforeLoad: async ({ context, location }) => {
     const session = await context.queryClient.ensureQueryData({
       queryKey: queryKeys.session,
       queryFn: () => getCurrentSession(),
       staleTime: 30_000,
       revalidateIfStale: true,
     });
+    if (session && session.user.username === null && location.pathname !== '/benutzername') {
+      throw redirect({ to: '/benutzername', search: { redirect: location.href } });
+    }
     return { session };
   },
   head: () => ({

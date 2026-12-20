@@ -17,7 +17,7 @@ Ein **Besucher** mit eigenem **Konto**; nur Mitglieder geben **Bewertungen** ab.
 _Avoid_: Nutzer, User, Abonnent, Follower
 
 **Konto**:
-Der Zugang eines **Mitglieds** oder der **Autorin**, bestehend aus bestätigter E-Mail-Adresse und Passwort.
+Der Zugang eines **Mitglieds** oder der **Autorin**, bestehend aus bestätigter E-Mail-Adresse, Passwort und **Benutzername**.
 _Avoid_: Account, Profil, Login
 
 **Einladung**:
@@ -88,8 +88,12 @@ _Avoid_: Standardportionen, Servings
 
 ## Persönliches eines Kontos
 
+**Benutzername**:
+Der Name, unter dem die Seite ein **Konto** zeigt, statt seiner E-Mail-Adresse; angemeldet wird weiter mit der E-Mail-Adresse. 3–24 Zeichen aus Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich, eindeutig ohne Rücksicht auf Groß- und Kleinschreibung. Wird bei der Registrierung gewählt, von einem Konto ohne Benutzernamen (etwa nach einer **Einladung**) vor allem anderen nach der Anmeldung; danach nicht mehr änderbar.
+_Avoid_: Username, Nickname, Anzeigename
+
 **Profilbild**:
-Das runde, quadratisch zugeschnittene Foto eines **Kontos** (**Mitglied** oder **Autorin**); ohne Profilbild steht der erste Buchstabe der E-Mail-Adresse. Höchstens eines pro Konto, ein neues ersetzt das alte.
+Das runde, quadratisch zugeschnittene Foto eines **Kontos** (**Mitglied** oder **Autorin**); ohne Profilbild steht der erste Buchstabe des **Benutzernamens**. Höchstens eines pro Konto, ein neues ersetzt das alte.
 _Avoid_: Avatar, Profilfoto, Benutzerbild
 
 **Status**:

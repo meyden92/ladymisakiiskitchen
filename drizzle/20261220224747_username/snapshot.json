@@ -1,0 +1,119 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9e92fd6d-94f9-414c-8aee-531b9c6fe428",
+  "prevIds": [
+    "57999428-22df-4f15-a1ce-4e68a49bc2a0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "username"
+      ],
+      "writes": [
+        "s|col|public.user.username",
+        "n|col|public.user.username",
+        "e|col|public.user.username"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user",
+        "user_username_lower_idx"
+      ],
+      "writes": [
+        "s|idx|public.user_username_lower_idx",
+        "n|idx|public.user_username_lower_idx",
+        "e|idx|public.user_username_lower_idx",
+        "n|rel|public.user_username_lower_idx"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "user"
+      ],
+      "writes": [
+        "s|ck|public.user.user_username_length_check",
+        "n|ck|public.user.user_username_length_check",
+        "e|ck|public.user.user_username_length_check",
+        "n|con|public.user.user_username_length_check"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user.username"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "username",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "user_username_lower_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lower(\"username\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "user_username_length_check",
+        "value": "char_length(\"username\") between 3 and 24",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

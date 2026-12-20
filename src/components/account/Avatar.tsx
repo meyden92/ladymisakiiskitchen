@@ -5,17 +5,18 @@ import styles from './Avatar.module.css';
 const SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 
 /**
- * An account's Profilbild as a circle, or the first letter of its address when
- * it has none. Decorative: the name or address belongs in the text beside it.
+ * An account's Profilbild as a circle, or the first letter of `name` (its
+ * Benutzername, or its address before it has one) when it has none.
+ * Decorative: the name belongs in the text beside it.
  */
 export function Avatar({
   imageId,
-  email,
+  name,
   size = 'md',
   className,
 }: {
   imageId: string | null;
-  email: string;
+  name: string;
   size?: (typeof SIZES)[number];
   className?: string;
 }) {
@@ -34,7 +35,7 @@ export function Avatar({
           decoding="async"
         />
       ) : (
-        email.charAt(0).toUpperCase()
+        name.charAt(0).toUpperCase()
       )}
     </span>
   );

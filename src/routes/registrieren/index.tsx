@@ -4,6 +4,7 @@ import { AccountPanel, FormNotice } from '@/components/account/AccountPanel';
 import { ResendVerificationForm } from '@/components/account/ResendVerificationForm';
 import { SubmitButton } from '@/components/account/SubmitButton';
 import { FormField, FormWithSchema, InputField } from '@/components/ui/tanstack-form';
+import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '@/libs/limits';
 import { registerSchema } from '@/schemas/account-schema';
 import { registerMember } from '@/server/fns/account';
 import styles from './index.module.css';
@@ -27,7 +28,7 @@ function RegisterPage() {
       <FormWithSchema
         config={{
           schema: registerSchema,
-          defaultValues: { email: '', password: '', website: '' },
+          defaultValues: { email: '', username: '', password: '', website: '' },
           onSubmit: async (values) => {
             setFailure(null);
             setUnsentMail(null);
@@ -58,6 +59,13 @@ function RegisterPage() {
           label="E-Mail-Adresse"
           type="email"
           autoComplete="email"
+        />
+        <InputField
+          name="username"
+          label="Benutzername"
+          autoComplete="username"
+          maxLength={USERNAME_MAX_LENGTH}
+          description={`So zeigt die Seite dein Konto; später nicht änderbar. ${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} Zeichen: Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich.`}
         />
         <InputField
           name="password"

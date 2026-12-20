@@ -62,7 +62,7 @@ function MembersPage() {
           name="q"
           defaultValue={q}
           aria-label="Mitglieder durchsuchen"
-          placeholder="E-Mail-Adresse"
+          placeholder="Benutzername oder E-Mail-Adresse"
         />
         <Button
           type="submit"
@@ -79,7 +79,7 @@ function MembersPage() {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th scope="col">E-Mail-Adresse</th>
+                <th scope="col">Konto</th>
                 <th scope="col">Rolle</th>
                 <th scope="col">Registriert</th>
                 <th scope="col">Bestätigt</th>
@@ -96,11 +96,12 @@ function MembersPage() {
                     <div className={styles.member}>
                       <Avatar
                         imageId={row.avatarImageId}
-                        email={row.email}
+                        name={row.username ?? row.email}
                         size="sm"
                       />
                       <div>
-                        <div>{row.email}</div>
+                        {row.username && <div>{row.username}</div>}
+                        <div className={row.username ? styles.muted : undefined}>{row.email}</div>
                         {row.status && <div className={styles.muted}>{row.status}</div>}
                       </div>
                     </div>

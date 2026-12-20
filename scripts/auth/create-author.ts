@@ -2,16 +2,17 @@
  * Creates an author account, or makes an existing account an author. Further
  * authors are usually made in the member list; this script makes the first.
  *
- *   bun run auth:create-author <email>
+ *   bun run auth:create-author <email> [benutzername]
  *
- * A new account is created confirmed, with the password read from stdin
+ * A new account is created confirmed, with the given Benutzername (left out,
+ * it is asked for at the first sign-in) and the password read from stdin
  * (typed hidden, or piped as two lines: password and confirmation). An
  * existing confirmed account keeps its password. An unconfirmed one is
  * refused: anyone could have registered the address, and promoting it would
  * hand the author's role to whoever set its password. Its messages are German, for the operator. It loads the real auth
  * instance and so needs the app's full environment; run it where the app runs.
  */
-import { emailSchema, newPasswordSchema } from '../../src/schemas/account-schema';
+import { emailSchema, newPasswordSchema, usernameSchema } from '../../src/schemas/account-schema';
 
 function fail(message: string): never {
   console.error(`\n✖ ${message}\n`);
@@ -79,16 +80,19 @@ async function promptHidden(question: string): Promise<string> {
 }
 
 /** Creates a confirmed author account with a password, hashed by better-auth so it matches sign-in. */
-async function createAuthorAccount(email: string, password: string): Promise<void> {
+async function createAuthorAccount(email: string, username: string | null, password: string): Promise<void> {
   const [{ auth }, { insertAuthor }] = await Promise.all([import('../../src/libs/auth/auth'), import('../../src/db/queries/auth')]);
   const ctx = await auth.$context;
-  await insertAuthor(email, await ctx.password.hash(password));
+  await insertAuthor(email, username, await ctx.password.hash(password));
 }
 
 async function main() {
   const parsedEmail = emailSchema.safeParse(process.argv[2]);
-  if (!parsedEmail.success) fail('Aufruf: bun run auth:create-author <email>');
+  if (!parsedEmail.success) fail('Aufruf: bun run auth:create-author <email> [benutzername]');
   const email = parsedEmail.data.toLowerCase();
+  const parsedUsername = process.argv[3] === undefined ? null : usernameSchema.safeParse(process.argv[3]);
+  if (parsedUsername && !parsedUsername.success) fail(parsedUsername.error.issues[0]?.message ?? 'Ungültiger Benutzername.');
+  const username = parsedUsername?.data ?? null;
 
   const { findUserByEmail, promoteToAuthor } = await import('../../src/db/queries/auth');
   const existing = await findUserByEmail(email);
@@ -108,7 +112,12 @@ async function main() {
   if (!parsedPassword.success) fail('Das Passwort braucht mindestens 10 Zeichen.');
   if ((await promptHidden('Passwort wiederholen: ')) !== password) fail('Die Passwörter stimmen nicht überein.');
 
-  await createAuthorAccount(email, password);
+  if (username !== null) {
+    const { isUsernameTaken } = await import('../../src/db/queries/account');
+    if (await isUsernameTaken(username)) fail(`Der Benutzername ${username} ist schon vergeben.`);
+  }
+
+  await createAuthorAccount(email, username, password);
   console.log(`\n✔ Das Autorinnen-Konto ${email} ist angelegt.\n`);
   process.exit(0);
 }

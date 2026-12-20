@@ -11,6 +11,7 @@ const sessionUserSchema = z.object({
   role: z.enum(ROLES),
   avatarImageId: z.string().nullable(),
   status: z.string().nullable(),
+  username: z.string().nullable(),
 });
 
 /** The signed-in account as the app sees it. */
