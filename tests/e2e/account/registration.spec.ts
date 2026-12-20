@@ -9,6 +9,7 @@ import {
   TEST_PASSWORD,
   undeliverableEmail,
   uniqueEmail,
+  uniqueUsername,
 } from '../fixtures/accounts';
 import { test } from '../fixtures/test';
 
@@ -107,6 +108,7 @@ test('a filled honeypot field reports success but creates no account', async ({ 
   const email = uniqueEmail('koeder');
   await page.goto('/registrieren');
   await page.getByLabel('E-Mail-Adresse').fill(email);
+  await page.getByLabel('Benutzername').fill(uniqueUsername('koeder'));
   await page.getByLabel('Passwort', { exact: true }).fill(TEST_PASSWORD);
   await page.locator('input[name="website"]').fill('https://spam.example', { force: true });
   await page.getByRole('button', { name: 'Konto anlegen' }).click();
@@ -120,6 +122,7 @@ test('the fourth registration within an hour from one address names the waiting 
 
   await page.goto('/registrieren');
   await page.getByLabel('E-Mail-Adresse').fill(uniqueEmail('viele'));
+  await page.getByLabel('Benutzername').fill(uniqueUsername('viele'));
   await page.getByLabel('Passwort', { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole('button', { name: 'Konto anlegen' }).click();
   await expect(page.getByRole('alert')).toHaveText(/Zu viele Versuche\. Bitte warte 60 Minuten/);
@@ -129,6 +132,7 @@ test('a confirmation mail that cannot be sent is reported, with a way to send it
   const email = undeliverableEmail('registrierung');
   await page.goto('/registrieren');
   await page.getByLabel('E-Mail-Adresse').fill(email);
+  await page.getByLabel('Benutzername').fill(uniqueUsername('registrierung'));
   await page.getByLabel('Passwort', { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole('button', { name: 'Konto anlegen' }).click();
   await expect(page.getByText(MAIL_FAILED)).toBeVisible();

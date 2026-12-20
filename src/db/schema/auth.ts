@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, check, index, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { ROLES, type Role } from '../../libs/auth/roles';
-import { STATUS_MAX_LENGTH } from '../../libs/limits';
+import { STATUS_MAX_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '../../libs/limits';
 import { literalList } from './catalog';
 import { image } from './images';
 
@@ -29,12 +29,20 @@ export const user = pgTable(
     role: text('role').$type<Role>().default('member').notNull(),
     avatarImageId: text('avatar_image_id').references(() => image.id, { onDelete: 'set null' }),
     status: text('status'),
+    // The Benutzername. Null until chosen: the root route sends such an account to `/benutzername`.
+    // Kept as typed for display, unique case-insensitively; set once, never changed.
+    username: text('username'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     check('user_role_check', sql`${t.role} in (${literalList(ROLES)})`),
     check('user_status_length_check', sql`char_length(${t.status}) between 1 and ${sql.raw(String(STATUS_MAX_LENGTH))}`),
+    check(
+      'user_username_length_check',
+      sql`char_length(${t.username}) between ${sql.raw(String(USERNAME_MIN_LENGTH))} and ${sql.raw(String(USERNAME_MAX_LENGTH))}`,
+    ),
+    uniqueIndex('user_username_lower_idx').on(sql`lower(${t.username})`),
   ],
 );
 

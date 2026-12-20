@@ -161,7 +161,7 @@ const s3Endpoint = `http://127.0.0.1:${s3Port}`;
 const databaseUrl = `postgresql://julskitchen:julskitchen@127.0.0.1:${postgresPort}/julskitchen`;
 const mailpitUrl = `http://127.0.0.1:${mailpitPort}`;
 const s3Credentials = { accessKeyId: secret(10), secretAccessKey: secret(20) };
-const author = { email: 'jul@julskitchen.test', password: secret(12) };
+const author = { email: 'jul@julskitchen.test', username: 'Jul', password: secret(12) };
 
 /** Interpolated into docker-compose.e2e.yml. */
 const composeEnv: Record<string, string> = {
@@ -241,7 +241,7 @@ async function runCatalogSeed(): Promise<void> {
 
 /** The operator's first-run path: `auth:create-author` inside the app container, the password piped in. */
 async function createAuthor(): Promise<void> {
-  await runOrThrow(compose('exec', '-T', 'app', 'bun', 'run', 'auth:create-author', author.email), {
+  await runOrThrow(compose('exec', '-T', 'app', 'bun', 'run', 'auth:create-author', author.email, author.username), {
     env: composeEnv,
     stdin: `${author.password}\n${author.password}\n`,
     quiet: true,
