@@ -94,6 +94,9 @@
   }
 
   .entry .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin-left: auto;
   }
 
@@ -106,12 +109,6 @@
     border-radius: var(--radius-full);
     background: var(--color-surface-raised);
     object-fit: cover;
-  }
-
-  /* The file input is hidden; its focus shows on the label that stands in for it. */
-  .fileInput:focus-visible + label {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
   }
 
   .member {

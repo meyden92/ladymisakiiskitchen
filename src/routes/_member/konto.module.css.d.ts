@@ -1,5 +1,4 @@
 declare const styles: {
-  readonly "fileInput": string;
   readonly "identity": string;
   readonly "identityText": string;
   readonly "root": string;

@@ -114,8 +114,9 @@ export async function reorderCategoryEntries(ids: string[], handle: Db | Tx = db
 }
 
 /** Deletes a category no recipe uses, with its Kategoriebild; refuses with the recipes' titles otherwise. */
-export async function removeCategory(id: string, handle: Db | Tx = db): Promise<void> {
-  const removed = await handle.transaction(async (tx) => {
+export async function removeCategory(id: string): Promise<void> {
+  // Its own transaction: the photo objects go only once the deletion is committed.
+  const removed = await db.transaction(async (tx) => {
     const usage = await getCategoryUsage(id, tx);
     if (usage.length > 0) throw stillUsedError(usage, (one) => `Diese Kategorie hat noch ${one ? 'dieses Rezept' : 'diese Rezepte'}`);
     const [row] = await tx.delete(category).where(eq(category.id, id)).returning({ imageId: category.imageId });

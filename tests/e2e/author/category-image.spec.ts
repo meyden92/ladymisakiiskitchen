@@ -54,8 +54,11 @@ test('a Kategoriebild is cut square, fills the circle on the home page, and repl
 
   await page.goto('/verwaltung/kategorien');
   await page.getByLabel(`Bild für „${name}“ hochladen`).setInputFiles(PHOTO);
-  await expect.poll(() => categoryImageId(db, name)).not.toBe(firstId);
+  // The preview changes only once the upload answered, and the route deletes the old objects before it answers.
+  const preview = page.getByRole('listitem').filter({ hasText: name }).locator('img');
+  await expect(preview).not.toHaveAttribute('src', new RegExp(firstId));
   const secondId = (await categoryImageId(db, name)) ?? '';
+  expect(secondId).not.toBe(firstId);
   expect(await objectKeys(bucket, firstId)).toEqual([]);
   expect(await db.select().from(image).where(eq(image.id, firstId))).toEqual([]);
 

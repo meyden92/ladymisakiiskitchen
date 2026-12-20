@@ -1,5 +1,7 @@
 import { errorBodySchema } from '@/schemas/error-body-schema';
 
+export const UPLOAD_FAILED = 'Das Bild konnte gerade nicht hochgeladen werden. Versuch es gleich noch einmal.';
+
 /**
  * Sends one photo as the multipart field `file` to an upload route
  * (`/api/upload/*`). Resolves with the route's JSON answer, or rejects with the
