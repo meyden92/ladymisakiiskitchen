@@ -221,7 +221,7 @@ test('the category and tag links open the filtered recipe list inside the app', 
   await stepServings(page, 'Mehr Portionen', 1);
   await expect(page).toHaveURL(/[?&]portionen=5(&|$)/);
   await page.evaluate(() => Object.assign(window, { sameDocument: true }));
-  await page.getByRole('link', { name: 'Hauptgericht', exact: true }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Hauptgericht', exact: true }).click();
   await expect(page).toHaveURL(/\/rezepte\?kategorie=hauptgericht$/);
   expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
 

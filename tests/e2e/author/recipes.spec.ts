@@ -260,7 +260,7 @@ test('a recipe page that learns its recipe is gone shows the 404 page instead of
   await visitor.clock.install();
   await visitor.goto(`/rezepte/${slug}`);
   await expect(visitor.getByRole('heading', { level: 1 })).toBeVisible();
-  await visitor.getByRole('banner').getByRole('link', { name: 'Rezepte' }).click();
+  await visitor.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Alle Rezepte' }).click();
   await expect(visitor).toHaveURL('/rezepte');
 
   await page.getByRole('button', { name: 'Zurück auf Entwurf' }).click();
