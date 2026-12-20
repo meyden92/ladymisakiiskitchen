@@ -5,11 +5,13 @@ import styles from './CookModeToggle.module.css';
 
 /**
  * Keeps the screen on while cooking through the Screen Wake Lock API. Rendered
- * only where the browser has it; a refused request turns the switch back off.
+ * only where the browser has it; a refused request turns the switch back off
+ * and says so.
  */
 export function CookModeToggle() {
   const hydrated = useHydrated();
   const [on, setOn] = useState(false);
+  const [refused, setRefused] = useState(false);
 
   useEffect(() => {
     if (!on) return;
@@ -22,7 +24,9 @@ export function CookModeToggle() {
           else void granted.release();
         },
         () => {
-          if (active) setOn(false);
+          if (!active) return;
+          setOn(false);
+          setRefused(true);
         },
       );
     // The browser releases the lock whenever the tab is hidden.
@@ -40,15 +44,26 @@ export function CookModeToggle() {
 
   if (!hydrated || !('wakeLock' in navigator)) return null;
   return (
-    <label
+    <div
       className={styles.root}
       data-print="hide"
     >
-      <Switch
-        checked={on}
-        onCheckedChange={setOn}
-      />
-      Kochmodus
-    </label>
+      <label className={styles.label}>
+        <Switch
+          checked={on}
+          onCheckedChange={(checked) => {
+            setOn(checked);
+            setRefused(false);
+          }}
+        />
+        Kochmodus
+      </label>
+      <p
+        role="status"
+        className={styles.message}
+      >
+        {refused ? 'Dein Browser lässt den Bildschirm gerade nicht wach halten.' : null}
+      </p>
+    </div>
   );
 }

@@ -178,6 +178,39 @@ test('the cook mode switch keeps the screen awake where the browser can', async 
   await expect(toggle).not.toBeChecked();
 });
 
+test('a refused Wake Lock turns the cook mode switch off and says why', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.wakeLock.request = () => Promise.reject(new DOMException('Not allowed', 'NotAllowedError'));
+  });
+  await page.goto(`/rezepte/${slug}`);
+  const toggle = page.getByRole('switch', { name: 'Kochmodus' });
+  await toggle.click();
+  await expect(page.getByRole('status').filter({ hasText: 'Dein Browser lässt den Bildschirm gerade nicht wach halten.' })).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+});
+
+test('a granted Wake Lock is requested when switched on and released when switched off', async ({ page }) => {
+  await page.addInitScript(() => {
+    const calls = { requested: 0, released: 0 };
+    Object.assign(window, { wakeLockCalls: calls });
+    navigator.wakeLock.request = () => {
+      calls.requested++;
+      // `as`: a stub with only the members the component uses.
+      return Promise.resolve({ release: async () => void calls.released++ } as unknown as WakeLockSentinel);
+    };
+  });
+  await page.goto(`/rezepte/${slug}`);
+  const calls = () => page.evaluate(() => (window as unknown as { wakeLockCalls: { requested: number; released: number } }).wakeLockCalls);
+  const toggle = page.getByRole('switch', { name: 'Kochmodus' });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect.poll(calls).toEqual({ requested: 1, released: 0 });
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await expect.poll(calls).toEqual({ requested: 1, released: 1 });
+  await expect(page.getByRole('status').filter({ hasText: 'Bildschirm' })).toHaveCount(0);
+});
+
 test('without Wake Lock support the cook mode switch is missing and nothing fails', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
