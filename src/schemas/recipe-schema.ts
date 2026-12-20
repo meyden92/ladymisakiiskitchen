@@ -1,12 +1,19 @@
 import { z } from 'zod';
 import type { ImageRef } from '@/libs/images';
 import { UNITS, type Unit } from '@/libs/kitchen';
-import { DIFFICULTIES, type Difficulty } from '@/libs/recipe';
+import { DIFFICULTIES, type Difficulty, SERVINGS_RANGE } from '@/libs/recipe';
 import { aisleSchema, nameSchema, positiveDecimalText } from './catalog-schema';
 
 const idSchema = z.string().min(1);
 
 const minutesSchema = z.number().int().min(0).max(10_000).nullable();
+
+/** As far as a visitor can scale a recipe. */
+const baseServingsSchema = z
+  .number()
+  .int()
+  .min(SERVINGS_RANGE.min)
+  .max(SERVINGS_RANGE.max, `Die Grundportionenzahl darf höchstens ${SERVINGS_RANGE.max} sein.`);
 
 const lineSchema = z.object({
   ingredientId: idSchema,
@@ -23,7 +30,7 @@ export const recipeInputSchema = z.object({
   title: z.string().trim().min(1, 'Bitte gib einen Titel ein.').max(150, 'Der Titel darf höchstens 150 Zeichen haben.'),
   summary: z.string().trim().max(1000, 'Die Kurzbeschreibung darf höchstens 1000 Zeichen haben.'),
   coverImageId: idSchema.nullable(),
-  baseServings: z.number().int().min(1).max(100),
+  baseServings: baseServingsSchema,
   prepMinutes: minutesSchema,
   cookMinutes: minutesSchema,
   restMinutes: minutesSchema,
@@ -104,7 +111,8 @@ export const recipeFormSchema = z
       .string()
       .trim()
       .regex(/^[1-9]\d*$/, 'Bitte gib die Grundportionenzahl als ganze Zahl ab 1 an.')
-      .transform(Number),
+      .transform(Number)
+      .pipe(baseServingsSchema),
     prepMinutes: minutesText('Arbeitszeit'),
     cookMinutes: minutesText('Koch-/Backzeit'),
     restMinutes: minutesText('Ruhezeit'),
