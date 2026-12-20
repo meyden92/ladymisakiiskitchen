@@ -1,5 +1,5 @@
 import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, Link, notFound, useLocation } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { Printer } from 'lucide-react';
 import { z } from 'zod';
 import { NotFoundPage } from '@/components/layout/NotFoundPage';
@@ -13,6 +13,7 @@ import { StarRating } from '@/components/recipe/StarRating';
 import { RecipeNoteSection } from '@/components/saved/RecipeNoteSection';
 import { SaveRecipeButton } from '@/components/saved/SaveRecipeButton';
 import { memberRecipeStateQuery } from '@/components/saved/saved-queries';
+import { useSignInFirst } from '@/components/saved/use-sign-in-first';
 import { ShoppingListButton } from '@/components/shopping-list/ShoppingListButton';
 import { Button } from '@/components/ui/button';
 import type { RecipeView } from '@/db/queries/recipes';
@@ -300,8 +301,7 @@ function Steps({ recipe }: { recipe: RecipeView }) {
 function YourRating({ recipeId, signedIn }: { recipeId: string; signedIn: boolean }) {
   const { data: state } = useSuspenseQuery(ratingStateQuery(recipeId));
   const queryClient = useQueryClient();
-  const navigate = Route.useNavigate();
-  const location = useLocation();
+  const signInFirst = useSignInFirst();
   const key = queryKeys.ratings.byRecipe(recipeId);
   // Cards and the JSON-LD carry the Durchschnittsbewertung too.
   const invalidates = [key, queryKeys.recipes.all];
@@ -315,7 +315,7 @@ function YourRating({ recipeId, signedIn }: { recipeId: string; signedIn: boolea
 
   function choose(stars: Stars) {
     if (!signedIn) {
-      navigate({ to: '/anmelden', search: { redirect: location.href } });
+      signInFirst();
       return;
     }
     showOwn(stars);
