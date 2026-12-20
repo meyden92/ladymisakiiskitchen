@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { literalList } from './catalog';
 
 /**
  * better-auth's four core tables. Hand-owned and migrated by drizzle-kit, as in
@@ -26,7 +27,7 @@ export const user = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [check('user_role_check', sql`${t.role} in ('member', 'author')`)],
+  (t) => [check('user_role_check', sql`${t.role} in (${literalList(ROLES)})`)],
 );
 
 export const session = pgTable(
