@@ -46,10 +46,10 @@ export async function markEmailVerified(userId: string): Promise<void> {
  * transaction, so a failure never leaves an account nobody can sign in to.
  * `passwordHash` comes from better-auth's own hasher, so sign-in accepts it.
  */
-export async function insertAuthor(email: string, passwordHash: string, handle: Db | Tx = db): Promise<void> {
+export async function insertAuthor(email: string, username: string | null, passwordHash: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
     const id = crypto.randomUUID();
-    await tx.insert(user).values({ id, email: email.toLowerCase(), name: '', emailVerified: true, role: 'author' });
+    await tx.insert(user).values({ id, email: email.toLowerCase(), name: '', username, emailVerified: true, role: 'author' });
     await tx
       .insert(account)
       .values({ id: crypto.randomUUID(), userId: id, accountId: id, providerId: 'credential', password: passwordHash });

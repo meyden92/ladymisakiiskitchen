@@ -18,13 +18,19 @@ export function undeliverableEmail(prefix: string): string {
   return `${prefix}-${randomUUID().slice(0, 8)}@unzustellbar.test`;
 }
 
+/** A Benutzername no other test uses; `prefix` (at most 15 characters) names the spec. */
+export function uniqueUsername(prefix: string): string {
+  return `${prefix}-${randomUUID().slice(0, 8)}`;
+}
+
 /** The Mailer's message when a mail cannot be sent. */
 export const MAIL_FAILED = 'Die E-Mail konnte gerade nicht verschickt werden. Versuch es gleich noch einmal.';
 
 /** Fills and sends the registration form; resolves once the "check your inbox" page shows. */
-export async function register(page: Page, email: string, password = TEST_PASSWORD): Promise<void> {
+export async function register(page: Page, email: string, password = TEST_PASSWORD, username = uniqueUsername('konto')): Promise<void> {
   await page.goto('/registrieren');
   await page.getByLabel('E-Mail-Adresse').fill(email);
+  await page.getByLabel('Benutzername').fill(username);
   await page.getByLabel('Passwort', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Konto anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Schau in dein Postfach' })).toBeVisible();

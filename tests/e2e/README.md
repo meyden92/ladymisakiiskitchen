@@ -30,7 +30,7 @@ Chromium (`bun run test:e2e:install`). No `.env`, no dev database, no dev server
 5. Starts Postgres 18, RustFS and Mailpit (`docker-compose.e2e.yml`), creates the media bucket (anonymous read) and the private backup bucket.
 6. Starts the app. Its entrypoint applies the migrations, as in a deployment, and the runner waits for `/api/health`.
 7. Seeds the default categories, the starter ingredient catalogue and the placeholder pages with `db:seed` inside the app container.
-8. Creates the author with `auth:create-author` inside the app container, the password piped in as an operator would type it.
+8. Creates the author (Benutzername `Jul`) with `auth:create-author` inside the app container, the password piped in as an operator would type it.
 9. Runs Playwright with the stack described in `E2E_*` env vars (`stack-env.ts`).
 10. Removes the stack and its volumes (`down -v`), also after a failure, Ctrl-C or SIGTERM. The image and build cache stay.
 

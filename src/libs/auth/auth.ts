@@ -80,6 +80,8 @@ export const auth = betterAuth({
       // Written only by the Profilbild upload and `setOwnStatus`; listed so the session carries them.
       avatarImageId: { type: 'string', input: false, required: false },
       status: { type: 'string', input: false, required: false },
+      // Written only by `registerMember` and `setOwnUsername`, once: `input: false` keeps `/update-user` from changing it.
+      username: { type: 'string', input: false, required: false },
     },
   },
   session: {

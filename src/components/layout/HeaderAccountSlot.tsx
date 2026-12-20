@@ -46,7 +46,7 @@ function HeaderAccountSlot() {
         >
           <Avatar
             imageId={session.user.avatarImageId}
-            email={session.user.email}
+            name={session.user.username ?? session.user.email}
             size="lg"
           />
         </DropdownMenuTrigger>
