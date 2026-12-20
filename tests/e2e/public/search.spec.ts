@@ -280,7 +280,8 @@ test('an unknown category is dropped from the address and does not count as a fi
 
 test('the recipe page links its category and tags to the filtered list', async ({ page }) => {
   await page.goto(`/rezepte/${spaetzleSlug}`);
-  await page.getByRole('link', { name: 'Hauptgericht' }).click();
+  // The main navigation lists every Kategorie on a recipe page too, so look only at the recipe's own link.
+  await page.locator('#main-content').getByRole('link', { name: 'Hauptgericht' }).click();
   await expect(page).toHaveURL(/\/rezepte\?kategorie=hauptgericht/);
   // Other specs publish into „Hauptgericht“ too, so this recipe need not be on the first page.
   await expect(
