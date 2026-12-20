@@ -219,6 +219,39 @@ test('publishing and taking back to draft count as a change of the recipe', asyn
   expect(await updatedAt()).toBeGreaterThan(unpublished);
 });
 
+test('an upload answer the editor cannot read is reported in German', async ({ authorPage: page }) => {
+  await page.goto('/verwaltung/rezepte/neu');
+  await page.route('**/api/upload/image', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+  await page.getByLabel('Titelfoto').setInputFiles(PHOTO);
+  await expect(page.getByText('Das Foto konnte gerade nicht hochgeladen werden. Versuch es gleich noch einmal.')).toBeVisible();
+});
+
+test('a step photo of a recipe without a title is described by its step', async ({ authorPage: page }) => {
+  await page.goto('/verwaltung/rezepte/neu');
+  await addStep(page, 'Alles verrühren.', PHOTO);
+  await expect(page.getByRole('img', { name: 'Schritt 1', exact: true })).toBeVisible();
+});
+
+test('saving and publishing wait while a photo uploads', async ({ authorPage: page }) => {
+  await page.goto('/verwaltung/rezepte/neu');
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/upload/image', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByLabel('Titelfoto').setInputFiles(PHOTO);
+  await expect(page.getByRole('button', { name: 'Als Entwurf speichern' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Veröffentlichen' })).toBeDisabled();
+
+  release();
+  await expect(page.getByRole('button', { name: 'Foto entfernen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Als Entwurf speichern' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Veröffentlichen' })).toBeEnabled();
+});
+
 test('a HEIC file and a file over 20 MiB are refused before any upload', async ({ authorPage: page }) => {
   const uploads: string[] = [];
   page.on('request', (request) => {

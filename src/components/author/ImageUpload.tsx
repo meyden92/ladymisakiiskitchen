@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FormNotice } from '@/components/account/AccountPanel';
 import { RecipeImage } from '@/components/recipe/RecipeImage';
 import { Button } from '@/components/ui/button';
@@ -16,10 +16,14 @@ const FAILED = 'Das Foto konnte gerade nicht hochgeladen werden. Versuch es glei
 async function uploadImage(file: File): Promise<ImageRef> {
   const body = new FormData();
   body.append('file', file);
-  const response = await fetch('/api/upload/image', { method: 'POST', body });
+  // A network failure rejects with the browser's own (English) text.
+  const response = await fetch('/api/upload/image', { method: 'POST', body }).catch(() => {
+    throw new Error(FAILED);
+  });
   const json: unknown = await response.json().catch(() => null);
   if (!response.ok) throw new Error(errorBodySchema.safeParse(json).data?.error ?? FAILED);
-  const uploaded = uploadedImageSchema.parse(json);
+  const { data: uploaded } = uploadedImageSchema.safeParse(json);
+  if (!uploaded) throw new Error(FAILED);
   return {
     imageId: uploaded.imageId,
     width: uploaded.width,
@@ -31,20 +35,31 @@ async function uploadImage(file: File): Promise<ImageRef> {
 /**
  * A photo field: pick a file, see it at once, remove it again. Type and size
  * are checked before anything is sent; `alt` describes the preview.
+ * `onUploadingChange` hears when an upload starts and when it ends or the
+ * field goes away; pass a stable function.
  */
 export function ImageUpload({
   label,
   alt,
   value,
   onChange,
+  onUploadingChange,
 }: {
   label: string;
   alt: string;
   value: ImageRef | null;
   onChange: (image: ImageRef | null) => void;
+  onUploadingChange: (uploading: boolean) => void;
 }) {
   const id = useId();
   const [state, setState] = useState<UploadState>({ kind: 'idle' });
+  const uploading = state.kind === 'uploading';
+
+  useEffect(() => {
+    if (!uploading) return;
+    onUploadingChange(true);
+    return () => onUploadingChange(false);
+  }, [uploading, onUploadingChange]);
 
   const pick = async (file: File) => {
     if (!isAcceptedImage(file)) {
@@ -87,7 +102,7 @@ export function ImageUpload({
           type="file"
           accept={IMAGE_TYPES.join(',')}
           className={styles.input}
-          disabled={state.kind === 'uploading'}
+          disabled={uploading}
           onChange={(event) => {
             const file = event.target.files?.[0];
             // Cleared so picking the same file again fires `change` again.
@@ -95,7 +110,7 @@ export function ImageUpload({
             if (file) void pick(file);
           }}
         />
-        {state.kind === 'uploading' && <Spinner />}
+        {uploading && <Spinner />}
       </div>
       {state.kind === 'failed' && <FormNotice tone="error">{state.message}</FormNotice>}
     </div>

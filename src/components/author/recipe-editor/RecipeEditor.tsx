@@ -1,7 +1,7 @@
 import { useForm, useStore } from '@tanstack/react-form';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useBlocker, useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { FormNotice } from '@/components/account/AccountPanel';
 import { ConfirmDeleteDialog } from '@/components/author/ConfirmDeleteDialog';
@@ -170,6 +170,10 @@ export function RecipeEditor({
   const blocker = useBlocker({ shouldBlockFn: unsaved, enableBeforeUnload: unsaved, withResolver: true });
   const title = useStore(form.store, (state) => state.values.title);
   const submitting = useStore(form.store, (state) => state.isSubmitting);
+  // Photos still uploading; saving now would store the recipe without them.
+  const [uploads, setUploads] = useState(0);
+  const trackUpload = useCallback((uploading: boolean) => setUploads((count) => count + (uploading ? 1 : -1)), []);
+  const busy = submitting || uploads > 0;
 
   const submit = (publish: boolean) => {
     publishAfterSave.current = publish;
@@ -259,6 +263,7 @@ export function RecipeEditor({
                 alt={title || 'Titelfoto'}
                 value={field.state.value}
                 onChange={field.handleChange}
+                onUploadingChange={trackUpload}
               />
             )}
           </form.Field>
@@ -345,6 +350,7 @@ export function RecipeEditor({
               steps={field.state.value}
               title={title}
               onChange={field.handleChange}
+              onUploadingChange={trackUpload}
             />
           )}
         </form.Field>
@@ -361,7 +367,7 @@ export function RecipeEditor({
         <div className={styles.actions}>
           <Button
             type="submit"
-            disabled={submitting}
+            disabled={busy}
           >
             {recipe?.status === 'published' ? 'Speichern' : 'Als Entwurf speichern'}
           </Button>
@@ -378,7 +384,7 @@ export function RecipeEditor({
             <Button
               type="button"
               variant="secondary"
-              disabled={submitting}
+              disabled={busy}
               onClick={() => submit(true)}
             >
               Veröffentlichen

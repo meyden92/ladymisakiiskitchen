@@ -12,7 +12,17 @@ export function newStep(): FormStep {
 }
 
 /** The Zubereitungsschritte, each with an optional photo, sortable by drag and drop. */
-export function StepsEditor({ steps, title, onChange }: { steps: FormStep[]; title: string; onChange: (steps: FormStep[]) => void }) {
+export function StepsEditor({
+  steps,
+  title,
+  onChange,
+  onUploadingChange,
+}: {
+  steps: FormStep[];
+  title: string;
+  onChange: (steps: FormStep[]) => void;
+  onUploadingChange: (uploading: boolean) => void;
+}) {
   const headingId = useId();
   const update = (key: string, change: Partial<FormStep>) =>
     onChange(steps.map((step) => (step.key === key ? { ...step, ...change } : step)));
@@ -42,9 +52,10 @@ export function StepsEditor({ steps, title, onChange }: { steps: FormStep[]; tit
                 />
                 <ImageUpload
                   label={`Foto zu Schritt ${number}`}
-                  alt={`${title}, Schritt ${number}`}
+                  alt={title ? `${title}, Schritt ${number}` : `Schritt ${number}`}
                   value={step.image}
                   onChange={(image) => update(step.key, { image })}
+                  onUploadingChange={onUploadingChange}
                 />
               </div>
               <Button
