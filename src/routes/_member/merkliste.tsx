@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { Bookmark } from 'lucide-react';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
@@ -20,7 +20,12 @@ export const Route = createFileRoute('/_member/merkliste')({
 /** The member's Merkliste: the saved, published recipes, last saved first. */
 function SavedRecipesPage() {
   const { data: cards } = useSuspenseQuery(savedRecipesQuery);
-  const remove = useAppMutation(removeSavedRecipe, { invalidates: [queryKeys.savedRecipes] });
+  const queryClient = useQueryClient();
+  const remove = useAppMutation(removeSavedRecipe, {
+    invalidates: [queryKeys.savedRecipes],
+    // The recipe page reads its „Gemerkt“ from here.
+    onSuccess: (_, { recipeId }) => queryClient.invalidateQueries({ queryKey: queryKeys.memberRecipeState(recipeId) }),
+  });
 
   return (
     <div className={styles.root}>

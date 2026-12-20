@@ -63,6 +63,12 @@ test('a member saves a recipe, the header counts it, and removes it again on the
   await expect(page.getByText('Deine Merkliste ist leer')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Zu den Rezepten' })).toHaveAttribute('href', '/rezepte');
   await expect(page.getByRole('link', { name: 'Merkliste (0)' })).toBeVisible();
+
+  // Back to the recipe inside the app: the page must not show the entry from before the removal.
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  await expect(saveButton(page)).toHaveText('Merken');
+  await expect(saveButton(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('on a phone the Merkliste link sits in the menu and nothing scrolls sideways', async ({ page, mailbox }) => {
