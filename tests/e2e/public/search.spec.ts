@@ -195,7 +195,9 @@ test('"Was kann ich kochen?" keeps recipes with every chosen ingredient and none
   await expect(page.getByRole('alert')).toBeVisible();
 });
 
-test('the ingredient field of "Was kann ich kochen?" works from the keyboard and tells a screen reader what is listed', async ({ page }) => {
+test('the ingredient field of "Was kann ich kochen?" works from the keyboard and tells a screen reader what is listed', async ({
+  page,
+}) => {
   await search(page);
   const cook = page.getByRole('region', { name: 'Was kann ich kochen?' });
   const field = cook.getByRole('combobox', { name: 'Muss enthalten' });
