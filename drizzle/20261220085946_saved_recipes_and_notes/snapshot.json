@@ -1,0 +1,479 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "dc30bcb1-faa9-4645-a2d0-3fadcd932223",
+  "prevIds": [
+    "be033c00-6d6a-4a21-91c8-822c4b1e62c0"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "recipe_note"
+      ],
+      "writes": [
+        "s|tbl|public.recipe_note",
+        "n|tbl|public.recipe_note",
+        "e|tbl|public.recipe_note",
+        "n|rel|public.recipe_note",
+        "n|type|public.recipe_note",
+        "n|rel|public.recipe_note_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_recipe"
+      ],
+      "writes": [
+        "s|tbl|public.saved_recipe",
+        "n|tbl|public.saved_recipe",
+        "e|tbl|public.saved_recipe",
+        "n|rel|public.saved_recipe",
+        "n|type|public.saved_recipe",
+        "n|rel|public.saved_recipe_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "recipe_note",
+        "recipe_note_recipe_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.recipe_note_recipe_id_idx",
+        "n|idx|public.recipe_note_recipe_id_idx",
+        "e|idx|public.recipe_note_recipe_id_idx",
+        "n|rel|public.recipe_note_recipe_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.recipe_note",
+        "n|sch|public",
+        "n|col|public.recipe_note.recipe_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "saved_recipe",
+        "saved_recipe_recipe_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.saved_recipe_recipe_id_idx",
+        "n|idx|public.saved_recipe_recipe_id_idx",
+        "e|idx|public.saved_recipe_recipe_id_idx",
+        "n|rel|public.saved_recipe_recipe_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.saved_recipe",
+        "n|sch|public",
+        "n|col|public.saved_recipe.recipe_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "recipe_note"
+      ],
+      "writes": [
+        "s|fk|public.recipe_note.recipe_note_user_id_user_id_fkey",
+        "n|fk|public.recipe_note.recipe_note_user_id_user_id_fkey",
+        "e|fk|public.recipe_note.recipe_note_user_id_user_id_fkey",
+        "n|con|public.recipe_note.recipe_note_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.recipe_note",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.recipe_note.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "recipe_note"
+      ],
+      "writes": [
+        "s|fk|public.recipe_note.recipe_note_recipe_id_recipe_id_fkey",
+        "n|fk|public.recipe_note.recipe_note_recipe_id_recipe_id_fkey",
+        "e|fk|public.recipe_note.recipe_note_recipe_id_recipe_id_fkey",
+        "n|con|public.recipe_note.recipe_note_recipe_id_recipe_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.recipe_note",
+        "n|sch|public",
+        "n|tbl|public.recipe",
+        "n|sch|public",
+        "n|col|public.recipe_note.recipe_id",
+        "n|col|public.recipe.id",
+        "e|uniqueness|public.recipe.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_recipe"
+      ],
+      "writes": [
+        "s|fk|public.saved_recipe.saved_recipe_user_id_user_id_fkey",
+        "n|fk|public.saved_recipe.saved_recipe_user_id_user_id_fkey",
+        "e|fk|public.saved_recipe.saved_recipe_user_id_user_id_fkey",
+        "n|con|public.saved_recipe.saved_recipe_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.saved_recipe",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.saved_recipe.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_recipe"
+      ],
+      "writes": [
+        "s|fk|public.saved_recipe.saved_recipe_recipe_id_recipe_id_fkey",
+        "n|fk|public.saved_recipe.saved_recipe_recipe_id_recipe_id_fkey",
+        "e|fk|public.saved_recipe.saved_recipe_recipe_id_recipe_id_fkey",
+        "n|con|public.saved_recipe.saved_recipe_recipe_id_recipe_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.saved_recipe",
+        "n|sch|public",
+        "n|tbl|public.recipe",
+        "n|sch|public",
+        "n|col|public.saved_recipe.recipe_id",
+        "n|col|public.recipe.id",
+        "e|uniqueness|public.recipe.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "recipe_note",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "saved_recipe",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "recipe_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_recipe",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_recipe",
+        "name": "recipe_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_recipe",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "recipe_note_recipe_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "recipe_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_recipe",
+        "name": "saved_recipe_recipe_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "recipe_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "recipe_note_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "recipe_note_recipe_id_recipe_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "recipe_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "recipe",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_recipe",
+        "name": "saved_recipe_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_recipe",
+        "name": "saved_recipe_recipe_id_recipe_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "recipe_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "recipe",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "recipe_note_pkey",
+        "columns": [
+          "user_id",
+          "recipe_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_recipe",
+        "name": "saved_recipe_pkey",
+        "columns": [
+          "user_id",
+          "recipe_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe_note",
+        "name": "recipe_note_text_check",
+        "value": "char_length(\"text\") between 1 and 5000",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

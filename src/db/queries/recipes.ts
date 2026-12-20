@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
-import { UserFacingError } from '@/libs/errors';
+import { ForbiddenError, UserFacingError } from '@/libs/errors';
 import { deleteImageObjects } from '@/libs/image-store';
 import type { ImageRef } from '@/libs/images';
 import type { IngredientFacts, Quantity } from '@/libs/kitchen';
@@ -46,6 +46,8 @@ export type RecipeCard = {
   title: string;
   cover: ImageRef | null;
   totalMinutes: number;
+  /** The Grundportionenzahl, for what a card offers per portion (the Einkaufsliste on the Merkliste). */
+  baseServings: number;
   category: { name: string; slug: string };
   /** Null while the recipe has no Bewertung. */
   rating: RatingStats | null;
@@ -93,13 +95,14 @@ function imageRef(row: {
 
 /**
  * The one way to build `RecipeCard`s: every card list (home page, Merkliste,
- * search) selects through here with its own filter and order.
+ * search) selects through here with its own filter and order. Without
+ * `limit` every match is returned.
  */
 export async function selectRecipeCards(
-  query: { where: SQL | undefined; orderBy: SQL[]; limit: number; offset?: number },
+  query: { where: SQL | undefined; orderBy: SQL[]; limit?: number; offset?: number },
   handle: Db | Tx = db,
 ): Promise<RecipeCard[]> {
-  const rows = await handle
+  const select = handle
     .select({
       id: recipe.id,
       slug: recipe.slug,
@@ -107,6 +110,7 @@ export async function selectRecipeCards(
       prepMinutes: recipe.prepMinutes,
       cookMinutes: recipe.cookMinutes,
       restMinutes: recipe.restMinutes,
+      baseServings: recipe.baseServings,
       categoryName: category.name,
       categorySlug: category.slug,
       ratingAvg: recipe.ratingAvg,
@@ -118,20 +122,28 @@ export async function selectRecipeCards(
     .leftJoin(image, eq(image.id, recipe.coverImageId))
     .where(query.where)
     .orderBy(...query.orderBy)
-    .limit(query.limit)
-    .offset(query.offset ?? 0);
+    .offset(query.offset ?? 0)
+    .$dynamic();
+  const rows = await (query.limit === undefined ? select : select.limit(query.limit));
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
     title: row.title,
     cover: imageRef(row),
     totalMinutes: totalMinutes(row),
+    baseServings: row.baseServings,
     category: { name: row.categoryName, slug: row.categorySlug },
     rating: ratingStats(row.ratingAvg, row.ratingCount),
   }));
 }
 
 const isPublished = eq(recipe.status, 'published');
+
+/** Refuses with `message` unless the recipe exists and is published: members act only on what they can see. */
+export async function assertRecipePublished(recipeId: string, message: string, handle: Db | Tx = db): Promise<void> {
+  const [row] = await handle.select({ status: recipe.status }).from(recipe).where(eq(recipe.id, recipeId));
+  if (row?.status !== 'published') throw new ForbiddenError(message);
+}
 
 /** Published recipes, newest first. */
 export function listPublishedRecipeCards(

@@ -22,4 +22,6 @@ export const queryKeys = {
   ratings: {
     byRecipe: (recipeId: string) => ['ratings', recipeId],
   },
+  savedRecipes: ['saved-recipes'],
+  memberRecipeState: (recipeId: string) => ['member-recipe-state', recipeId],
 } as const;

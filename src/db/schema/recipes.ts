@@ -3,6 +3,7 @@ import { check, index, integer, numeric, pgTable, primaryKey, smallint, text, ti
 import { UNITS, type Unit } from '../../libs/kitchen';
 import type { Stars } from '../../libs/rating';
 import { DIFFICULTIES, type Difficulty, RECIPE_STATUSES, type RecipeStatus } from '../../libs/recipe';
+import { NOTE_MAX_LENGTH } from '../../schemas/note-schema';
 import { user } from './auth';
 import { category, ingredient, literalList, tag } from './catalog';
 
@@ -139,5 +140,40 @@ export const rating = pgTable(
     primaryKey({ columns: [t.userId, t.recipeId] }),
     check('rating_stars_check', sql`${t.stars} between 1 and 5`),
     index('rating_recipe_id_idx').on(t.recipeId),
+  ],
+);
+
+/** A recipe on a member's Merkliste; at most one entry per member and recipe. Kept while the recipe is a draft. */
+export const savedRecipe = pgTable(
+  'saved_recipe',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipe.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.recipeId] }), index('saved_recipe_recipe_id_idx').on(t.recipeId)],
+);
+
+/** A member's private Notiz on a recipe; at most one per member and recipe. */
+export const recipeNote = pgTable(
+  'recipe_note',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipe.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.recipeId] }),
+    check('recipe_note_text_check', sql`char_length(${t.text}) between 1 and ${sql.raw(String(NOTE_MAX_LENGTH))}`),
+    index('recipe_note_recipe_id_idx').on(t.recipeId),
   ],
 );

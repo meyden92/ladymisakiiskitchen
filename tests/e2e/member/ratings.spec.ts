@@ -5,7 +5,7 @@ import { rating, recipe } from '../../../src/db/schema';
 import { weightedRating } from '../../../src/libs/kitchen';
 import { registerAndVerify, signIn, TEST_PASSWORD, uniqueEmail } from '../fixtures/accounts';
 import type { TestDb } from '../fixtures/db';
-import { addLine, addStep, PHOTO, saveDraft, startRecipe, upload } from '../fixtures/recipes';
+import { publishNewRecipe } from '../fixtures/recipes';
 import { test } from '../fixtures/test';
 
 /**
@@ -18,18 +18,6 @@ test.describe.configure({ mode: 'serial', timeout: 90_000 });
 const title = `Erdbeerkuchen ${randomUUID().slice(0, 8)}`;
 let slug = '';
 let recipeId = '';
-
-/** Builds a recipe with a photo in the editor and publishes it; `page` stays on its edit page. */
-async function publishNewRecipe(page: Page, recipeTitle: string): Promise<{ id: string; slug: string }> {
-  await startRecipe(page, recipeTitle);
-  await upload(page, page.getByLabel('Titelfoto'), PHOTO);
-  await addLine(page, { ingredient: 'Weizenmehl', amount: '200', unit: 'g' });
-  await addStep(page, 'Den Teig kneten und backen.');
-  const stored = await saveDraft(page);
-  await page.getByRole('button', { name: 'Veröffentlichen' }).click();
-  await expect(page.getByRole('button', { name: 'Zurück auf Entwurf' })).toBeVisible();
-  return stored;
-}
 
 test.beforeAll(async ({ browser, authorState }) => {
   test.setTimeout(120_000);

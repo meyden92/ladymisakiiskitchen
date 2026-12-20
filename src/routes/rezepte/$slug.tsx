@@ -10,6 +10,9 @@ import { RatingSummary } from '@/components/recipe/RatingSummary';
 import { RecipeImage } from '@/components/recipe/RecipeImage';
 import { ServingsStepper } from '@/components/recipe/ServingsStepper';
 import { StarRating } from '@/components/recipe/StarRating';
+import { RecipeNoteSection } from '@/components/saved/RecipeNoteSection';
+import { SaveRecipeButton } from '@/components/saved/SaveRecipeButton';
+import { memberRecipeStateQuery } from '@/components/saved/saved-queries';
 import { Button } from '@/components/ui/button';
 import type { RecipeView } from '@/db/queries/recipes';
 import { useAppMutation } from '@/hooks/use-app-mutation';
@@ -40,7 +43,10 @@ export const Route = createFileRoute('/rezepte/$slug')({
     // Unknown, and drafts for everyone but the author.
     if (!page) throw notFound();
     const { recipe, jsonLd, url } = page;
-    await context.queryClient.ensureQueryData(ratingStateQuery(recipe.id));
+    await Promise.all([
+      context.queryClient.ensureQueryData(ratingStateQuery(recipe.id)),
+      context.queryClient.ensureQueryData(memberRecipeStateQuery(recipe.id)),
+    ]);
     return {
       title: recipe.title,
       summary: recipe.summary,
@@ -86,10 +92,15 @@ function RecipePage() {
   if (!page) return null;
   const { recipe } = page;
   const servings = portionen ?? recipe.baseServings;
+  // The author neither rates, saves nor keeps a Notiz on her own recipes.
+  const isAuthor = session?.user.role === 'author';
 
   return (
     <article className={styles.root}>
-      <RecipeHead recipe={recipe} />
+      <RecipeHead
+        recipe={recipe}
+        isAuthor={isAuthor}
+      />
       <div className={styles.body}>
         <div className={styles.side}>
           <section
@@ -120,9 +131,10 @@ function RecipePage() {
         </div>
         {/* Inside the two-column body, so the ingredient column stays in view down to the page's end. */}
         <div className={styles.main}>
+          {/* Here, not under the ingredients: a taller ingredient column no longer stays in view down to the page's end. */}
+          {!isAuthor && <RecipeNoteSection recipeId={recipe.id} />}
           <Steps recipe={recipe} />
-          {/* The author does not rate her own recipes. */}
-          {session?.user.role !== 'author' && (
+          {!isAuthor && (
             <YourRating
               recipeId={recipe.id}
               signedIn={session !== null}
@@ -134,7 +146,7 @@ function RecipePage() {
   );
 }
 
-function RecipeHead({ recipe }: { recipe: RecipeView }) {
+function RecipeHead({ recipe, isAuthor }: { recipe: RecipeView; isAuthor: boolean }) {
   const { data: ratingState } = useSuspenseQuery(ratingStateQuery(recipe.id));
   const times = [
     { label: 'Arbeitszeit', minutes: recipe.prepMinutes },
@@ -215,6 +227,12 @@ function RecipeHead({ recipe }: { recipe: RecipeView }) {
           />
           Drucken
         </Button>
+        {!isAuthor && (
+          <SaveRecipeButton
+            recipeId={recipe.id}
+            className={styles.action}
+          />
+        )}
         <CookModeToggle />
       </div>
     </header>

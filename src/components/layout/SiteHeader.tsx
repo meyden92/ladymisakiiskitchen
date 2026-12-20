@@ -1,5 +1,6 @@
 import { Link, useRouteContext } from '@tanstack/react-router';
 import { MenuIcon } from 'lucide-react';
+import { SavedRecipesNavLink } from '@/components/saved/SavedRecipesNavLink';
 import { buttonVariants } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { HeaderAccountSlot } from './HeaderAccountSlot';
@@ -9,6 +10,8 @@ import styles from './SiteHeader.module.css';
 /** Logo, wordmark and navigation: a bar on the desktop, a menu (sheet) on a phone, which also offers a visitor sign-in. */
 function SiteHeader() {
   const { session } = useRouteContext({ from: '__root__' });
+  // The author keeps no Merkliste.
+  const isMember = session?.user.role === 'member';
   return (
     <header
       className={styles.root}
@@ -47,6 +50,7 @@ function SiteHeader() {
             {item.label}
           </a>
         ))}
+        {isMember && <SavedRecipesNavLink className={styles.link} />}
       </nav>
 
       <div className={styles.end}>
@@ -75,6 +79,7 @@ function SiteHeader() {
                   {item.label}
                 </a>
               ))}
+              {isMember && <SavedRecipesNavLink className={styles.link} />}
               {!session && (
                 <>
                   <a

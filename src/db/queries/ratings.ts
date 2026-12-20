@@ -1,5 +1,4 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { ForbiddenError } from '@/libs/errors';
 import { weightedRating } from '@/libs/kitchen';
 import { type RatingStats, ratingStats, type Stars } from '@/libs/rating';
 import { registerRecipeJsonLdExtras } from '@/libs/recipe-json-ld';
@@ -7,7 +6,7 @@ import { type Db, db, type Tx } from '../client';
 import { rating, recipe } from '../schema';
 import { registerAfterAccountDeleted } from './auth';
 import { lockRatingStats } from './locks';
-import { registerAfterRecipeStatusChanged } from './recipes';
+import { assertRecipePublished, registerAfterRecipeStatusChanged } from './recipes';
 
 /**
  * Bewertungen and the statistics they feed. Importing this module registers
@@ -46,10 +45,7 @@ export async function recomputeRatingStats(tx: Tx): Promise<void> {
 }
 
 /** Bewertungen go only to published recipes. */
-async function assertPublished(recipeId: string, tx: Tx): Promise<void> {
-  const [row] = await tx.select({ status: recipe.status }).from(recipe).where(eq(recipe.id, recipeId));
-  if (row?.status !== 'published') throw new ForbiddenError('Dieses Rezept kannst du nicht bewerten.');
-}
+const assertPublished = (recipeId: string, tx: Tx) => assertRecipePublished(recipeId, 'Dieses Rezept kannst du nicht bewerten.', tx);
 
 /** Sets or changes the member's Bewertung of a published recipe. */
 export async function setRating(userId: string, recipeId: string, stars: Stars, handle: Db | Tx = db): Promise<void> {

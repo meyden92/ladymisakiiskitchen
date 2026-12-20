@@ -152,3 +152,15 @@ export async function saveAgain(page: Page): Promise<void> {
   ]);
   expect(response.status()).toBe(200);
 }
+
+/** Builds a recipe with a photo in the editor and publishes it; `page` stays on its edit page. */
+export async function publishNewRecipe(page: Page, recipeTitle: string): Promise<{ id: string; slug: string }> {
+  await startRecipe(page, recipeTitle);
+  await upload(page, page.getByLabel('Titelfoto'), PHOTO);
+  await addLine(page, { ingredient: 'Weizenmehl', amount: '200', unit: 'g' });
+  await addStep(page, 'Den Teig kneten und backen.');
+  const stored = await saveDraft(page);
+  await page.getByRole('button', { name: 'Veröffentlichen' }).click();
+  await expect(page.getByRole('button', { name: 'Zurück auf Entwurf' })).toBeVisible();
+  return stored;
+}
