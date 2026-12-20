@@ -11,6 +11,12 @@
     gap: var(--space-2) var(--space-6);
   }
 
+  .social {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-3);
+  }
+
   .link {
     font-size: var(--text-sm);
     line-height: var(--leading-sm);

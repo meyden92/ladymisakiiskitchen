@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { FOOTER_NAV } from './nav-links';
 import styles from './SiteFooter.module.css';
+import { SocialLinks } from './SocialLinks';
 
 function SiteFooter() {
   return (
@@ -22,6 +23,9 @@ function SiteFooter() {
           </Link>
         ))}
       </nav>
+      <div className={styles.social}>
+        <SocialLinks />
+      </div>
     </footer>
   );
 }

@@ -5,10 +5,12 @@ import { useId, useState } from 'react';
 import { categoriesQuery } from '@/components/recipe/recipe-queries';
 import { SavedRecipesNavLink } from '@/components/saved/SavedRecipesNavLink';
 import styles from './SiteNav.module.css';
+import { SocialLinks } from './SocialLinks';
 
 /**
  * The main navigation as a column: „Rezepte“ folds out to every Kategorie, members also get
- * Merkliste and Einkaufsliste. The left sidebar on the desktop and the menu sheet on a phone both render it.
+ * Merkliste and Einkaufsliste; the links to the social channels follow the list. The left sidebar
+ * on the desktop and the menu sheet on a phone both render it.
  */
 function SiteNav() {
   const { session } = useRouteContext({ from: '__root__' });
@@ -78,6 +80,9 @@ function SiteNav() {
           </>
         )}
       </ul>
+      <div className={styles.social}>
+        <SocialLinks />
+      </div>
     </nav>
   );
 }
