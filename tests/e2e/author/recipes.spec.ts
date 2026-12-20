@@ -181,6 +181,27 @@ test('an emoji-only title gets the slug rezept, the next one rezept-2', async ({
   expect([first.slug, second.slug]).toEqual(['rezept', 'rezept-2']);
 });
 
+test('saving with a photo that is gone answers in German instead of with a database error', async ({ authorPage: page, db }) => {
+  const title = uniqueTitle('Verlorenes Foto');
+  await startRecipe(page, title);
+  const { imageId } = await upload(page, page.getByLabel('Titelfoto'), PHOTO);
+  await addLine(page, { ingredient: 'Salz' });
+  await addStep(page, 'Alles verrühren.');
+  // The photo vanishes between upload and save, as if deleted in another tab.
+  await page.route('**/_serverFn/**', async (route) => {
+    const body = route.request().postData() ?? '';
+    await route.continue({ postData: body.replaceAll(imageId, randomUUID()) });
+  });
+
+  const [response] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/_serverFn/') && r.request().method() === 'POST'),
+    page.getByRole('button', { name: 'Als Entwurf speichern' }).click(),
+  ]);
+  expect(response.status()).toBe(409);
+  await expect(page.getByText('Ein gewähltes Foto, eine Kategorie oder eine Zutat gibt es nicht mehr.', { exact: false })).toBeVisible();
+  expect(await db.select({ id: recipe.id }).from(recipe).where(eq(recipe.title, title))).toEqual([]);
+});
+
 test('a HEIC file and a file over 20 MiB are refused before any upload', async ({ authorPage: page }) => {
   const uploads: string[] = [];
   page.on('request', (request) => {

@@ -8,6 +8,33 @@ type ErrorPayload = {
   details?: unknown;
 };
 
+/** The Postgres SQLSTATE of `err` or of an error it wraps: Drizzle wraps the driver's error as `cause`. */
+function hasSqlState(err: unknown, state: '23505' | '23503'): boolean {
+  for (let current = err; current instanceof Error; current = current.cause) {
+    if ('code' in current && current.code === state) return true;
+  }
+  return false;
+}
+
+/**
+ * The one place a constraint violation becomes a German answer. A unique index
+ * trips when the same name or slug is saved twice at once (the check before the
+ * write saw it free); a foreign key when a chosen photo, category or ingredient
+ * was deleted meanwhile. Either way a reload and a second try resolves it.
+ */
+function userFacingDatabaseError(err: unknown): UserFacingError | null {
+  if (hasSqlState(err, '23505')) {
+    return new UserFacingError('Gerade wurde etwas mit demselben Namen gespeichert. Versuch es bitte noch einmal.', 409);
+  }
+  if (hasSqlState(err, '23503')) {
+    return new UserFacingError(
+      'Ein gewähltes Foto, eine Kategorie oder eine Zutat gibt es nicht mehr. Lade die Seite neu und versuch es noch einmal.',
+      409,
+    );
+  }
+  return null;
+}
+
 function payloadFor(err: unknown): { status: number; body: ErrorPayload; headers?: Record<string, string> } | null {
   if (err instanceof UnauthorizedError) {
     return { status: 401, body: { error: err.message, code: 'UNAUTHORIZED' } };
@@ -35,7 +62,8 @@ function payloadFor(err: unknown): { status: number; body: ErrorPayload; headers
 export const errorMappingMiddleware = createMiddleware({ type: 'request' }).server(async ({ next, request }) => {
   try {
     return await next();
-  } catch (err) {
+  } catch (caught) {
+    const err = userFacingDatabaseError(caught) ?? caught;
     const mapped = payloadFor(err);
     if (!mapped) throw err;
     const { pathname } = new URL(request.url);
@@ -58,7 +86,8 @@ export const errorMappingMiddleware = createMiddleware({ type: 'request' }).serv
 export const errorStatusFnMiddleware = createMiddleware({ type: 'function' }).server(async ({ next }) => {
   try {
     return await next();
-  } catch (err) {
+  } catch (caught) {
+    const err = userFacingDatabaseError(caught) ?? caught;
     const mapped = payloadFor(err);
     if (mapped) {
       const { setResponseHeader, setResponseStatus } = await import('@tanstack/react-start/server');
