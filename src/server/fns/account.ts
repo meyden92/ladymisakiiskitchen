@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { RESET_PASSWORD_PATH, VERIFIED_CALLBACK_PATH } from '@/libs/auth/paths';
-import { deleteAccountSchema, emailOnlySchema, registerSchema } from '@/schemas/account-schema';
+import { deleteAccountSchema, emailOnlySchema, registerSchema, statusSchema } from '@/schemas/account-schema';
 import { userIdFromCtx } from '@/server/middleware/auth';
 import { appMiddleware } from '@/server/server-fn';
 
@@ -65,4 +65,21 @@ export const deleteOwnAccount = createServerFn({ method: 'POST' })
     await deleteUserAccount(userIdFromCtx(context));
     // The session row went with the account; this clears the cookies.
     await auth.api.signOut({ headers });
+  });
+
+/** Removes the signed-in account's Profilbild. */
+export const removeOwnAvatar = createServerFn({ method: 'POST' })
+  .middleware(appMiddleware({ auth: 'member' }))
+  .handler(async ({ context }) => {
+    const { replaceAvatar } = await import('@/db/queries/account');
+    await replaceAvatar(userIdFromCtx(context), null);
+  });
+
+/** Sets the signed-in account's Status; an empty one clears it. */
+export const setOwnStatus = createServerFn({ method: 'POST' })
+  .middleware(appMiddleware({ auth: 'member' }))
+  .validator(statusSchema)
+  .handler(async ({ data, context }) => {
+    const { setStatus } = await import('@/db/queries/account');
+    await setStatus(userIdFromCtx(context), data.status || null);
   });

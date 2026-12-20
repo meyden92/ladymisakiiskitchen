@@ -7,6 +7,7 @@ declare const styles: {
   readonly "inlineForm": string;
   readonly "inlineFormField": string;
   readonly "inlineFormRow": string;
+  readonly "member": string;
   readonly "muted": string;
   readonly "page": string;
   readonly "search": string;

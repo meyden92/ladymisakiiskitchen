@@ -1,7 +1,9 @@
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { ROLES, type Role } from '../../libs/auth/roles';
+import { STATUS_MAX_LENGTH } from '../../libs/limits';
 import { literalList } from './catalog';
+import { image } from './images';
 
 export type { Role };
 
@@ -22,12 +24,18 @@ export const user = pgTable(
     emailVerified: boolean('email_verified').default(false).notNull(),
     // Required by better-auth's core schema; JulsKitchen shows no names.
     name: text('name').notNull(),
+    // better-auth's own field, unused: the Profilbild is `avatarImageId`.
     image: text('image'),
     role: text('role').$type<Role>().default('member').notNull(),
+    avatarImageId: text('avatar_image_id').references(() => image.id, { onDelete: 'set null' }),
+    status: text('status'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [check('user_role_check', sql`${t.role} in (${literalList(ROLES)})`)],
+  (t) => [
+    check('user_role_check', sql`${t.role} in (${literalList(ROLES)})`),
+    check('user_status_length_check', sql`char_length(${t.status}) between 1 and ${sql.raw(String(STATUS_MAX_LENGTH))}`),
+  ],
 );
 
 export const session = pgTable(

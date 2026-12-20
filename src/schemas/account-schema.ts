@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { STATUS_MAX_LENGTH } from '@/libs/limits';
 
 /** Global Constraint: passwords have at least 10 characters. */
 export const PASSWORD_MIN_LENGTH = 10;
@@ -25,3 +26,8 @@ export const resetPasswordSchema = z.object({ password: newPasswordSchema });
 export const changePasswordSchema = z.object({ currentPassword: passwordSchema, newPassword: newPasswordSchema });
 
 export const deleteAccountSchema = z.object({ password: passwordSchema });
+
+/** A Status as the form edits it; an empty field means none. */
+export const statusSchema = z.object({
+  status: z.string().trim().max(STATUS_MAX_LENGTH, `Dein Status hat höchstens ${STATUS_MAX_LENGTH} Zeichen.`),
+});

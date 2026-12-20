@@ -10,7 +10,16 @@ export const MEMBERS_PAGE_SIZE = 50;
 /** An unconfirmed account older than this is purged (`purgeUnverifiedMembers`). */
 const UNVERIFIED_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
-export type MemberRow = { id: string; email: string; role: Role; createdAt: Date; emailVerified: boolean; ratingCount: number };
+export type MemberRow = {
+  id: string;
+  email: string;
+  role: Role;
+  createdAt: Date;
+  emailVerified: boolean;
+  ratingCount: number;
+  avatarImageId: string | null;
+  status: string | null;
+};
 
 const isMember = eq(user.role, 'member' satisfies Role);
 
@@ -31,7 +40,15 @@ export async function listMembersPage({
   const total = totals?.total ?? 0;
   const window = pageWindow(page, total, MEMBERS_PAGE_SIZE);
   const rows = await db
-    .select({ id: user.id, email: user.email, role: user.role, createdAt: user.createdAt, emailVerified: user.emailVerified })
+    .select({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+      emailVerified: user.emailVerified,
+      avatarImageId: user.avatarImageId,
+      status: user.status,
+    })
     .from(user)
     .where(where)
     .orderBy(desc(user.createdAt), user.id)

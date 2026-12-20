@@ -1,5 +1,5 @@
 import { Link, useRouteContext } from '@tanstack/react-router';
-import { CircleUserRound } from 'lucide-react';
+import { Avatar } from '@/components/account/Avatar';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -44,7 +44,11 @@ function HeaderAccountSlot() {
           className={buttonVariants({ variant: 'ghost', size: 'icon' })}
           aria-label="Konto-Menü"
         >
-          <CircleUserRound aria-hidden />
+          <Avatar
+            imageId={session.user.avatarImageId}
+            email={session.user.email}
+            size="sm"
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLinkItem render={<Link to="/konto" />}>Mein Konto</DropdownMenuLinkItem>

@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { insertImage, type StoredImage } from '@/db/queries/images';
 import { env } from './env';
 import { UserFacingError } from './errors';
-import { IMAGE_REFUSED, type ImageRef, variantKey, variantWidthsFor } from './images';
+import { AVATAR_SIZE, IMAGE_REFUSED, type ImageRef, isAcceptedImage, MAX_IMAGE_BYTES, variantKey, variantWidthsFor } from './images';
 import { s3Client } from './s3';
 
 // Server-only module. Do NOT import from client components.
@@ -27,11 +27,16 @@ function isOriginalFormat(format: string | undefined): format is OriginalFormat 
  * variant width. Refuses anything sharp does not read as JPEG, PNG or WebP,
  * whatever the upload claimed to be.
  */
-async function renderObjects(imageId: string, bytes: Buffer) {
+async function acceptedFormat(bytes: Buffer): Promise<OriginalFormat> {
   const { format } = await sharp(bytes)
     .metadata()
     .catch(() => ({ format: undefined }));
   if (!isOriginalFormat(format)) throw new UserFacingError(IMAGE_REFUSED, 415);
+  return format;
+}
+
+async function renderObjects(imageId: string, bytes: Buffer) {
+  const format = await acceptedFormat(bytes);
   // sharp drops EXIF, XMP and ICC by default; `rotate()` applies the EXIF orientation first.
   const upright = await sharp(bytes).rotate().toFormat(format, ORIGINAL_OPTIONS[format]).toBuffer({ resolveWithObject: true });
   const { width, height } = upright.info;
@@ -85,9 +90,48 @@ export async function storeImage(bytes: Buffer): Promise<ImageRef> {
   return { imageId, width, height, variantWidths };
 }
 
+/** Room for the multipart boundaries and part headers around the file. */
+const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
+
+/**
+ * The bytes of the one photo in the multipart field `file`. The declared
+ * Content-Length is checked before the body is read; the part's type and size
+ * only once `formData()` has parsed it. sharp checks the real format when the
+ * photo is stored.
+ */
+export async function readImageUpload(request: Request): Promise<Buffer> {
+  const declared = Number(request.headers.get('content-length'));
+  if (!declared || declared > MAX_IMAGE_BYTES + MULTIPART_OVERHEAD_BYTES) throw new UserFacingError(IMAGE_REFUSED, 413);
+  const file = (await request.formData().catch(() => null))?.get('file');
+  if (!(file instanceof File) || !isAcceptedImage(file)) throw new UserFacingError(IMAGE_REFUSED, 415);
+  return Buffer.from(await file.arrayBuffer());
+}
+
+/** Stores a Profilbild: the photo cut to an upright AVATAR_SIZE square around its centre, in its own format. */
+export async function storeAvatar(bytes: Buffer): Promise<ImageRef> {
+  const format = await acceptedFormat(bytes);
+  const square = await sharp(bytes)
+    .rotate()
+    .resize({ width: AVATAR_SIZE, height: AVATAR_SIZE, fit: 'cover' })
+    .toFormat(format, ORIGINAL_OPTIONS[format])
+    .toBuffer();
+  return storeImage(square);
+}
+
 /** Removes every object of the given images from the media bucket. */
-export async function deleteImageObjects(images: Pick<StoredImage, 'id' | 'originalKey' | 'variantWidths'>[]): Promise<void> {
+async function deleteImageObjects(images: Pick<StoredImage, 'id' | 'originalKey' | 'variantWidths'>[]): Promise<void> {
   await deleteObjects(
     images.flatMap((stored) => [stored.originalKey, ...stored.variantWidths.map((width) => variantKey(stored.id, width))]),
   );
+}
+
+/**
+ * Removes the objects of photos whose rows are already gone. A bucket failure
+ * only leaves orphaned objects then, so it is logged instead of failing a
+ * change that already happened.
+ */
+export async function deleteOrphanedImageObjects(images: StoredImage[], context: string): Promise<void> {
+  await deleteImageObjects(images).catch((error: unknown) => {
+    console.error(`[${context}] photo objects stay in the bucket:`, images.map((image) => image.id).join(', '), error);
+  });
 }

@@ -5,7 +5,13 @@ import { ROLES } from './roles';
 
 // Server-only module. Do NOT import from client components.
 
-const sessionUserSchema = z.object({ id: z.string().min(1), email: z.string(), role: z.enum(ROLES) });
+const sessionUserSchema = z.object({
+  id: z.string().min(1),
+  email: z.string(),
+  role: z.enum(ROLES),
+  avatarImageId: z.string().nullable(),
+  status: z.string().nullable(),
+});
 
 /** The signed-in account as the app sees it. */
 export type SessionUser = z.infer<typeof sessionUserSchema>;

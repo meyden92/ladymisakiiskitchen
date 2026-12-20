@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
 import { ForbiddenError, UserFacingError } from '@/libs/errors';
-import { deleteImageObjects } from '@/libs/image-store';
+import { deleteOrphanedImageObjects } from '@/libs/image-store';
 import type { ImageRef } from '@/libs/images';
 import type { IngredientFacts, Quantity } from '@/libs/kitchen';
 import { type RatingStats, ratingStats } from '@/libs/rating';
@@ -413,10 +413,5 @@ export async function deleteRecipe(id: string, handle: Db | Tx = db): Promise<vo
     const imageIds = [row.coverImageId, ...stepImages.map((step) => step.imageId)].filter((imageId) => imageId !== null);
     return deleteImageRows(imageIds, tx);
   });
-  // The recipe is gone for good once the transaction commits. A bucket failure
-  // now only leaves orphaned photo objects, so it is logged instead of failing a
-  // delete that already happened.
-  await deleteImageObjects(images).catch((error: unknown) => {
-    console.error(`[deleteRecipe] photo objects of recipe ${id} stay in the bucket:`, images.map((image) => image.id).join(', '), error);
-  });
+  await deleteOrphanedImageObjects(images, `deleteRecipe ${id}`);
 }

@@ -1,0 +1,153 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "14694552-0d71-4d39-9c71-10b116203434",
+  "prevIds": [
+    "efd9ef2c-4cbe-4fc4-bcb3-a14b3040f843"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "avatar_image_id"
+      ],
+      "writes": [
+        "s|col|public.user.avatar_image_id",
+        "n|col|public.user.avatar_image_id",
+        "e|col|public.user.avatar_image_id"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.user.status",
+        "n|col|public.user.status",
+        "e|col|public.user.status"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user"
+      ],
+      "writes": [
+        "s|fk|public.user.user_avatar_image_id_image_id_fkey",
+        "n|fk|public.user.user_avatar_image_id_image_id_fkey",
+        "e|fk|public.user.user_avatar_image_id_image_id_fkey",
+        "n|con|public.user.user_avatar_image_id_image_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|tbl|public.image",
+        "n|sch|public",
+        "n|col|public.user.avatar_image_id",
+        "n|col|public.image.id",
+        "e|uniqueness|public.image.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "user"
+      ],
+      "writes": [
+        "s|ck|public.user.user_status_length_check",
+        "n|ck|public.user.user_status_length_check",
+        "e|ck|public.user.user_status_length_check",
+        "n|con|public.user.user_status_length_check"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.user.status"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "avatar_image_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "user_avatar_image_id_image_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "avatar_image_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "image",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "user_status_length_check",
+        "value": "char_length(\"status\") between 1 and 80",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
