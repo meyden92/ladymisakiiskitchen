@@ -18,6 +18,7 @@ class RetryingPool extends Pool {
     const connected = withConnectionRetry(() => super.connect());
     if (!callback) return connected;
     connected.then(
+      // `as`: pg passes `done`'s argument straight to release(), which takes an Error or a boolean.
       (client) => callback(undefined, client, (release) => client.release(release as Error | boolean | undefined)),
       (error: Error) => callback(error, undefined, () => {}),
     );
