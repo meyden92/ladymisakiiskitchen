@@ -1,6 +1,6 @@
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ShoppingBasket, Trash2, X } from 'lucide-react';
+import { Printer, ShoppingBasket, Trash2, X } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { ServingsStepper } from '@/components/recipe/ServingsStepper';
 import { shoppingListQuery } from '@/components/shopping-list/shopping-list-queries';
@@ -60,7 +60,23 @@ function ShoppingListPage() {
 
   return (
     <div className={styles.root}>
-      <h1 className={styles.title}>Einkaufsliste</h1>
+      <div className={styles.header}>
+        <h1 className={styles.title}>Einkaufsliste</h1>
+        {!isEmpty && (
+          <Button
+            variant="outline"
+            className={styles.actionButton}
+            data-print="hide"
+            onClick={() => window.print()}
+          >
+            <Printer
+              aria-hidden
+              data-icon="inline-start"
+            />
+            Drucken
+          </Button>
+        )}
+      </div>
       {isEmpty ? (
         <Empty>
           <EmptyHeader>
@@ -161,6 +177,8 @@ function RecipeChips({ recipes }: { recipes: ShoppingList['recipes'] }) {
             >
               {recipe.title}
             </Link>
+            {/* On paper the stepper is gone, so the servings travel as text. */}
+            <span className={styles.chipServings}>{recipe.servings} Portionen</span>
             <ServingsStepper
               value={recipe.servings}
               onChange={(servings) => setServings.mutate({ recipeId: recipe.recipeId, servings })}
@@ -169,6 +187,7 @@ function RecipeChips({ recipes }: { recipes: ShoppingList['recipes'] }) {
               variant="ghost"
               size="icon-lg"
               className={styles.iconButton}
+              data-print="hide"
               aria-label={`Entfernen: ${recipe.title}`}
               disabled={remove.isPending}
               onClick={() => remove.mutate({ recipeId: recipe.recipeId })}
@@ -285,6 +304,7 @@ function CustomItemLine({ item }: { item: ShoppingList['customItems'][number] })
         variant="ghost"
         size="icon-lg"
         className={styles.iconButton}
+        data-print="hide"
         aria-label={`Löschen: ${item.text}`}
         disabled={remove.isPending}
         onClick={() => remove.mutate({ id: item.id })}
@@ -309,6 +329,7 @@ function AddItemForm() {
   return (
     <form
       className={styles.addForm}
+      data-print="hide"
       onSubmit={submit}
     >
       <Label htmlFor="eintrag">Eintrag hinzufügen</Label>
@@ -348,7 +369,10 @@ function ListActions({ list }: { list: ShoppingList }) {
   });
 
   return (
-    <div className={styles.listActions}>
+    <div
+      className={styles.listActions}
+      data-print="hide"
+    >
       <Button
         variant="outline"
         className={styles.actionButton}

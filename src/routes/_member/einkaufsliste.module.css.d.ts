@@ -9,8 +9,10 @@ declare const styles: {
   readonly "amount": string;
   readonly "checkbox": string;
   readonly "chip": string;
+  readonly "chipServings": string;
   readonly "chipTitle": string;
   readonly "chips": string;
+  readonly "header": string;
   readonly "iconButton": string;
   readonly "line": string;
   readonly "lineRow": string;
