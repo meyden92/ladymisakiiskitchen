@@ -168,15 +168,12 @@ export async function replaceUnitWeights(id: string, unitWeights: Partial<Record
  * Adds an ingredient the author typed. The recipe editor passes only name and
  * aisle; the catalogue page passes everything.
  */
-export async function insertIngredient(
-  input: Pick<IngredientInput, 'name' | 'aisle'> & Partial<IngredientInput>,
-  handle: Db | Tx = db,
-): Promise<{ id: string }> {
+export async function insertIngredient(input: IngredientInput, handle: Db | Tx = db): Promise<{ id: string }> {
   return handle.transaction(async (tx) => {
     await assertNameFree(ingredient, input.name, undefined, tx, 'Die Zutat');
     const id = crypto.randomUUID();
     await tx.insert(ingredient).values({ id, name: input.name, aisle: input.aisle, source: 'manual', ...detailColumns(input) });
-    await replaceUnitWeights(id, input.unitWeights ?? {}, tx);
+    await replaceUnitWeights(id, input.unitWeights, tx);
     return { id };
   });
 }

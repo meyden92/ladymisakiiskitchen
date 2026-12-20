@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { AISLES, COUNT_UNITS, type CountUnit, completeNutrition, NUTRIENTS } from '@/libs/kitchen';
 import { idSchema } from './id-schema';
 
-export const nameSchema = z.string().trim().min(1, 'Bitte gib einen Namen ein.').max(100, 'Der Name darf höchstens 100 Zeichen haben.');
+const nameSchema = z.string().trim().min(1, 'Bitte gib einen Namen ein.').max(100, 'Der Name darf höchstens 100 Zeichen haben.');
 
-export const aisleSchema = z.enum(AISLES, 'Bitte wähl eine Abteilung.');
+const aisleSchema = z.enum(AISLES, 'Bitte wähl eine Abteilung.');
 
 // An enum-keyed record requires every key: all four Nährwerte.
 const per100gSchema = z.record(z.enum(NUTRIENTS), z.number().nonnegative());

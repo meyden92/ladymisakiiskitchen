@@ -8,9 +8,12 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { FormWithSchema, InputField, SelectField } from '@/components/ui/tanstack-form';
 import { AISLES, aisleLabel, type NamedIngredient } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
-import { createIngredientInlineSchema } from '@/schemas/recipe-schema';
-import { createIngredientInline } from '@/server/fns/recipes';
+import { ingredientInputSchema } from '@/schemas/catalog-schema';
+import { createIngredient } from '@/server/fns/ingredients';
 import styles from './RecipeEditor.module.css';
+
+/** Name and Abteilung only; the rest is filled in on the Zutaten page. */
+const newIngredientSchema = ingredientInputSchema.pick({ name: true, aisle: true });
 
 const AISLE_OPTIONS = AISLES.map((aisle) => ({ value: aisle, label: aisleLabel(aisle) }));
 
@@ -88,13 +91,13 @@ function CreateIngredientDialog({
         {name !== null && (
           <FormWithSchema
             config={{
-              schema: createIngredientInlineSchema,
+              schema: newIngredientSchema,
               defaultValues: { name },
               onSubmit: async (values) => {
                 setFailure(null);
-                const input = createIngredientInlineSchema.parse(values);
+                const input = newIngredientSchema.parse(values);
                 try {
-                  const { id } = await createIngredientInline({ data: input });
+                  const { id } = await createIngredient({ data: { ...input, densityGPerMl: null, unitWeights: {}, per100g: null } });
                   await queryClient.invalidateQueries({ queryKey: queryKeys.ingredients.all });
                   toast.success(`„${input.name}“ steht jetzt im Katalog.`);
                   onCreated({ id, name: input.name });

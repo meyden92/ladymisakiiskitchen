@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { ImageRef } from '@/libs/images';
 import { type NamedIngredient, UNITS, type Unit } from '@/libs/kitchen';
 import { DIFFICULTIES, type Difficulty, SERVINGS_RANGE } from '@/libs/recipe';
-import { aisleSchema, nameSchema, positiveDecimalText } from './catalog-schema';
+import { positiveDecimalText } from './catalog-schema';
 import { idSchema } from './id-schema';
 
 const minutesSchema = z.number().int().min(0).max(10_000).nullable();
@@ -41,8 +41,6 @@ export const recipeInputSchema = z.object({
   steps: z.array(z.object({ text: z.string().trim().min(1).max(5000), imageId: idSchema.nullable() })),
 });
 export type RecipeInput = z.infer<typeof recipeInputSchema>;
-
-export const createIngredientInlineSchema = z.object({ name: nameSchema, aisle: aisleSchema });
 
 /** What `/api/upload/image` answers; the browser parses it with this. */
 export const uploadedImageSchema = z.object({

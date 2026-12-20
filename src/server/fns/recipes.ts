@@ -1,7 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import { insertIngredient } from '@/db/queries/ingredients';
 import { resolveRecipeSearch, searchRecipes } from '@/db/queries/recipe-search';
 import * as recipes from '@/db/queries/recipes';
 import { getOptionalUser } from '@/libs/auth/guards';
@@ -9,7 +8,7 @@ import { env } from '@/libs/env';
 import { UserFacingError } from '@/libs/errors';
 import { recipeJsonLd, recipeJsonLdExtras } from '@/libs/recipe-json-ld';
 import { idOnlySchema } from '@/schemas/id-schema';
-import { createIngredientInlineSchema, recipeInputSchema } from '@/schemas/recipe-schema';
+import { recipeInputSchema } from '@/schemas/recipe-schema';
 import {
   conflictingIngredientIds,
   INGREDIENT_CONFLICT_MESSAGE,
@@ -94,9 +93,3 @@ export const deleteRecipe = createServerFn({ method: 'POST' })
   .middleware(appMiddleware({ auth: 'author' }))
   .validator(idOnlySchema)
   .handler(({ data }) => recipes.deleteRecipe(data.id));
-
-/** A new catalogue ingredient typed in the editor: name and aisle only, the rest is filled in on the Zutaten page. */
-export const createIngredientInline = createServerFn({ method: 'POST' })
-  .middleware(appMiddleware({ auth: 'author' }))
-  .validator(createIngredientInlineSchema)
-  .handler(({ data }) => insertIngredient(data));
