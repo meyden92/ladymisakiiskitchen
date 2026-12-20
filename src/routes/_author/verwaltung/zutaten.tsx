@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { ConfirmDeleteDialog } from '@/components/author/ConfirmDeleteDialog';
 import { IngredientDialog, type IngredientDialogTarget } from '@/components/author/IngredientDialog';
 import { MergeIngredientDialog } from '@/components/author/MergeIngredientDialog';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Pager } from '@/components/ui/pager';
 import { aisleLabel } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
 import { listIngredientsSchema } from '@/schemas/catalog-schema';
@@ -118,34 +119,17 @@ function IngredientsPage() {
         </div>
       )}
 
-      {data.pageCount > 1 && (
-        <nav
-          aria-label="Seiten"
-          className={styles.pager}
-        >
-          {data.page > 1 && (
-            <Link
-              to="."
-              search={{ q, seite: data.page - 1 }}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              Zurück
-            </Link>
-          )}
-          <span className={styles.muted}>
-            Seite {data.page} von {data.pageCount}
-          </span>
-          {data.page < data.pageCount && (
-            <Link
-              to="."
-              search={{ q, seite: data.page + 1 }}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              Weiter
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pager
+        page={data.page}
+        pageCount={data.pageCount}
+        link={(target, props) => (
+          <Link
+            to="."
+            search={{ q, seite: target }}
+            {...props}
+          />
+        )}
+      />
 
       <IngredientDialog
         target={dialog}

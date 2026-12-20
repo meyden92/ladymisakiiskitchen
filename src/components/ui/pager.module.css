@@ -1,0 +1,25 @@
+@layer components {
+  .root {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+
+    & > :first-child {
+      justify-self: start;
+    }
+
+    & > :last-child {
+      justify-self: end;
+    }
+  }
+
+  /* A large touch target on phones. */
+  .link {
+    min-height: 2.75rem;
+  }
+
+  .status {
+    color: var(--color-text-muted);
+  }
+}

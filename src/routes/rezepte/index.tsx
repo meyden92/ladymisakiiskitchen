@@ -9,6 +9,7 @@ import { RecipeSearchField } from '@/components/recipe/RecipeSearchField';
 import { categoriesQuery, recipeListQuery, tagsQuery } from '@/components/recipe/recipe-queries';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import { Pager } from '@/components/ui/pager';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import {
   RECIPE_SEARCH_PARAM_LABELS,
@@ -199,42 +200,17 @@ function RecipesPage() {
                     </li>
                   ))}
                 </ul>
-                {result.pageCount > 1 && (
-                  <nav
-                    aria-label="Seiten"
-                    className={styles.pagination}
-                  >
-                    {result.page > 1 ? (
-                      <Link
-                        to="/rezepte"
-                        search={(previous) => ({
-                          ...previous,
-                          ignoriert: undefined,
-                          seite: result.page - 1 === 1 ? undefined : result.page - 1,
-                        })}
-                        className={styles.pageLink}
-                      >
-                        Zurück
-                      </Link>
-                    ) : (
-                      <span />
-                    )}
-                    <span>
-                      Seite {result.page} von {result.pageCount}
-                    </span>
-                    {result.page < result.pageCount ? (
-                      <Link
-                        to="/rezepte"
-                        search={(previous) => ({ ...previous, ignoriert: undefined, seite: result.page + 1 })}
-                        className={styles.pageLink}
-                      >
-                        Weiter
-                      </Link>
-                    ) : (
-                      <span />
-                    )}
-                  </nav>
-                )}
+                <Pager
+                  page={result.page}
+                  pageCount={result.pageCount}
+                  link={(target, props) => (
+                    <Link
+                      to="/rezepte"
+                      search={(previous) => ({ ...previous, ignoriert: undefined, seite: target === 1 ? undefined : target })}
+                      {...props}
+                    />
+                  )}
+                />
               </section>
             )
           )}

@@ -39,9 +39,9 @@ export const listRecipes = createServerFn({ method: 'GET' })
     if (conflictingIngredientIds(search).length > 0) {
       return { status: 'conflict' as const, message: INGREDIENT_CONFLICT_MESSAGE, ignored, ingredients };
     }
-    const { items, total, page } = await searchRecipes(search, { limit });
+    const { items, total, page, pageCount } = await searchRecipes(search, { limit });
     if (page !== (search.seite ?? 1)) ignored.push('seite');
-    return { status: 'ok' as const, items, total, page, pageCount: Math.max(1, Math.ceil(total / limit)), ignored, ingredients };
+    return { status: 'ok' as const, items, total, page, pageCount, ignored, ingredients };
   });
 
 /** A recipe page's content, JSON-LD and canonical URL; drafts only for the author, everyone else gets null (the page answers 404). */

@@ -7,8 +7,6 @@ declare const styles: {
   readonly "layout": string;
   readonly "main": string;
   readonly "notice": string;
-  readonly "pageLink": string;
-  readonly "pagination": string;
   readonly "resultCount": string;
   readonly "results": string;
   readonly "root": string;

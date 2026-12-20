@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, exists, gte, inArray, lte, notExists, type SQL, sql } from 'drizzle-orm';
+import { type PageWindow, pageWindow } from '@/libs/paging';
 import { DIFFICULTIES, difficultyLabel } from '@/libs/recipe';
 import { RECIPES_PAGE_SIZE, type RecipeSearch, type RecipeSearchParam, type RecipeSort } from '@/schemas/recipe-search-schema';
 import { type Db, db, type Tx } from '../client';
@@ -120,7 +121,7 @@ export async function searchRecipes(
   search: RecipeSearch,
   { limit = RECIPES_PAGE_SIZE }: { limit?: number } = {},
   handle: Db | Tx = db,
-): Promise<{ items: RecipeCard[]; total: number; page: number }> {
+): Promise<{ items: RecipeCard[]; total: number } & PageWindow> {
   // `websearch_to_tsquery` takes any text without a syntax error; one with only stop words is empty and filters nothing.
   // `jk_german` is the search documents' configuration (stop words, unaccent, German stemmer; see the migration).
   const query = search.q ? sql`websearch_to_tsquery('jk_german', ${search.q})` : undefined;
@@ -141,7 +142,7 @@ export async function searchRecipes(
   );
   const [counted] = await handle.select({ total: count() }).from(recipe).where(where);
   const total = counted?.total ?? 0;
-  const page = Math.max(1, Math.min(search.seite ?? 1, Math.ceil(total / limit)));
-  const items = await selectRecipeCards({ where, orderBy: orderBy(search.sortierung, query), limit, offset: (page - 1) * limit }, handle);
-  return { items, total, page };
+  const window = pageWindow(search.seite ?? 1, total, limit);
+  const items = await selectRecipeCards({ where, orderBy: orderBy(search.sortierung, query), limit, offset: window.offset }, handle);
+  return { items, total, ...window };
 }

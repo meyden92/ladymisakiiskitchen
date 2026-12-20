@@ -1,8 +1,9 @@
 import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ConfirmDeleteDialog } from '@/components/author/ConfirmDeleteDialog';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Pager } from '@/components/ui/pager';
 import { queryKeys } from '@/libs/query-keys';
 import { listMembersSchema } from '@/schemas/member-schema';
 import { deleteMember, listMembers } from '@/server/fns/members';
@@ -98,34 +99,17 @@ function MembersPage() {
         </div>
       )}
 
-      {data.pageCount > 1 && (
-        <nav
-          aria-label="Seiten"
-          className={styles.pager}
-        >
-          {data.page > 1 && (
-            <Link
-              to="."
-              search={{ q, seite: data.page - 1 }}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              Zurück
-            </Link>
-          )}
-          <span className={styles.muted}>
-            Seite {data.page} von {data.pageCount}
-          </span>
-          {data.page < data.pageCount && (
-            <Link
-              to="."
-              search={{ q, seite: data.page + 1 }}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              Weiter
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pager
+        page={data.page}
+        pageCount={data.pageCount}
+        link={(target, props) => (
+          <Link
+            to="."
+            search={{ q, seite: target }}
+            {...props}
+          />
+        )}
+      />
     </div>
   );
 }

@@ -58,12 +58,6 @@
     text-align: right;
   }
 
-  .pager {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
   .entries {
     display: grid;
     margin: 0;

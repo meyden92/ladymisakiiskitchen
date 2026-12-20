@@ -6,7 +6,6 @@ declare const styles: {
   readonly "header": string;
   readonly "muted": string;
   readonly "page": string;
-  readonly "pager": string;
   readonly "search": string;
   readonly "table": string;
   readonly "tableWrap": string;
