@@ -90,6 +90,8 @@ services:
       AWS_SECRET_ACCESS_KEY: ${E2E_S3_SECRET_ACCESS_KEY:?}
       AWS_BUCKET_NAME: ${E2E_S3_BUCKET:?}
       AWS_BACKUP_BUCKET_NAME: ${E2E_S3_BACKUP_BUCKET:?}
+      # Specs run the background tasks themselves (`bun run task`), never on a schedule.
+      SCHEDULER_ENABLED: "false"
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       SMTP_SECURE: "false"

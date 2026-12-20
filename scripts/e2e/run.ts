@@ -234,7 +234,7 @@ async function waitForHealth(): Promise<void> {
   throw new Error(`${baseUrl}/api/health did not answer within ${HEALTH_TIMEOUT_MS / 1000}s`);
 }
 
-/** The operator's first-run path, step one: the default categories and the starter catalogue. */
+/** The operator's first-run path, step one: the default categories, the starter catalogue and the placeholder pages. */
 async function runCatalogSeed(): Promise<void> {
   await runOrThrow(compose('exec', '-T', 'app', 'bun', 'run', 'db:seed'), { env: composeEnv, quiet: true });
 }
@@ -287,7 +287,7 @@ try {
   await runOrThrow(compose('up', '-d', '--no-build', 'app'), { env: composeEnv });
   await waitForHealth();
 
-  log('seed: default categories and starter catalogue through db:seed');
+  log('seed: default categories, starter catalogue and placeholder pages through db:seed');
   await runCatalogSeed();
 
   log('seed: creating the author through auth:create-author');

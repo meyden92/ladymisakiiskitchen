@@ -1,0 +1,48 @@
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    width: min(100%, 44rem);
+    margin-inline: auto;
+    padding-block: var(--space-8);
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--text-4xl);
+    line-height: var(--leading-4xl);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    overflow-wrap: anywhere;
+
+    & :where(h2, h3, h4, p, ul, ol) {
+      margin: 0;
+    }
+
+    & :where(h2, h3, h4) {
+      margin-top: var(--space-4);
+    }
+
+    & :where(ul, ol) {
+      padding-left: var(--space-6);
+    }
+
+    & ul {
+      list-style: disc;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & a {
+      color: var(--color-secondary);
+      text-decoration: underline;
+    }
+  }
+}

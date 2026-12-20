@@ -101,6 +101,8 @@ cypress/
 # Documentation
 docs/
 *.md
+# …except the placeholder pages `db:seed` reads in the container.
+!src/db/seed/pages/*.md
 
 # Configuration files that aren't needed in the container
 .eslintrc*

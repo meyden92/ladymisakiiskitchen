@@ -1,3 +1,4 @@
+import type { PageSlug } from '@/schemas/page-schema';
 import type { RecipeSearch } from '@/schemas/recipe-search-schema';
 
 /**
@@ -27,4 +28,13 @@ export const queryKeys = {
   savedRecipes: ['saved-recipes'],
   memberRecipeState: (recipeId: string) => ['member-recipe-state', recipeId],
   shoppingList: ['shopping-list'],
+  members: {
+    all: ['members'],
+    list: (search: { q: string; page: number }) => ['members', 'list', search],
+  },
+  pages: {
+    all: ['pages'],
+    bySlug: (slug: PageSlug) => ['pages', 'slug', slug],
+    edit: (slug: PageSlug) => ['pages', 'edit', slug],
+  },
 } as const;

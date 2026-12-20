@@ -27,14 +27,15 @@ function cssLayerOrder(): Plugin {
 // external in the SSR server build. Without the client exclusion Vite
 // pre-bundles a database driver for the client when something transitively
 // imports `src/db/client`, which then crashes the browser at runtime.
-const SERVER_ONLY_PACKAGES = ['pg', '@aws-sdk/client-s3', 'sharp', 'nodemailer'];
+const SERVER_ONLY_PACKAGES = ['pg', '@aws-sdk/client-s3', '@aws-sdk/lib-storage', 'sharp', 'nodemailer'];
 
 export default defineConfig({
   plugins: [
     cssLayerOrder(),
     tanstackStart(),
     // `preset: 'bun'` emits a server bundle that boots on Bun's HTTP server.
-    nitro({ preset: 'bun' }),
+    // The plugin starts the scheduler of the background tasks at boot.
+    nitro({ preset: 'bun', plugins: ['./src/server/nitro/scheduler.ts'] }),
     viteReact(),
   ],
   // `better-auth` must be BUNDLED into the SSR server build via `ssr.noExternal`:

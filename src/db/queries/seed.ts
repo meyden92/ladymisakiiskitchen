@@ -1,7 +1,8 @@
 import { eq, sql } from 'drizzle-orm';
 import type { IngredientInput } from '@/schemas/catalog-schema';
+import type { PageSlug } from '@/schemas/page-schema';
 import { db, type Tx } from '../client';
-import { category, ingredient, type SeedKind, seedEntry } from '../schema';
+import { category, ingredient, page, type SeedKind, seedEntry } from '../schema';
 import { detailColumns, replaceUnitWeights } from './ingredients';
 import { saveCategoryEntry } from './taxonomy';
 
@@ -86,4 +87,14 @@ export async function seedCatalog(categoryNames: string[], ingredients: SeedIngr
 
     return report;
   });
+}
+
+/**
+ * Creates each page the database does not have yet, with its placeholder text.
+ * An existing page is never touched: its text is the author's. Returns how
+ * many it created.
+ */
+export async function seedPages(pages: { slug: PageSlug; title: string; bodyMarkdown: string }[]): Promise<number> {
+  const inserted = await db.insert(page).values(pages).onConflictDoNothing().returning({ slug: page.slug });
+  return inserted.length;
 }

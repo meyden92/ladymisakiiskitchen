@@ -17,7 +17,7 @@ RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
 
 # --- production dependencies ------------------------------------------------
 # The runtime image only keeps node_modules for the maintenance scripts
-# (db:migrate, auth:create-author); the Nitro server bundle in .output is self-contained. A
+# (db:migrate, auth:create-author, task); the Nitro server bundle in .output is self-contained. A
 # --production install keeps dev tooling (vite, playwright, typescript, …) out.
 FROM vips-dev AS prod-deps
 COPY package.json bun.lock ./
@@ -58,8 +58,8 @@ COPY --from=builder --chown=bun:bun /app/.output ./.output
 COPY --from=prod-deps --chown=bun:bun /app/node_modules ./node_modules
 COPY --from=builder --chown=bun:bun /app/package.json ./package.json
 
-# `auth:create-author` runs in the container. Bun runs the TypeScript
-# directly; the script reaches into `src/`, and tsconfig resolves the `@/`
+# `auth:create-author` and `task` run in the container. Bun runs the TypeScript
+# directly; the scripts reach into `src/`, and tsconfig resolves the `@/`
 # aliases. `src/` also carries the schema drizzle-kit migrates from.
 COPY --from=builder --chown=bun:bun /app/scripts ./scripts
 COPY --from=builder --chown=bun:bun /app/src ./src

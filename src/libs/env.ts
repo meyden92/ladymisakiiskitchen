@@ -13,7 +13,7 @@ const envSchema = z.object({
   // Public media bucket, served under CDN_URL.
   AWS_BUCKET_NAME: z.string().min(1),
   // Private bucket for database backups; never the media bucket.
-  AWS_BACKUP_BUCKET_NAME: z.string().min(1).optional(),
+  AWS_BACKUP_BUCKET_NAME: z.string().min(1),
   // Public base URL of the media bucket. Read at runtime and handed to the
   // browser via the snapshot in libs/runtime-config, so one image serves any domain.
   CDN_URL: z.url(),
@@ -24,6 +24,8 @@ const envSchema = z.object({
   SMTP_USER: z.string().min(1),
   SMTP_PASSWORD: z.string().min(1),
   MAIL_FROM: z.string().min(1),
+  // `false` keeps the background tasks off their schedule (dev, E2E); `bun run task` still runs one.
+  SCHEDULER_ENABLED: z.stringbool().default(true),
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   BUILD_COMMIT: z.string().optional(),
   BUILD_TIME: z.string().optional(),

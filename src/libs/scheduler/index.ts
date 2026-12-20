@@ -1,0 +1,91 @@
+import { Cron } from 'croner';
+import { TASKS, type Task, type TaskName, type TaskResult } from './tasks';
+
+/** How long a shutdown waits for running tasks. */
+const SHUTDOWN_GRACE_MS = 30_000;
+
+export type TaskOutcome = { status: 'succeeded'; result: TaskResult } | { status: 'failed'; error: string } | { status: 'skipped' };
+
+type SchedulerState = { jobs: Cron[]; running: Map<TaskName, Promise<TaskOutcome>> };
+
+declare global {
+  var julskitchenScheduler: SchedulerState | undefined;
+}
+
+// On globalThis: the dev server evaluates the server modules again after a
+// change, while the timers and runs of the first evaluation go on.
+globalThis.julskitchenScheduler ??= { jobs: [], running: new Map() };
+const { jobs, running } = globalThis.julskitchenScheduler;
+
+/** One JSON line per event, so the logs can be filtered by task and event. */
+function log(level: 'info' | 'error', entry: Record<string, unknown>): void {
+  const line = JSON.stringify({ scope: 'scheduler', ...entry });
+  if (level === 'error') console.error(line);
+  else console.info(line);
+}
+
+/**
+ * Runs `task` unless a run of it is still going. Never throws: a failure or
+ * timeout is logged and answered as `failed`, so no task can take the server down.
+ */
+async function runTask(task: Task, trigger: 'schedule' | 'once'): Promise<TaskOutcome> {
+  if (running.has(task.name)) {
+    log('info', { task: task.name, event: 'skipped', reason: 'previous run still going' });
+    return { status: 'skipped' };
+  }
+  const run = execute(task, trigger);
+  running.set(task.name, run);
+  try {
+    return await run;
+  } finally {
+    running.delete(task.name);
+  }
+}
+
+async function execute(task: Task, trigger: 'schedule' | 'once'): Promise<TaskOutcome> {
+  const started = performance.now();
+  const durationMs = () => Math.round(performance.now() - started);
+  log('info', { task: task.name, event: 'started', trigger });
+  const controller = new AbortController();
+  const timedOut = new Promise<never>((_, reject) => {
+    controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true });
+  });
+  const timer = setTimeout(() => controller.abort(new Error(`timed out after ${task.timeoutMs} ms`)), task.timeoutMs);
+  try {
+    const result = await Promise.race([task.run(controller.signal), timedOut]);
+    log('info', { task: task.name, event: 'succeeded', durationMs: durationMs(), result });
+    return { status: 'succeeded', result };
+  } catch (error) {
+    const message = error instanceof Error ? (error.stack ?? error.message) : String(error);
+    log('error', { task: task.name, event: 'failed', durationMs: durationMs(), error: message });
+    return { status: 'failed', error: message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Schedules every task, once per process; returns at once. Called by the Nitro plugin when the server boots. */
+export function startScheduler(): void {
+  if (jobs.length > 0) return;
+  for (const task of Object.values(TASKS)) {
+    const job = new Cron(task.cron, { name: task.name, timezone: task.timezone }, () => void runTask(task, 'schedule'));
+    jobs.push(job);
+    log('info', { task: task.name, event: 'scheduled', cron: task.cron, timezone: task.timezone, nextRun: job.nextRun()?.toISOString() });
+  }
+}
+
+/** Stops the schedule and waits up to 30 s for running tasks; for the server's shutdown. */
+export async function stopScheduler(): Promise<void> {
+  for (const job of jobs.splice(0)) job.stop();
+  if (running.size === 0) return;
+  log('info', { event: 'draining', tasks: [...running.keys()] });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([Promise.all(running.values()), new Promise((resolve) => (timer = setTimeout(resolve, SHUTDOWN_GRACE_MS)))]);
+  clearTimeout(timer);
+  if (running.size > 0) log('error', { event: 'shutdown with tasks still running', tasks: [...running.keys()] });
+}
+
+/** Runs one task now, outside its schedule (`bun run task <name>`). */
+export function runTaskOnce(name: TaskName): Promise<TaskOutcome> {
+  return runTask(TASKS[name], 'once');
+}

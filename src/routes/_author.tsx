@@ -18,6 +18,8 @@ const AUTHOR_NAV = [
   { to: '/verwaltung/zutaten', label: 'Zutaten', exact: false },
   { to: '/verwaltung/kategorien', label: 'Kategorien', exact: false },
   { to: '/verwaltung/tags', label: 'Tags', exact: false },
+  { to: '/verwaltung/mitglieder', label: 'Mitglieder', exact: false },
+  { to: '/verwaltung/seiten', label: 'Seiten', exact: false },
 ] as const;
 
 function AuthorLayout() {

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { FOOTER_NAV } from './nav-links';
 import styles from './SiteFooter.module.css';
 
@@ -12,13 +13,13 @@ function SiteFooter() {
         className={styles.links}
       >
         {FOOTER_NAV.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
+          <Link
+            key={item.to}
+            to={item.to}
             className={styles.link}
           >
             {item.label}
-          </a>
+          </Link>
         ))}
       </nav>
     </footer>
