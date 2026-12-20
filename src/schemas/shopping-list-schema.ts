@@ -1,8 +1,6 @@
 import { z } from 'zod';
+import { SHOPPING_ITEM_MAX_LENGTH } from '@/libs/limits';
 import { SERVINGS_RANGE } from '@/libs/recipe';
-
-/** An own entry on the Einkaufsliste holds 1–200 characters (the table's CHECK counts the same bound). */
-export const SHOPPING_ITEM_MAX_LENGTH = 200;
 
 export const shoppingItemTextSchema = z
   .string()

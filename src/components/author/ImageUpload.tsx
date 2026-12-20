@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { IMAGE_REFUSED, IMAGE_TYPES, type ImageRef, isAcceptedImage } from '@/libs/images';
-import { errorBodySchema, uploadedImageSchema } from '@/schemas/recipe-schema';
+import { errorBodySchema } from '@/schemas/error-body-schema';
+import { uploadedImageSchema } from '@/schemas/recipe-schema';
 import styles from './ImageUpload.module.css';
 
 type UploadState = { kind: 'idle' } | { kind: 'uploading' } | { kind: 'failed'; message: string };

@@ -1,9 +1,9 @@
 import { sql } from 'drizzle-orm';
 import { check, customType, index, integer, numeric, pgTable, primaryKey, smallint, text, timestamp } from 'drizzle-orm/pg-core';
 import { UNITS, type Unit } from '../../libs/kitchen';
+import { NOTE_MAX_LENGTH } from '../../libs/limits';
 import type { Stars } from '../../libs/rating';
 import { DIFFICULTIES, type Difficulty, RECIPE_STATUSES, type RecipeStatus } from '../../libs/recipe';
-import { NOTE_MAX_LENGTH } from '../../schemas/note-schema';
 import { user } from './auth';
 import { category, ingredient, literalList, tag } from './catalog';
 

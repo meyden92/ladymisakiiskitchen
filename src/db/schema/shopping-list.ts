@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
-import { SHOPPING_ITEM_MAX_LENGTH } from '../../schemas/shopping-list-schema';
+import { SHOPPING_ITEM_MAX_LENGTH } from '../../libs/limits';
 import { user } from './auth';
 import { recipe } from './recipes';
 

@@ -52,9 +52,6 @@ export const uploadedImageSchema = z.object({
   urls: z.array(z.object({ width: z.number().int().positive(), url: z.string() })).min(1),
 });
 
-/** The error body every refused request carries (see `errorMappingMiddleware`). */
-export const errorBodySchema = z.object({ error: z.string() });
-
 // --- the editor's form ----------------------------------------------------------
 
 /** Client-side keys: rows need a stable id for sorting before the server has stored them. */
