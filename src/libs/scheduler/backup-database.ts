@@ -29,12 +29,34 @@ export async function backupDatabase(signal: AbortSignal): Promise<{ key: string
 }
 
 /**
+ * DATABASE_URL as libpq's PG* variables: on the command line the password
+ * would show in every process list. `sslmode` is the one query parameter
+ * carried over.
+ */
+function libpqEnv(databaseUrl: string): Record<string, string> {
+  const url = new URL(databaseUrl);
+  const sslmode = url.searchParams.get('sslmode');
+  return {
+    PGHOST: url.hostname,
+    PGPORT: url.port || '5432',
+    PGUSER: decodeURIComponent(url.username),
+    PGPASSWORD: decodeURIComponent(url.password),
+    PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
+    ...(sslmode ? { PGSSLMODE: sslmode } : {}),
+  };
+}
+
+/**
  * Streams `pg_dump` into `key` without a temporary file. The upload's body
  * ends only once pg_dump exited 0; a failed dump fails the upload instead, and
  * lib-storage then aborts the multipart upload, so no partial dump remains.
+ * A timeout kills pg_dump through `signal`, which fails the body the same way:
+ * `upload.done()` settles only after the multipart abort went through
+ * (`upload.abort()` would make it reject before that request is sent).
  */
 async function uploadDump(bucket: string, key: string, signal: AbortSignal): Promise<number> {
-  const dump = spawn('pg_dump', ['--format=custom', '--no-owner', `--dbname=${env.DATABASE_URL}`], {
+  const dump = spawn('pg_dump', ['--format=custom', '--no-owner'], {
+    env: { ...process.env, ...libpqEnv(env.DATABASE_URL) },
     stdio: ['ignore', 'pipe', 'pipe'],
     signal,
   });
@@ -52,13 +74,10 @@ async function uploadDump(bucket: string, key: string, signal: AbortSignal): Pro
   dump.once('close', (code) => (code === 0 ? body.end() : body.destroy(new Error(`pg_dump exited with ${code}: ${stderr.trim()}`))));
 
   const upload = new Upload({ client: s3Client, params: { Bucket: bucket, Key: key, Body: body } });
-  const abortUpload = () => void upload.abort();
-  signal.addEventListener('abort', abortUpload, { once: true });
   try {
     await upload.done();
     return bytes;
   } finally {
-    signal.removeEventListener('abort', abortUpload);
     // After a failed upload: stop pg_dump, and with it the body (a second destroy is a no-op).
     body.destroy();
     if (dump.exitCode === null) dump.kill();
