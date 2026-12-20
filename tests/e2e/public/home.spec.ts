@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { SOCIAL_LINKS } from '../../../src/components/layout/nav-links';
 import { test } from '../fixtures/test';
 
 /** `--color-bg` (#18161B) as the browser reports a computed colour. */
@@ -113,18 +114,13 @@ test('the footer links to the legal pages', async ({ page }) => {
   }
 });
 
-const SOCIAL_ORIGINS = {
-  Instagram: 'https://www.instagram.com',
-  YouTube: 'https://www.youtube.com',
-  Pinterest: 'https://www.pinterest.com',
-};
-
 async function expectSocialLinks(region: Locator) {
-  for (const [name, origin] of Object.entries(SOCIAL_ORIGINS)) {
-    const link = region.getByRole('link', { name });
+  for (const { label, href } of SOCIAL_LINKS) {
+    const link = region.getByRole('link', { name: label });
     await expect(link).toBeVisible();
-    expect(new URL((await link.getAttribute('href')) ?? '').origin).toBe(origin);
+    await expect(link).toHaveAttribute('href', href);
     await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   }
 }
 
