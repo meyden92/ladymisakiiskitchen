@@ -5,6 +5,7 @@ declare const styles: {
   readonly "icon": string;
   readonly "iconLg": string;
   readonly "iconSm": string;
+  readonly "iconXl": string;
   readonly "iconXs": string;
   readonly "lg": string;
   readonly "link": string;

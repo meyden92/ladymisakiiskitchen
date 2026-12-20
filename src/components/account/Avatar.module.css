@@ -24,6 +24,10 @@
     }
 
     &[data-size="lg"] {
+      --avatar-size: 3rem;
+    }
+
+    &[data-size="xl"] {
       --avatar-size: 6rem;
     }
   }

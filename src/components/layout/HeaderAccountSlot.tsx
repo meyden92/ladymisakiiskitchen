@@ -41,13 +41,13 @@ function HeaderAccountSlot() {
     <div className={styles.root}>
       <DropdownMenu>
         <DropdownMenuTrigger
-          className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+          className={buttonVariants({ variant: 'ghost', size: 'icon-xl' })}
           aria-label="Konto-Menü"
         >
           <Avatar
             imageId={session.user.avatarImageId}
             email={session.user.email}
-            size="sm"
+            size="lg"
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

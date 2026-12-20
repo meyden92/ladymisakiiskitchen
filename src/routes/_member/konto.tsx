@@ -48,7 +48,7 @@ function AccountPage() {
         <Avatar
           imageId={user.avatarImageId}
           email={user.email}
-          size="lg"
+          size="xl"
         />
         <div className={styles.identityText}>
           <p>
