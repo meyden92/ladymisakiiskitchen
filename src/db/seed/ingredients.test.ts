@@ -90,6 +90,10 @@ describe('Startkatalog ingredients.json', () => {
     const egg = byName('Ei').unitWeights?.Stück;
     expect(egg).toBeGreaterThanOrEqual(50);
     expect(egg).toBeLessThanOrEqual(60);
+    // A German "Stück Brokkoli" is a head: USDA's "bunch" (608 g) comes closest, its 151 g "stalk" is far too little.
+    expect(byName('Brokkoli').unitWeights?.Stück).toBeGreaterThanOrEqual(400);
+    expect(byName('Eiweiß').densityGPerMl).toBeCloseTo(1.03, 2);
+    expect(byName('Eigelb').densityGPerMl).toBeCloseTo(1.03, 2);
     const butterKcal = byName('Butter').per100g?.kcal;
     expect(butterKcal).toBeGreaterThanOrEqual(700);
     expect(butterKcal).toBeLessThanOrEqual(750);

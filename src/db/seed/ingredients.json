@@ -88,7 +88,7 @@
     "name": "Brokkoli",
     "aisle": "produce",
     "fdcId": 170379,
-    "unitWeights": { "Stück": 151 },
+    "unitWeights": { "Stück": 608 },
     "per100g": { "kcal": 34, "protein": 2.82, "fat": 0.37, "carbs": 6.64 }
   },
   {
@@ -372,6 +372,7 @@
     "name": "Eiweiß",
     "aisle": "chilled",
     "fdcId": 172183,
+    "densityGPerMl": 1.027,
     "unitWeights": { "Stück": 33 },
     "per100g": { "kcal": 52, "protein": 10.9, "fat": 0.17, "carbs": 0.73 }
   },
@@ -379,6 +380,7 @@
     "name": "Eigelb",
     "aisle": "chilled",
     "fdcId": 172184,
+    "densityGPerMl": 1.027,
     "unitWeights": { "Stück": 17 },
     "per100g": { "kcal": 322, "protein": 15.86, "fat": 26.54, "carbs": 3.59 }
   },
