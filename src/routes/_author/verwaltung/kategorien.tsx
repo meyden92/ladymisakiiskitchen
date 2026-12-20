@@ -22,7 +22,12 @@ function CategoriesPage() {
   // The order on screen; follows a drag at once, before the server has stored it.
   const [order, setOrder] = useState(data);
   useEffect(() => setOrder(data), [data]);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.categories });
+  // Recipes show their category, so their cached lists and pages change too.
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all }),
+    ]);
 
   return (
     <div className={styles.page}>

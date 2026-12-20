@@ -91,7 +91,11 @@ function IngredientForm({ facts, onSaved }: { facts: IngredientFacts | null; onS
             setFailure(error instanceof Error ? error.message : 'Das hat gerade nicht geklappt. Versuch es gleich noch einmal.');
             return;
           }
-          await queryClient.invalidateQueries({ queryKey: queryKeys.ingredients.all });
+          // A renamed ingredient changes the recipes that use it.
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: queryKeys.ingredients.all }),
+            queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all }),
+          ]);
           toast.success(`„${input.name}“ ist gespeichert.`);
           onSaved();
         },

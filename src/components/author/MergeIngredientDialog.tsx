@@ -79,7 +79,10 @@ function MergeSteps({ source, onDone }: { source: Ingredient; onDone: () => void
                 setBusy(false);
                 return;
               }
-              await queryClient.invalidateQueries({ queryKey: queryKeys.ingredients.all });
+              await Promise.all([
+                queryClient.invalidateQueries({ queryKey: queryKeys.ingredients.all }),
+                queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all }),
+              ]);
               toast.success(`„${source.name}“ ist jetzt Teil von „${target.name}“.`);
               onDone();
             }}

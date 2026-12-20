@@ -16,7 +16,12 @@ export const Route = createFileRoute('/_author/verwaltung/tags')({
 function TagsPage() {
   const queryClient = useQueryClient();
   const { data } = useSuspenseQuery(tagsQuery);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.tags });
+  // Recipes show their tags, so their cached lists and pages change too.
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.tags }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all }),
+    ]);
 
   return (
     <div className={styles.page}>

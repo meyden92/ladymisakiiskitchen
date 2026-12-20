@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
-import { createMinimalDraft } from '../fixtures/recipes';
+import { addLine, addStep, createMinimalDraft, PHOTO, saveDraft, startRecipe, upload } from '../fixtures/recipes';
 import { test } from '../fixtures/test';
 
 async function addEntry(page: Page, label: string, name: string): Promise<void> {
@@ -88,4 +88,33 @@ test('a category a recipe uses cannot be deleted; the refusal names the recipe',
   await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click();
 
   await expect(page.getByRole('alertdialog').getByRole('alert')).toHaveText(`Diese Kategorie hat noch dieses Rezept: ${title}.`);
+});
+
+test('a renamed category shows on the recipe list the author already had open', async ({ authorPage: page }) => {
+  const suffix = randomUUID().slice(0, 8);
+  const before = `Vorher ${suffix}`;
+  const after = `Nachher ${suffix}`;
+  const title = `Umbenannt ${suffix}`;
+  await page.goto('/verwaltung/kategorien');
+  await addEntry(page, 'Neue Kategorie', before);
+  await startRecipe(page, title, before);
+  await upload(page, page.getByLabel('Titelfoto'), PHOTO);
+  await addLine(page, { ingredient: 'Salz' });
+  await addStep(page, 'Alles verrühren.');
+  await saveDraft(page);
+  await page.getByRole('button', { name: 'Veröffentlichen' }).click();
+  await expect(page.getByRole('button', { name: 'Zurück auf Entwurf' })).toBeVisible();
+
+  await page.goto(`/rezepte?q=${encodeURIComponent(title)}`);
+  const card = page.getByRole('link', { name: new RegExp(title) });
+  await expect(card).toContainText(before);
+  // Inside the app, so the list stays in the query cache.
+  await page.getByRole('button', { name: 'Konto-Menü' }).click();
+  await page.getByRole('menuitem', { name: 'Verwaltung' }).click();
+  await page.getByRole('link', { name: 'Kategorien' }).click();
+  await rename(page, before, after);
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/rezepte\?q=/);
+  await expect(card).toContainText(after);
 });
