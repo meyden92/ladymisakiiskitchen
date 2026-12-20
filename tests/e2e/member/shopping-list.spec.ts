@@ -300,3 +300,33 @@ test('on a phone nothing scrolls sideways and every line is a large touch target
     .click({ position: { x: 200, y: 20 } });
   await expect(line(page, 'Salz')).toBeChecked();
 });
+
+test('the printed list shows only what is still to buy, without controls', async ({ page, mailbox }) => {
+  await memberWithBothRecipes(page, mailbox, 'einkauf-druck');
+  await page.goto('/einkaufsliste');
+  await line(page, 'Petersilie').click();
+  await expect(line(page, 'Petersilie')).toBeChecked();
+
+  await page.evaluate(() => {
+    window.print = () => document.body.setAttribute('data-printed', '');
+  });
+  await page.getByRole('button', { name: 'Drucken' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-printed');
+
+  await page.emulateMedia({ media: 'print' });
+  // Petersilie was the only line of its Abteilung, so the whole Abteilung stays off the paper.
+  await expect(line(page, 'Petersilie')).toBeHidden();
+  await expect(page.getByRole('heading', { level: 2, name: 'Obst & Gemüse' })).toBeHidden();
+  await expect(line(page, 'Weizenmehl')).toBeVisible();
+  await expect(line(page, 'Salz')).toBeVisible();
+  const chipA = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: titleA }) });
+  await expect(chipA.getByText('4 Portionen')).toBeVisible();
+  for (const control of ['Drucken', 'Weniger Portionen', `Entfernen: ${titleA}`, 'Hinzufügen', 'Abgehakte entfernen', 'Liste leeren']) {
+    await expect(page.getByRole('button', { name: control }).first()).toBeHidden();
+  }
+  await expect(page.getByLabel('Eintrag hinzufügen')).toBeHidden();
+  await expect(page.getByRole('navigation').first()).toBeHidden();
+
+  await page.emulateMedia({ media: 'screen' });
+  await expect(chipA.getByText('4 Portionen')).toBeHidden();
+});
