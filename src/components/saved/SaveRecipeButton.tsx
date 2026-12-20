@@ -16,10 +16,13 @@ export function SaveRecipeButton({ recipeId, className }: { recipeId: string; cl
   const { data: state } = useSuspenseQuery(stateQuery);
   const queryClient = useQueryClient();
   const signInFirst = useSignInFirst();
-  const resync = () => queryClient.invalidateQueries({ queryKey: stateQuery.queryKey });
+  const showSaved = (saved: boolean) => ({
+    queryKey: stateQuery.queryKey,
+    update: () => queryClient.setQueryData(stateQuery.queryKey, (old) => old && { ...old, saved }),
+  });
   const invalidates = [queryKeys.savedRecipes];
-  const save = useAppMutation(saveRecipeForLater, { invalidates, onError: resync });
-  const remove = useAppMutation(removeSavedRecipe, { invalidates, onError: resync });
+  const save = useAppMutation(saveRecipeForLater, { invalidates, optimistic: showSaved(true) });
+  const remove = useAppMutation(removeSavedRecipe, { invalidates, optimistic: showSaved(false) });
   const saved = state?.saved ?? false;
 
   function toggle() {
@@ -27,7 +30,6 @@ export function SaveRecipeButton({ recipeId, className }: { recipeId: string; cl
       signInFirst();
       return;
     }
-    queryClient.setQueryData(stateQuery.queryKey, (old) => old && { ...old, saved: !saved });
     (saved ? remove : save).mutate({ recipeId });
   }
 

@@ -43,14 +43,13 @@ export const Route = createFileRoute('/_member/einkaufsliste')({
 
 type ShoppingList = Awaited<ReturnType<typeof getShoppingList>>;
 
-/** Shows a change at once while the server stores it; a failure reloads the list from the server. */
+/** `useAppMutation`'s `optimistic` for the list: `change` is shown at once while the server stores it. */
 function useOptimisticList() {
   const queryClient = useQueryClient();
-  return {
-    patch: (change: (list: ShoppingList) => ShoppingList) =>
-      queryClient.setQueryData(shoppingListQuery.queryKey, (old) => old && change(old)),
-    resync: () => queryClient.invalidateQueries({ queryKey: queryKeys.shoppingList }),
-  };
+  return <TIn,>(change: (list: ShoppingList, variables: TIn) => ShoppingList) => ({
+    queryKey: shoppingListQuery.queryKey,
+    update: (variables: TIn) => queryClient.setQueryData(shoppingListQuery.queryKey, (old) => old && change(old, variables)),
+  });
 }
 
 /** The member's Einkaufsliste: the chosen recipes, the computed lines per Abteilung in walking order, and the own entries. */
@@ -126,15 +125,17 @@ function ShoppingListPage() {
 }
 
 function RecipeChips({ recipes }: { recipes: ShoppingList['recipes'] }) {
-  const { patch, resync } = useOptimisticList();
+  const optimistic = useOptimisticList();
   // The recipe page shows „Auf der Einkaufsliste (n Portionen)“ from the account's recipe state.
   const queryClient = useQueryClient();
   const syncRecipePage = (_: unknown, { recipeId }: { recipeId: string }) =>
     queryClient.invalidateQueries({ queryKey: queryKeys.memberRecipeState(recipeId) });
   const setServings = useAppMutation(setShoppingListServings, {
-    invalidates: [queryKeys.shoppingList],
     onSuccess: syncRecipePage,
-    onError: resync,
+    optimistic: optimistic((list, { recipeId, servings }: { recipeId: string; servings: number }) => ({
+      ...list,
+      recipes: list.recipes.map((entry) => (entry.recipeId === recipeId ? { ...entry, servings } : entry)),
+    })),
   });
   const remove = useAppMutation(removeRecipeFromShoppingList, { invalidates: [queryKeys.shoppingList], onSuccess: syncRecipePage });
 
@@ -162,13 +163,7 @@ function RecipeChips({ recipes }: { recipes: ShoppingList['recipes'] }) {
             </Link>
             <ServingsStepper
               value={recipe.servings}
-              onChange={(servings) => {
-                patch((list) => ({
-                  ...list,
-                  recipes: list.recipes.map((entry) => (entry.recipeId === recipe.recipeId ? { ...entry, servings } : entry)),
-                }));
-                setServings.mutate({ recipeId: recipe.recipeId, servings });
-              }}
+              onChange={(servings) => setServings.mutate({ recipeId: recipe.recipeId, servings })}
             />
             <Button
               variant="ghost"
@@ -247,8 +242,16 @@ function CheckableLine({
 }
 
 function IngredientLine({ line }: { line: ShoppingLine }) {
-  const { patch, resync } = useOptimisticList();
-  const toggle = useAppMutation(toggleShoppingListLine, { onError: resync });
+  const optimistic = useOptimisticList();
+  const toggle = useAppMutation(toggleShoppingListLine, {
+    optimistic: optimistic((list, { ingredientId, checked }: { ingredientId: string; checked: boolean }) => ({
+      ...list,
+      aisles: list.aisles.map((group) => ({
+        ...group,
+        lines: group.lines.map((entry) => (entry.ingredientId === ingredientId ? { ...entry, checked } : entry)),
+      })),
+    })),
+  });
   // A part without an amount („Salz nach Geschmack“) shows no amount.
   const amount = line.parts.map(formatQuantity).filter(Boolean).join(' + ');
 
@@ -257,36 +260,26 @@ function IngredientLine({ line }: { line: ShoppingLine }) {
       checked={line.checked}
       text={line.name}
       amount={amount}
-      onCheckedChange={(checked) => {
-        patch((list) => ({
-          ...list,
-          aisles: list.aisles.map((group) => ({
-            ...group,
-            lines: group.lines.map((entry) => (entry.ingredientId === line.ingredientId ? { ...entry, checked } : entry)),
-          })),
-        }));
-        toggle.mutate({ ingredientId: line.ingredientId, checked });
-      }}
+      onCheckedChange={(checked) => toggle.mutate({ ingredientId: line.ingredientId, checked })}
     />
   );
 }
 
 function CustomItemLine({ item }: { item: ShoppingList['customItems'][number] }) {
-  const { patch, resync } = useOptimisticList();
-  const toggle = useAppMutation(toggleShoppingListItem, { onError: resync });
+  const optimistic = useOptimisticList();
+  const toggle = useAppMutation(toggleShoppingListItem, {
+    optimistic: optimistic((list, { id, checked }: { id: string; checked: boolean }) => ({
+      ...list,
+      customItems: list.customItems.map((entry) => (entry.id === id ? { ...entry, checked } : entry)),
+    })),
+  });
   const remove = useAppMutation(deleteShoppingListItem, { invalidates: [queryKeys.shoppingList] });
 
   return (
     <CheckableLine
       checked={item.checked}
       text={item.text}
-      onCheckedChange={(checked) => {
-        patch((list) => ({
-          ...list,
-          customItems: list.customItems.map((entry) => (entry.id === item.id ? { ...entry, checked } : entry)),
-        }));
-        toggle.mutate({ id: item.id, checked });
-      }}
+      onCheckedChange={(checked) => toggle.mutate({ id: item.id, checked })}
     >
       <Button
         variant="ghost"

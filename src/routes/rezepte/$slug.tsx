@@ -302,23 +302,18 @@ function YourRating({ recipeId, signedIn }: { recipeId: string; signedIn: boolea
   const { data: state } = useSuspenseQuery(ratingStateQuery(recipeId));
   const queryClient = useQueryClient();
   const signInFirst = useSignInFirst();
-  const key = queryKeys.ratings.byRecipe(recipeId);
+  const { queryKey } = ratingStateQuery(recipeId);
+  const showOwn = (own: Stars | null) => queryClient.setQueryData(queryKey, (old) => old && { ...old, own });
   // Cards and the JSON-LD carry the Durchschnittsbewertung too.
-  const invalidates = [key, queryKeys.recipes.all];
-  const resync = () => queryClient.invalidateQueries({ queryKey: key });
-  const set = useAppMutation(setRating, { invalidates, onError: resync });
-  const clear = useAppMutation(clearRating, { invalidates, onError: resync });
-
-  function showOwn(own: Stars | null) {
-    queryClient.setQueryData(ratingStateQuery(recipeId).queryKey, (old) => old && { ...old, own });
-  }
+  const invalidates = [queryKeys.recipes.all];
+  const set = useAppMutation(setRating, { invalidates, optimistic: { queryKey, update: ({ stars }) => showOwn(stars) } });
+  const clear = useAppMutation(clearRating, { invalidates, optimistic: { queryKey, update: () => showOwn(null) } });
 
   function choose(stars: Stars) {
     if (!signedIn) {
       signInFirst();
       return;
     }
-    showOwn(stars);
     set.mutate({ recipeId, stars });
   }
 
@@ -337,10 +332,7 @@ function YourRating({ recipeId, signedIn }: { recipeId: string; signedIn: boolea
         <Button
           variant="link"
           className={styles.action}
-          onClick={() => {
-            showOwn(null);
-            clear.mutate({ recipeId });
-          }}
+          onClick={() => clear.mutate({ recipeId })}
         >
           Bewertung zurückziehen
         </Button>
