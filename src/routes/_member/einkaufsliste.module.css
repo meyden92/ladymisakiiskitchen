@@ -1,3 +1,12 @@
+/* Fraunces' ampersand is a swash; aisle titles take only the "&" from the body font. */
+@font-face {
+  font-family: "Aisle Ampersand";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource/m-plus-rounded-1c/files/m-plus-rounded-1c-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0026;
+}
+
 @layer components {
   .root {
     display: flex;
@@ -69,6 +78,7 @@
 
   .aisleTitle {
     margin: 0;
+    font-family: "Aisle Ampersand", var(--font-heading);
     font-size: var(--text-2xl);
     line-height: var(--leading-2xl);
   }
