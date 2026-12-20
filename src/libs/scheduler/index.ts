@@ -6,7 +6,8 @@ const SHUTDOWN_GRACE_MS = 30_000;
 
 export type TaskOutcome = { status: 'succeeded'; result: TaskResult } | { status: 'failed'; error: string } | { status: 'skipped' };
 
-type SchedulerState = { jobs: Cron[]; running: Map<TaskName, Promise<TaskOutcome>> };
+/** A running task maps to a promise that settles when the task itself has finished, timed out or not. */
+type SchedulerState = { jobs: Cron[]; running: Map<TaskName, Promise<void>> };
 
 declare global {
   var julskitchenScheduler: SchedulerState | undefined;
@@ -27,32 +28,32 @@ function log(level: 'info' | 'error', entry: Record<string, unknown>): void {
 /**
  * Runs `task` unless a run of it is still going. Never throws: a failure or
  * timeout is logged and answered as `failed`, so no task can take the server down.
+ * A timed-out run counts as going until its promise settles, so a task that
+ * does not stop at its signal never runs twice at once.
  */
 async function runTask(task: Task, trigger: 'schedule' | 'once'): Promise<TaskOutcome> {
   if (running.has(task.name)) {
     log('info', { task: task.name, event: 'skipped', reason: 'previous run still going' });
     return { status: 'skipped' };
   }
-  const run = execute(task, trigger);
-  running.set(task.name, run);
-  try {
-    return await run;
-  } finally {
-    running.delete(task.name);
-  }
-}
-
-async function execute(task: Task, trigger: 'schedule' | 'once'): Promise<TaskOutcome> {
   const started = performance.now();
   const durationMs = () => Math.round(performance.now() - started);
   log('info', { task: task.name, event: 'started', trigger });
   const controller = new AbortController();
+  const work = task.run(controller.signal);
+  const settled = work.then(
+    () => undefined,
+    () => undefined,
+  );
+  running.set(task.name, settled);
+  void settled.then(() => running.delete(task.name));
+
   const timedOut = new Promise<never>((_, reject) => {
     controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true });
   });
   const timer = setTimeout(() => controller.abort(new Error(`timed out after ${task.timeoutMs} ms`)), task.timeoutMs);
   try {
-    const result = await Promise.race([task.run(controller.signal), timedOut]);
+    const result = await Promise.race([work, timedOut]);
     log('info', { task: task.name, event: 'succeeded', durationMs: durationMs(), result });
     return { status: 'succeeded', result };
   } catch (error) {
@@ -85,7 +86,13 @@ export async function stopScheduler(): Promise<void> {
   if (running.size > 0) log('error', { event: 'shutdown with tasks still running', tasks: [...running.keys()] });
 }
 
-/** Runs one task now, outside its schedule (`bun run task <name>`). */
-export function runTaskOnce(name: TaskName): Promise<TaskOutcome> {
-  return runTask(TASKS[name], 'once');
+/**
+ * Runs one task now, outside its schedule (`bun run task <name>`). Returns
+ * only once the task has finished, also after a timeout, so the process can
+ * exit without cutting off its cleanup (a backup's multipart abort).
+ */
+export async function runTaskOnce(name: TaskName): Promise<TaskOutcome> {
+  const outcome = await runTask(TASKS[name], 'once');
+  await running.get(name);
+  return outcome;
 }
