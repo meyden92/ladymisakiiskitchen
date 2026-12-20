@@ -1,5 +1,6 @@
 import { type QueryKey, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { GENERIC_ERROR_MESSAGE } from '@/libs/errors';
 
 type ServerFnCall<TIn, TOut> = (args: { data: TIn }) => Promise<TOut>;
 
@@ -32,7 +33,10 @@ export function useAppMutation<TIn, TOut>(fn: ServerFnCall<TIn, TOut>, opts: Use
     },
     onError: (error: Error, variables) => {
       if (opts.errorMessage !== false) {
-        toast.error(error.message || (opts.errorMessage ?? 'Das hat nicht geklappt. Bitte versuche es noch einmal.'));
+        // Server functions only ever answer with a German message (errorStatusFnMiddleware); a failed
+        // fetch rejects with the browser's own English text as a TypeError.
+        const shown = error instanceof TypeError ? '' : error.message;
+        toast.error(shown || (opts.errorMessage ?? GENERIC_ERROR_MESSAGE));
       }
       opts.onError?.(error, variables);
     },

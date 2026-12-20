@@ -8,5 +8,6 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [loggingRequestMiddleware, csrfMiddleware, errorMappingMiddleware],
-  functionMiddleware: [loggingFnMiddleware, errorStatusFnMiddleware],
+  // Logging inside the error middleware, so it logs the error before that turns it into a message for the browser.
+  functionMiddleware: [errorStatusFnMiddleware, loggingFnMiddleware],
 }));

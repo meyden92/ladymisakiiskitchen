@@ -21,6 +21,9 @@ export class ForbiddenError extends Error {
   }
 }
 
+/** What the browser shows for a failure that has no message written for the user. */
+export const GENERIC_ERROR_MESSAGE = 'Das hat gerade nicht geklappt. Versuch es gleich noch einmal.';
+
 /** A failure caused by what someone typed or chose, carrying a German message safe to show them verbatim. */
 export class UserFacingError extends Error {
   readonly status: number;

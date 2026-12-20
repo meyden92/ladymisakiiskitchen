@@ -1,6 +1,6 @@
 import { createMiddleware } from '@tanstack/react-start';
 import { ZodError } from 'zod';
-import { ForbiddenError, RateLimitError, UnauthorizedError, UserFacingError } from '@/libs/errors';
+import { ForbiddenError, GENERIC_ERROR_MESSAGE, RateLimitError, UnauthorizedError, UserFacingError } from '@/libs/errors';
 
 type ErrorPayload = {
   error: string;
@@ -82,18 +82,28 @@ export const errorMappingMiddleware = createMiddleware({ type: 'request' }).serv
  * response body, so `errorMappingMiddleware` above never sees it and the call
  * would answer 200. This gives a refused call the same status (and
  * `Retry-After`) on the wire; the client still rethrows the error itself.
+ *
+ * Only the message crosses to the browser, and every client shows it as it is,
+ * so an error without a message written for the user (Start's validator
+ * output, a driver or programming error, a ZodError's issue list) leaves as
+ * the generic German one. `loggingFnMiddleware` runs inside this one and logs
+ * the original.
  */
 export const errorStatusFnMiddleware = createMiddleware({ type: 'function' }).server(async ({ next }) => {
   try {
     return await next();
   } catch (caught) {
+    // redirect() and notFound() are thrown as plain objects and pass through.
+    if (!(caught instanceof Error)) throw caught;
     const err = userFacingDatabaseError(caught) ?? caught;
     const mapped = payloadFor(err);
-    if (mapped) {
-      const { setResponseHeader, setResponseStatus } = await import('@tanstack/react-start/server');
-      setResponseStatus(mapped.status);
-      for (const [name, value] of Object.entries(mapped.headers ?? {})) setResponseHeader(name, value);
+    const { setResponseHeader, setResponseStatus } = await import('@tanstack/react-start/server');
+    if (!mapped) {
+      setResponseStatus(500);
+      throw new Error(GENERIC_ERROR_MESSAGE);
     }
-    throw err;
+    setResponseStatus(mapped.status);
+    for (const [name, value] of Object.entries(mapped.headers ?? {})) setResponseHeader(name, value);
+    throw err instanceof ZodError ? new UserFacingError(mapped.body.error) : err;
   }
 });

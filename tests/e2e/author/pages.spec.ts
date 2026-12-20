@@ -42,3 +42,15 @@ test('the footer links lead to „Über mich“, Impressum and Datenschutz, seed
   await expect(page).toHaveURL('/ueber-mich');
   await expect(page.getByRole('heading', { level: 1, name: 'Über mich' })).toBeVisible();
 });
+
+test('a refused save shows a German message, never the server internals', async ({ authorPage }) => {
+  await authorPage.goto('/verwaltung/seiten/impressum');
+  await expect(authorPage.getByLabel('Text (Markdown)')).toBeEditable();
+  // The request arrives with a page that does not exist, so the server's validation refuses it.
+  await authorPage.route('**/_serverFn/**', async (route) => {
+    await route.continue({ postData: (route.request().postData() ?? '').replace('"impressum"', '"gibtsnicht"') });
+  });
+  await authorPage.getByRole('button', { name: 'Speichern' }).click();
+  await expect(authorPage.getByText('Das hat gerade nicht geklappt. Versuch es gleich noch einmal.')).toBeVisible();
+  await expect(authorPage.getByText('invalid_value')).toHaveCount(0);
+});
