@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { CookingPot } from 'lucide-react';
+import type React from 'react';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
 import { RecipeSearchField } from '@/components/recipe/RecipeSearchField';
 import { categoriesQuery, type RecipeListResult, recipeListQuery } from '@/components/recipe/recipe-queries';
@@ -33,12 +34,49 @@ function HomePage() {
 
   return (
     <div className={styles.root}>
-      <h1 className={styles.title}>Willkommen in Juls Küche</h1>
-      <p className={styles.lead}>Schön, dass du da bist! Hier teilt Jul ihre liebsten Rezepte.</p>
-      <RecipeSearchField
-        value=""
-        onSearch={(q) => navigate({ to: '/rezepte', search: q ? { q } : {} })}
-      />
+      <div className={styles.top}>
+        <h1 className={styles.title}>Was zauberst du heute?</h1>
+        <div className={styles.search}>
+          <RecipeSearchField
+            value=""
+            onSearch={(q) => navigate({ to: '/rezepte', search: q ? { q } : {} })}
+          />
+        </div>
+      </div>
+      <p className={styles.lead}>Bunte Rezepte für glückliche Herbivoren.</p>
+      <section
+        aria-labelledby="kategorien"
+        className={`${styles.section} ${styles.categorySection}`}
+      >
+        {/* Hidden: the circles speak for themselves, but the region keeps its name for screen readers. */}
+        <h2
+          id="kategorien"
+          className="sr-only"
+        >
+          Kategorien
+        </h2>
+        <ul
+          className={styles.categories}
+          // Two even rows: half the categories per row, rounded up. A custom property is not in React's CSSProperties.
+          style={{ '--columns': Math.ceil(categories.length / 2) } as React.CSSProperties}
+        >
+          {categories.map((entry) => (
+            <li key={entry.id}>
+              <Link
+                to="/rezepte"
+                search={{ kategorie: entry.slug }}
+                className={styles.category}
+              >
+                <span
+                  className={styles.circle}
+                  aria-hidden
+                />
+                {entry.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       {newest.length === 0 ? (
         <Empty>
           <EmptyHeader>
@@ -65,25 +103,6 @@ function HomePage() {
           )}
         </>
       )}
-      <section
-        aria-labelledby="kategorien"
-        className={styles.section}
-      >
-        <h2 id="kategorien">Kategorien</h2>
-        <ul className={styles.categories}>
-          {categories.map((entry) => (
-            <li key={entry.id}>
-              <Link
-                to="/rezepte"
-                search={{ kategorie: entry.slug }}
-                className={styles.category}
-              >
-                {entry.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

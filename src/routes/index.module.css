@@ -6,6 +6,7 @@
   }
 
   .title {
+    margin: 0;
     font-size: var(--text-4xl);
     line-height: var(--leading-4xl);
   }
@@ -35,34 +36,114 @@
     list-style: none;
   }
 
+  /* Greeting and search share the first row, right under the header line, closer than the page's usual top padding.
+     Narrower, the search goes above the greeting. */
+  .top {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-4);
+    margin-top: calc(var(--space-4) - var(--space-8));
+
+    @media (min-width: 64rem) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .search {
+    width: 100%;
+
+    @media (min-width: 64rem) {
+      width: 22rem;
+    }
+  }
+
+  /* Set apart from the greeting above and the recipes below, on top of the page's usual gap. */
+  .categorySection {
+    margin-block: var(--space-6);
+  }
+
+  /* Wraps freely on narrow screens; from 80rem the circles fill two even rows (`--columns` is set inline). */
   .categories {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
-    gap: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
+
+    @media (min-width: 80rem) {
+      display: grid;
+      grid-template-columns: repeat(var(--columns), max-content);
+    }
   }
 
   .category {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    min-height: 4rem;
-    padding: var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    color: var(--color-text);
+    gap: var(--space-2);
+    width: 9rem;
+    --fill: var(--color-surface);
+    color: var(--color-text-muted);
     font-family: var(--font-heading);
     font-variation-settings: var(--font-heading-axes);
     font-size: var(--text-lg);
+    font-style: italic;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-lg);
     text-align: center;
+    hyphens: auto;
     text-decoration: none;
+    transition: color var(--duration-fast) ease;
 
     &:hover {
-      border-color: var(--color-primary);
-      background: var(--color-surface-raised);
+      --fill: var(--color-surface-raised);
+      color: var(--color-text);
     }
   }
+
+  .circle {
+    width: 100%;
+    aspect-ratio: 1;
+    /* A gradient border: the fill paints the padding box, the gradient shows through the transparent border.
+       Conic and back to pink, so the ring has no seam. `--fill` comes from the link, which lightens it on hover. */
+    border: 2px solid transparent;
+    border-radius: var(--radius-full);
+    background:
+      linear-gradient(var(--fill), var(--fill)) padding-box,
+      conic-gradient(from var(--ring-angle), var(--color-primary), var(--color-leaf), var(--color-primary)) border-box;
+  }
+
+  /* On hover the ring thickens and glows; it also turns, unless motion is reduced. */
+  .category:hover .circle {
+    border-width: 4px;
+    box-shadow: 0 0 1.25rem color-mix(in oklab, var(--color-primary) 45%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .circle {
+      transition:
+        border-width var(--duration-fast) ease,
+        box-shadow var(--duration-fast) ease;
+    }
+
+    .category:hover .circle {
+      animation: ring-turn 1.5s linear infinite;
+    }
+  }
+
+  @keyframes ring-turn {
+    to {
+      --ring-angle: 1turn;
+    }
+  }
+}
+
+/* Registered, so the browser can interpolate it: an unregistered custom property would jump, not turn. */
+@property --ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0turn;
 }

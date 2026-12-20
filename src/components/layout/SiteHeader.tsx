@@ -1,17 +1,15 @@
 import { Link, useRouteContext } from '@tanstack/react-router';
 import { MenuIcon } from 'lucide-react';
 import { useState } from 'react';
-import { SavedRecipesNavLink } from '@/components/saved/SavedRecipesNavLink';
 import { buttonVariants } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { HeaderAccountSlot } from './HeaderAccountSlot';
-import { MAIN_NAV } from './nav-links';
 import styles from './SiteHeader.module.css';
+import { SiteNav } from './SiteNav';
 
-/** Logo, wordmark and navigation: a bar on the desktop, a menu (sheet) on a phone, which also offers a visitor sign-in. */
+/** Logo, wordmark and the account slot; on a phone also the menu (sheet) with the navigation and a visitor sign-in. */
 function SiteHeader() {
   const { session } = useRouteContext({ from: '__root__' });
-  // Router links navigate without a page load, which would leave the open menu over the new page.
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header
@@ -25,8 +23,8 @@ function SiteHeader() {
         <img
           src="/logo.webp"
           srcSet="/logo.webp 1x, /logo@2x.webp 2x"
-          width={40}
-          height={40}
+          width={64}
+          height={64}
           alt="JulsKitchen"
           className={styles.logo}
         />
@@ -37,32 +35,6 @@ function SiteHeader() {
           JulsKitchen
         </span>
       </Link>
-
-      <nav
-        aria-label="Hauptnavigation"
-        className={styles.desktopNav}
-      >
-        {MAIN_NAV.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className={styles.link}
-          >
-            {item.label}
-          </Link>
-        ))}
-        {session && (
-          <>
-            <SavedRecipesNavLink className={styles.link} />
-            <Link
-              to="/einkaufsliste"
-              className={styles.link}
-            >
-              Einkaufsliste
-            </Link>
-          </>
-        )}
-      </nav>
 
       <div className={styles.end}>
         <HeaderAccountSlot />
@@ -80,35 +52,16 @@ function SiteHeader() {
             <SheetHeader>
               <SheetTitle>Menü</SheetTitle>
             </SheetHeader>
-            <nav
-              aria-label="Hauptnavigation"
-              className={styles.mobileNav}
+            {/* Router links navigate without a page load, so a click on one closes the sheet. */}
+            <div
+              className={styles.sheetBody}
               onClick={(event) => {
                 if (event.target instanceof Element && event.target.closest('a')) setMenuOpen(false);
               }}
             >
-              {MAIN_NAV.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={styles.link}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              {session && (
-                <>
-                  <SavedRecipesNavLink className={styles.link} />
-                  <Link
-                    to="/einkaufsliste"
-                    className={styles.link}
-                  >
-                    Einkaufsliste
-                  </Link>
-                </>
-              )}
+              <SiteNav />
               {!session && (
-                <>
+                <div className={styles.signIn}>
                   <Link
                     to="/anmelden"
                     className={styles.link}
@@ -121,9 +74,9 @@ function SiteHeader() {
                   >
                     Registrieren
                   </Link>
-                </>
+                </div>
               )}
-            </nav>
+            </div>
           </SheetContent>
         </Sheet>
       </div>

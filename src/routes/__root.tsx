@@ -2,6 +2,7 @@
 // the layer order itself is also prepended to every module (see vite.config.ts).
 import '@/styles/globals.css';
 import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource/m-plus-rounded-1c/400.css';
 import '@fontsource/m-plus-rounded-1c/500.css';
 import { QueryClientProvider } from '@tanstack/react-query';
