@@ -29,6 +29,21 @@ export function unitDimension(unit: Unit): Dimension {
 export type CountUnit = { [U in Unit]: (typeof UNIT_INFO)[U]['dimension'] extends 'count' ? U : never }[Unit];
 export const COUNT_UNITS = UNITS.filter((unit): unit is CountUnit => unitDimension(unit) === 'count');
 
+/** In walking order through the shop. */
+export const AISLES = [
+  'produce',
+  'bakery',
+  'chilled',
+  'meat_fish',
+  'frozen',
+  'dry_baking',
+  'spices_oils',
+  'canned',
+  'drinks',
+  'other',
+] as const;
+export type Aisle = (typeof AISLES)[number];
+
 const AISLE_LABELS = {
   produce: 'Obst & Gemüse',
   bakery: 'Brot & Backwaren',
@@ -40,11 +55,7 @@ const AISLE_LABELS = {
   canned: 'Konserven',
   drinks: 'Getränke',
   other: 'Sonstiges',
-} as const;
-
-export type Aisle = keyof typeof AISLE_LABELS;
-/** In walking order through the shop. */
-export const AISLES = Object.keys(AISLE_LABELS) as Aisle[]; // as: Object.keys loses the key union; AISLE_LABELS is the single source
+} as const satisfies Record<Aisle, string>;
 
 export function aisleLabel(aisle: Aisle): string {
   return AISLE_LABELS[aisle];
