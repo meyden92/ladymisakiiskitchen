@@ -12,9 +12,7 @@ import { category, image, ingredientGroup, recipe, recipeIngredient, recipeStep,
 import { deleteImageRows } from './images';
 import { getIngredientFacts } from './ingredients';
 import { lockRatingStats } from './locks';
-import { saveTagEntry } from './taxonomy';
-
-type TaxonomyRef = { id: string; name: string; slug: string };
+import { saveTagEntry, type TaxonomyEntry } from './taxonomy';
 
 export type RecipeView = {
   id: string;
@@ -29,8 +27,8 @@ export type RecipeView = {
   restMinutes: number | null;
   totalMinutes: number;
   difficulty: Difficulty;
-  category: TaxonomyRef;
-  tags: TaxonomyRef[];
+  category: TaxonomyEntry;
+  tags: TaxonomyEntry[];
   groups: {
     id: string;
     name: string | null;
