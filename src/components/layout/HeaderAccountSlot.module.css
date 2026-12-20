@@ -5,6 +5,42 @@
     gap: var(--space-2);
   }
 
+  /* A pill: the avatar hugs the left edge, the chevron says it opens a menu. */
+  .trigger {
+    --button-height: 2.75rem;
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-full);
+  }
+
+  /* A ring with a gap, echoing the logo's frame. */
+  .avatar {
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 3px color-mix(in oklab, var(--color-primary) 60%, transparent);
+    transition: box-shadow 150ms ease-out;
+
+    .trigger:is(:hover, [aria-expanded="true"]) & {
+      box-shadow:
+        0 0 0 2px var(--color-surface),
+        0 0 0 3px var(--color-primary);
+    }
+  }
+
+  .chevron {
+    display: none;
+    color: var(--color-text-muted);
+    transition: rotate 150ms ease-out;
+
+    [aria-expanded="true"] > & {
+      rotate: 180deg;
+    }
+  }
+
+  /* Only the avatar on a phone: the pill would push the menu button off a 360px screen. */
+  .label {
+    display: none;
+  }
+
   /* Too wide beside the logo on a phone; there the menu sheet offers the same links. */
   .visitor {
     display: none;
@@ -15,6 +51,18 @@
   @media (min-width: 48rem) {
     .visitor {
       display: flex;
+    }
+
+    .trigger {
+      padding-inline: var(--space-1) var(--space-3);
+    }
+
+    .label {
+      display: inline;
+    }
+
+    .chevron {
+      display: block;
     }
   }
 }

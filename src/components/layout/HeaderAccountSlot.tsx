@@ -1,4 +1,5 @@
 import { Link, useRouteContext } from '@tanstack/react-router';
+import { ChevronDownIcon } from 'lucide-react';
 import { Avatar } from '@/components/account/Avatar';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -41,13 +42,19 @@ function HeaderAccountSlot() {
     <div className={styles.root}>
       <DropdownMenu>
         <DropdownMenuTrigger
-          className={buttonVariants({ variant: 'ghost', size: 'icon-xl' })}
+          className={`${buttonVariants({ variant: 'outline' })} ${styles.trigger}`}
           aria-label="Konto-Menü"
         >
           <Avatar
             imageId={session.user.avatarImageId}
             name={session.user.username ?? session.user.email}
-            size="lg"
+            size="sm"
+            className={styles.avatar}
+          />
+          <span className={styles.label}>Konto</span>
+          <ChevronDownIcon
+            aria-hidden
+            className={styles.chevron}
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
