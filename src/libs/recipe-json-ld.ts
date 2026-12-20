@@ -1,7 +1,7 @@
 import type { RecipeView } from '@/db/queries/recipes';
 import { largestImageUrl } from '@/libs/images';
-import { formatQuantity, nutritionPerServing } from '@/libs/kitchen';
-import { servingsLabel } from '@/libs/recipe';
+import { nutritionPerServing } from '@/libs/kitchen';
+import { ingredientLineText, servingsLabel } from '@/libs/recipe';
 
 /** schema.org `Recipe` for a recipe page's head, built on the server with the page's data. */
 
@@ -37,12 +37,6 @@ function isoDuration(minutes: number): string {
 /** A time left empty is left out; `JSON.stringify` drops `undefined`. */
 function optionalDuration(minutes: number | null): string | undefined {
   return minutes === null ? undefined : isoDuration(minutes);
-}
-
-/** "200 g Weizenmehl, gesiebt" or "Salz nach Geschmack", in the base servings. */
-function ingredientLineText(line: RecipeView['groups'][number]['lines'][number]): string {
-  const name = line.note ? `${line.ingredient.name}, ${line.note}` : line.ingredient.name;
-  return line.quantity ? `${formatQuantity(line.quantity)} ${name}` : `${name} nach Geschmack`;
 }
 
 export function recipeJsonLd(view: RecipeView, extras: JsonLdObject = {}): JsonLdObject {

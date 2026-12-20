@@ -1,5 +1,7 @@
 /** Recipe vocabulary shared by the schema, the server and the pages. Imported by the browser, so nothing server-only. */
 
+import { formatQuantity, type Quantity } from './kitchen';
+
 export const RECIPE_STATUSES = ['draft', 'published'] as const;
 export type RecipeStatus = (typeof RECIPE_STATUSES)[number];
 
@@ -31,4 +33,24 @@ export const SERVINGS_RANGE = { min: 1, max: 50 } as const;
 /** "1 Portion", "4 Portionen". */
 export function servingsLabel(servings: number): string {
   return `${servings.toLocaleString('de-DE')} ${servings === 1 ? 'Portion' : 'Portionen'}`;
+}
+
+/** What a recipe ingredient without a quantity says instead. */
+export const TO_TASTE = 'nach Geschmack';
+
+/** A recipe ingredient's amount ("200 g", null without a quantity) and name with its Zusatz ("Weizenmehl, gesiebt"). */
+export function ingredientLineParts(line: { quantity: Quantity; note: string | null; ingredient: { name: string } }): {
+  amount: string | null;
+  name: string;
+} {
+  return {
+    amount: line.quantity && formatQuantity(line.quantity),
+    name: line.note ? `${line.ingredient.name}, ${line.note}` : line.ingredient.name,
+  };
+}
+
+/** "200 g Weizenmehl, gesiebt" or "Salz nach Geschmack". */
+export function ingredientLineText(line: { quantity: Quantity; note: string | null; ingredient: { name: string } }): string {
+  const { amount, name } = ingredientLineParts(line);
+  return amount ? `${amount} ${name}` : `${name} ${TO_TASTE}`;
 }

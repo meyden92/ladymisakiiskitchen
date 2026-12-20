@@ -1,5 +1,6 @@
 import type { RecipeView } from '@/db/queries/recipes';
-import { formatQuantity, scaleQuantity } from '@/libs/kitchen';
+import { scaleQuantity } from '@/libs/kitchen';
+import { ingredientLineParts, TO_TASTE } from '@/libs/recipe';
 import styles from './IngredientList.module.css';
 
 /** The recipe ingredients by group, their quantities scaled from `baseServings` to `servings`. */
@@ -16,20 +17,20 @@ export function IngredientList({
     <div key={group.id}>
       {group.name && <h3 className={styles.groupName}>{group.name}</h3>}
       <ul className={styles.lines}>
-        {group.lines.map((line) => (
-          <li key={line.id}>
-            {line.quantity && (
-              <>
-                <span className={styles.quantity}>{formatQuantity(scaleQuantity(line.quantity, baseServings, servings))}</span>{' '}
-              </>
-            )}
-            <span>
-              {line.ingredient.name}
-              {line.note && `, ${line.note}`}
-            </span>
-            {!line.quantity && <span className={styles.toTaste}> nach Geschmack</span>}
-          </li>
-        ))}
+        {group.lines.map((line) => {
+          const { amount, name } = ingredientLineParts({ ...line, quantity: scaleQuantity(line.quantity, baseServings, servings) });
+          return (
+            <li key={line.id}>
+              {amount && (
+                <>
+                  <span className={styles.quantity}>{amount}</span>{' '}
+                </>
+              )}
+              <span>{name}</span>
+              {!amount && <span className={styles.toTaste}> {TO_TASTE}</span>}
+            </li>
+          );
+        })}
       </ul>
     </div>
   ));
