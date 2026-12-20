@@ -14,6 +14,7 @@ import {
   ingredientsSection,
   nameFirstGroup,
   PHOTO,
+  publishNewRecipe,
   SMALL_PORTRAIT,
   saveAgain,
   saveDraft,
@@ -200,6 +201,22 @@ test('saving with a photo that is gone answers in German instead of with a datab
   expect(response.status()).toBe(409);
   await expect(page.getByText('Ein gewähltes Foto, eine Kategorie oder eine Zutat gibt es nicht mehr.', { exact: false })).toBeVisible();
   expect(await db.select({ id: recipe.id }).from(recipe).where(eq(recipe.title, title))).toEqual([]);
+});
+
+test('publishing and taking back to draft count as a change of the recipe', async ({ authorPage: page, db }) => {
+  const { id } = await publishNewRecipe(page, uniqueTitle('Zeitstempel'));
+  const updatedAt = async () =>
+    (await db.select({ updatedAt: recipe.updatedAt }).from(recipe).where(eq(recipe.id, id)))[0]?.updatedAt.getTime() ?? 0;
+  const published = await updatedAt();
+
+  await page.getByRole('button', { name: 'Zurück auf Entwurf' }).click();
+  await expect(page.getByRole('button', { name: 'Veröffentlichen' })).toBeVisible();
+  const unpublished = await updatedAt();
+  expect(unpublished).toBeGreaterThan(published);
+
+  await page.getByRole('button', { name: 'Veröffentlichen' }).click();
+  await expect(page.getByRole('button', { name: 'Zurück auf Entwurf' })).toBeVisible();
+  expect(await updatedAt()).toBeGreaterThan(unpublished);
 });
 
 test('a HEIC file and a file over 20 MiB are refused before any upload', async ({ authorPage: page }) => {

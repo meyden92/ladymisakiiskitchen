@@ -384,7 +384,7 @@ export async function publishRecipe(id: string, handle: Db | Tx = db): Promise<v
     if (missing.length > 0) throw new UserFacingError(`Zum Veröffentlichen fehlt noch: ${missing.join(', ')}.`);
     await tx
       .update(recipe)
-      .set({ status: 'published', publishedAt: sql`coalesce(${recipe.publishedAt}, now())` })
+      .set({ status: 'published', publishedAt: sql`coalesce(${recipe.publishedAt}, now())`, updatedAt: new Date() })
       .where(eq(recipe.id, id));
     await runHooks(afterRecipeStatusChangedHooks, tx, id);
   });
@@ -394,7 +394,11 @@ export async function publishRecipe(id: string, handle: Db | Tx = db): Promise<v
 export async function unpublishRecipe(id: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
     await lockRatingStats(tx);
-    const [row] = await tx.update(recipe).set({ status: 'draft' }).where(eq(recipe.id, id)).returning({ id: recipe.id });
+    const [row] = await tx
+      .update(recipe)
+      .set({ status: 'draft', updatedAt: new Date() })
+      .where(eq(recipe.id, id))
+      .returning({ id: recipe.id });
     if (!row) throw new UserFacingError('Dieses Rezept gibt es nicht mehr.', 404);
     await runHooks(afterRecipeStatusChangedHooks, tx, id);
   });
