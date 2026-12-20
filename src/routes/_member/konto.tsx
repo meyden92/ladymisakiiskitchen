@@ -55,7 +55,7 @@ function ChangePasswordSection() {
           schema: changePasswordSchema,
           defaultValues: { currentPassword: '', newPassword: '' },
           onSubmit: async ({ currentPassword, newPassword }) => {
-            const { error } = await authClient.changePassword({ currentPassword, newPassword });
+            const { error } = await authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: true });
             if (!error) setOutcome({ tone: 'success', message: 'Dein Passwort ist geändert.' });
             else if (error.code === 'INVALID_PASSWORD') setOutcome({ tone: 'error', message: 'Dein aktuelles Passwort stimmt nicht.' });
             else setOutcome({ tone: 'error', message: authErrorMessage(error) });

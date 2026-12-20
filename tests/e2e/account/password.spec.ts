@@ -76,6 +76,38 @@ test('a member changes the password on /konto', async ({ page, browser, mailbox 
   await fresh.close();
 });
 
+test('a password reset signs the account out on every other device', async ({ page, emptyPage, mailbox }) => {
+  const email = uniqueEmail('zuruecksetzen-abmelden');
+  await registerAndVerify(page, mailbox, email);
+  await requestReset(emptyPage, email);
+  await followMailLink(emptyPage, mailbox, email);
+  await emptyPage.getByLabel('Neues Passwort').fill('ganz-neues-passwort');
+  await emptyPage.getByRole('button', { name: 'Passwort speichern' }).click();
+  await expect(emptyPage.getByRole('heading', { name: 'Dein Passwort ist geändert' })).toBeVisible();
+
+  await page.goto('/');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Anmelden' })).toBeVisible();
+});
+
+test('changing the password signs the account out on every other device, not on this one', async ({ page, browser, mailbox }) => {
+  const email = uniqueEmail('aendern-abmelden');
+  await registerAndVerify(page, mailbox, email);
+  const otherDevice = await browser.newPage();
+  await signIn(otherDevice, email, TEST_PASSWORD);
+
+  await page.goto('/konto');
+  await page.getByLabel('Aktuelles Passwort').fill(TEST_PASSWORD);
+  await page.getByLabel('Neues Passwort').fill('noch-ein-passwort');
+  await page.getByRole('button', { name: 'Passwort ändern' }).click();
+  await expect(page.getByText('Dein Passwort ist geändert.')).toBeVisible();
+
+  await otherDevice.goto('/');
+  await expect(otherDevice.getByRole('banner').getByRole('link', { name: 'Anmelden' })).toBeVisible();
+  await otherDevice.close();
+  await page.goto('/konto');
+  await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
+});
+
 test('a wrong current password changes nothing', async ({ page, mailbox }) => {
   await registerAndVerify(page, mailbox, uniqueEmail('aendern-falsch'));
 

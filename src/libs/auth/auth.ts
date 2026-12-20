@@ -61,6 +61,7 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
+    revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => sendAuthMail({ to: user.email, ...resetPassword({ url }) }),
   },
   emailVerification: {
