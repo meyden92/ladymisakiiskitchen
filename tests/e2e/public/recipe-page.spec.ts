@@ -254,6 +254,8 @@ test('the page carries Recipe JSON-LD, Open Graph, Twitter and a canonical link'
   expect(ogImage).toMatch(new RegExp(`^${stack.E2E_CDN_URL}/images/.+/w1600\\.webp$`));
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', title);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', ogImage ?? '');
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(canonical).toMatch(new RegExp(`^https?://[^/]+/rezepte/${slug}$`));
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical ?? '');

@@ -69,6 +69,8 @@ export const Route = createFileRoute('/rezepte/$slug')({
         { property: 'og:url', content: url },
         ...(image ? [{ property: 'og:image', content: image }] : []),
         { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: title },
+        ...(image ? [{ name: 'twitter:image', content: image }] : []),
         { 'script:ld+json': jsonLd },
       ],
       links: [{ rel: 'canonical', href: url }],
