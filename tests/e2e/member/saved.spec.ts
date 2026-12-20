@@ -168,6 +168,11 @@ test('the author saves a recipe, keeps a Notiz and uses the Einkaufsliste, but g
 
   await authorPage.goto('/merkliste');
   await expect(card(authorPage)).toBeVisible();
+  await authorPage.getByRole('button', { name: 'Auf die Einkaufsliste' }).click();
+  await authorPage.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(authorPage.getByRole('button', { name: 'Auf der Einkaufsliste (4 Portionen)' })).toBeVisible();
+  await authorPage.getByRole('link', { name: 'Einkaufsliste', exact: true }).first().click();
+  await expect(authorPage.getByRole('checkbox', { name: 'Weizenmehl 200 g' })).toBeVisible();
 });
 
 test('a saved recipe set back to draft leaves the Merkliste without an error and returns when published again', async ({

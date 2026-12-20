@@ -6,7 +6,7 @@ import { assertRecipePublished, getRecipeViewsByIds, type RecipeView } from './r
 import { isRecipeSaved } from './saved';
 
 /**
- * A member's Einkaufsliste. Recipes set back to draft stay stored with their
+ * An account's Einkaufsliste. Recipes set back to draft stay stored with their
  * Portionen but are left out until they are published again.
  */
 
@@ -45,7 +45,7 @@ export async function getShoppingListData(userId: string, handle: Db | Tx = db):
   };
 }
 
-/** The Portionen a recipe is on the member's Einkaufsliste with; null when it is not on it. */
+/** The Portionen a recipe is on the account's Einkaufsliste with; null when it is not on it. */
 export async function getShoppingListServings(userId: string, recipeId: string, handle: Db | Tx = db): Promise<number | null> {
   const [row] = await handle
     .select({ servings: shoppingListRecipe.servings })
@@ -54,7 +54,7 @@ export async function getShoppingListServings(userId: string, recipeId: string, 
   return row?.servings ?? null;
 }
 
-/** Puts a recipe from the member's Merkliste on the Einkaufsliste; a recipe already on it gets the new Portionen. */
+/** Puts a recipe from the account's Merkliste on the Einkaufsliste; a recipe already on it gets the new Portionen. */
 export async function addRecipe(userId: string, recipeId: string, servings: number, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
     await assertRecipePublished(recipeId, 'Dieses Rezept kannst du nicht auf die Einkaufsliste setzen.', tx);

@@ -37,7 +37,7 @@ export function ShoppingListButton({
 }) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState(servings);
-  // The recipe page reads `onShoppingList` from the member's recipe state, the Merkliste from the list.
+  // The recipe page reads `onShoppingList` from the account's recipe state, the Merkliste from the list.
   const add = useAppMutation(addRecipeToShoppingList, {
     invalidates: [queryKeys.shoppingList, queryKeys.memberRecipeState(recipeId)],
     onSuccess: () => setOpen(false),

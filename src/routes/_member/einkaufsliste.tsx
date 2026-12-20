@@ -127,7 +127,7 @@ function ShoppingListPage() {
 
 function RecipeChips({ recipes }: { recipes: ShoppingList['recipes'] }) {
   const { patch, resync } = useOptimisticList();
-  // The recipe page shows „Auf der Einkaufsliste (n Portionen)“ from the member's recipe state.
+  // The recipe page shows „Auf der Einkaufsliste (n Portionen)“ from the account's recipe state.
   const queryClient = useQueryClient();
   const syncRecipePage = (_: unknown, { recipeId }: { recipeId: string }) =>
     queryClient.invalidateQueries({ queryKey: queryKeys.memberRecipeState(recipeId) });

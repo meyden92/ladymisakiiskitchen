@@ -11,8 +11,6 @@ import styles from './SiteHeader.module.css';
 /** Logo, wordmark and navigation: a bar on the desktop, a menu (sheet) on a phone, which also offers a visitor sign-in. */
 function SiteHeader() {
   const { session } = useRouteContext({ from: '__root__' });
-  // The author keeps no Einkaufsliste.
-  const isMember = session?.user.role === 'member';
   // Router links navigate without a page load, which would leave the open menu over the new page.
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -53,9 +51,9 @@ function SiteHeader() {
             {item.label}
           </a>
         ))}
-        {session && <SavedRecipesNavLink className={styles.link} />}
-        {isMember && (
+        {session && (
           <>
+            <SavedRecipesNavLink className={styles.link} />
             <Link
               to="/einkaufsliste"
               className={styles.link}
@@ -98,9 +96,9 @@ function SiteHeader() {
                   {item.label}
                 </a>
               ))}
-              {session && <SavedRecipesNavLink className={styles.link} />}
-              {isMember && (
+              {session && (
                 <>
+                  <SavedRecipesNavLink className={styles.link} />
                   <Link
                     to="/einkaufsliste"
                     className={styles.link}

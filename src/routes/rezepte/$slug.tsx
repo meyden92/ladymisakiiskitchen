@@ -101,7 +101,6 @@ function RecipePage() {
       <RecipeHead
         recipe={recipe}
         servings={servings}
-        isAuthor={isAuthor}
       />
       <div className={styles.body}>
         <div className={styles.side}>
@@ -148,7 +147,7 @@ function RecipePage() {
   );
 }
 
-function RecipeHead({ recipe, servings, isAuthor }: { recipe: RecipeView; servings: number; isAuthor: boolean }) {
+function RecipeHead({ recipe, servings }: { recipe: RecipeView; servings: number }) {
   const { data: ratingState } = useSuspenseQuery(ratingStateQuery(recipe.id));
   const times = [
     { label: 'Arbeitszeit', minutes: recipe.prepMinutes },
@@ -233,19 +232,17 @@ function RecipeHead({ recipe, servings, isAuthor }: { recipe: RecipeView; servin
           recipeId={recipe.id}
           className={styles.action}
         />
-        {!isAuthor && (
-          <RecipeShoppingListButton
-            recipeId={recipe.id}
-            servings={servings}
-          />
-        )}
+        <RecipeShoppingListButton
+          recipeId={recipe.id}
+          servings={servings}
+        />
         <CookModeToggle />
       </div>
     </header>
   );
 }
 
-/** „Auf die Einkaufsliste“ only for a recipe on the member's Merkliste, starting at the Portionen the page shows. */
+/** „Auf die Einkaufsliste“ only for a recipe on the account's Merkliste, starting at the Portionen the page shows. */
 function RecipeShoppingListButton({ recipeId, servings }: { recipeId: string; servings: number }) {
   const { data: state } = useSuspenseQuery(memberRecipeStateQuery(recipeId));
   if (!state?.saved) return null;
