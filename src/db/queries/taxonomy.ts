@@ -79,10 +79,19 @@ export async function saveCategoryEntry(input: { id?: string; name: string }, ha
   });
 }
 
-/** Stores `ids` as the new order; categories not listed keep their position. */
+/**
+ * Stores `ids` as the new order: they take positions 0, 1, … in that order,
+ * and categories the list misses (created or moved meanwhile in another tab)
+ * follow in their previous order, so no two categories share a position.
+ */
 export async function reorderCategoryEntries(ids: string[], handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
-    for (const [position, id] of ids.entries()) await tx.update(category).set({ position }).where(eq(category.id, id));
+    // Locked, so a concurrent reorder waits and then orders what this one stored.
+    const current = await tx.select({ id: category.id }).from(category).orderBy(asc(category.position), asc(category.id)).for('update');
+    const existing = new Set(current.map((row) => row.id));
+    const listed = new Set(ids);
+    const order = [...[...listed].filter((id) => existing.has(id)), ...current.map((row) => row.id).filter((id) => !listed.has(id))];
+    for (const [position, id] of order.entries()) await tx.update(category).set({ position }).where(eq(category.id, id));
   });
 }
 
