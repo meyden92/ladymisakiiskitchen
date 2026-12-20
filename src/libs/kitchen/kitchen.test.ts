@@ -91,6 +91,11 @@ describe('formatQuantity', () => {
     expect(formatQuantity({ amount: 999, unit: 'g' })).toBe('1 kg');
   });
 
+  test('kg and l are rounded once, from the exact amount', () => {
+    expect(formatQuantity({ amount: 1049, unit: 'g' })).toBe('1 kg');
+    expect(formatQuantity({ amount: 1049, unit: 'ml' })).toBe('1 l');
+  });
+
   test('spoons, cups and count units round to quarters shown as fractions', () => {
     expect(formatQuantity({ amount: 0.5, unit: 'TL' })).toBe('½ TL');
     expect(formatQuantity({ amount: 1.5, unit: 'EL' })).toBe('1 ½ EL');
@@ -105,6 +110,11 @@ describe('formatQuantity', () => {
     expect(formatQuantity({ amount: 0.3, unit: 'g' })).toBe('0,3 g');
     expect(formatQuantity({ amount: 0.01, unit: 'EL' })).toBe('¼ EL');
     expect(formatQuantity({ amount: 0.01, unit: 'kg' })).toBe('10 g');
+  });
+
+  test('an amount of exactly zero shows as 0', () => {
+    expect(formatQuantity({ amount: 0, unit: 'g' })).toBe('0 g');
+    expect(formatQuantity({ amount: 0, unit: 'EL' })).toBe('0 EL');
   });
 
   test('no quantity is an empty string', () => {
@@ -178,6 +188,20 @@ describe('aggregateShoppingList', () => {
       noChecks,
     );
     expect(aisle?.lines[0]?.parts).toEqual([{ amount: 300, unit: 'ml' }]);
+  });
+
+  test('volume without density from ml and spoons is shown in ml: 200 ml + 1 TL', () => {
+    const milk = facts({ id: 'milk', name: 'Milch', aisle: 'chilled' });
+    const [aisle] = aggregateShoppingList(
+      [
+        entry([
+          { quantity: { amount: 200, unit: 'ml' }, ingredient: milk },
+          { quantity: { amount: 1, unit: 'TL' }, ingredient: milk },
+        ]),
+      ],
+      noChecks,
+    );
+    expect(aisle?.lines[0]?.parts).toEqual([{ amount: 205, unit: 'ml' }]);
   });
 
   test('count units add up per unit and through the unit weight into grams', () => {

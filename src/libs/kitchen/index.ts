@@ -91,6 +91,7 @@ const numberFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1, 
 
 /** Rounds a g or ml amount: to 5 from 100, whole from 10, one decimal below. Never rounds a positive amount to 0. */
 function roundSmallAmount(amount: number): number {
+  if (amount === 0) return 0;
   if (amount >= 100) return Math.round(amount / 5) * 5;
   if (amount >= 10) return Math.round(amount);
   return Math.max(Math.round(amount * 10) / 10, 0.1);
@@ -100,6 +101,7 @@ const FRACTIONS = ['', '¼', '½', '¾'] as const;
 
 /** Quarter steps shown as ¼, ½, ¾. Never rounds a positive amount to 0. */
 function formatQuarters(amount: number): string {
+  if (amount === 0) return '0';
   const quarters = Math.max(Math.round(amount * 4), 1);
   const whole = Math.floor(quarters / 4);
   const fraction = FRACTIONS[quarters % 4];
@@ -114,9 +116,10 @@ export function formatQuantity(q: Quantity): string {
     case 'ml':
     case 'l': {
       const [baseUnit, bigUnit] = unitDimension(q.unit) === 'mass' ? (['g', 'kg'] as const) : (['ml', 'l'] as const);
-      const rounded = roundSmallAmount(q.amount * UNIT_INFO[q.unit].factor);
+      const base = q.amount * UNIT_INFO[q.unit].factor;
+      const rounded = roundSmallAmount(base);
       if (rounded < 1000) return `${numberFormat.format(rounded)} ${baseUnit}`;
-      return `${numberFormat.format(Math.round(rounded / 100) / 10)} ${bigUnit}`;
+      return `${numberFormat.format(Math.round(base / 100) / 10)} ${bigUnit}`;
     }
     case 'TL':
     case 'EL':
@@ -146,11 +149,16 @@ export type ShoppingLine = { ingredientId: string; name: string; parts: Quantity
 /** Spoon and cup units from largest to smallest, for showing density-less volume that came from them. */
 const SPOON_UNITS = ['Tasse', 'EL', 'TL'] as const;
 
+function isSpoonUnit(unit: Unit): unit is (typeof SPOON_UNITS)[number] {
+  return SPOON_UNITS.some((spoon) => spoon === unit);
+}
+
 type IngredientTotals = {
   facts: IngredientFacts;
   grams: number | null;
   ml: number | null;
-  volumeFromSpoons: boolean;
+  /** True while every volume part came from TL, EL or Tasse; any ml or l part shows the sum in ml. */
+  volumeOnlySpoons: boolean;
   counts: Map<Unit, number>;
   hasNoAmount: boolean;
 };
@@ -173,7 +181,7 @@ function addQuantity(totals: IngredientTotals, quantity: Quantity): void {
   switch (dimension) {
     case 'volume':
       totals.ml = addTo(totals.ml, quantity.amount * UNIT_INFO[quantity.unit].factor);
-      totals.volumeFromSpoons ||= (SPOON_UNITS as readonly Unit[]).includes(quantity.unit);
+      totals.volumeOnlySpoons &&= isSpoonUnit(quantity.unit);
       return;
     case 'count':
       totals.counts.set(quantity.unit, (totals.counts.get(quantity.unit) ?? 0) + quantity.amount);
@@ -188,8 +196,8 @@ function addQuantity(totals: IngredientTotals, quantity: Quantity): void {
   }
 }
 
-function volumePart(ml: number, fromSpoons: boolean): Quantity {
-  if (!fromSpoons) return { amount: ml, unit: 'ml' };
+function volumePart(ml: number, onlySpoons: boolean): Quantity {
+  if (!onlySpoons) return { amount: ml, unit: 'ml' };
   const unit = SPOON_UNITS.find((u) => ml >= UNIT_INFO[u].factor) ?? 'TL';
   return { amount: ml / UNIT_INFO[unit].factor, unit };
 }
@@ -197,7 +205,7 @@ function volumePart(ml: number, fromSpoons: boolean): Quantity {
 function partsOf(totals: IngredientTotals): Quantity[] {
   const parts: Quantity[] = [];
   if (totals.grams !== null) parts.push({ amount: totals.grams, unit: 'g' });
-  if (totals.ml !== null) parts.push(volumePart(totals.ml, totals.volumeFromSpoons));
+  if (totals.ml !== null) parts.push(volumePart(totals.ml, totals.volumeOnlySpoons));
   for (const unit of UNITS) {
     const amount = totals.counts.get(unit);
     if (amount !== undefined) parts.push({ amount, unit });
@@ -215,7 +223,7 @@ export function aggregateShoppingList(
     for (const { quantity, ingredient } of entry.lines) {
       let totals = byIngredient.get(ingredient.id);
       if (!totals) {
-        totals = { facts: ingredient, grams: null, ml: null, volumeFromSpoons: false, counts: new Map(), hasNoAmount: false };
+        totals = { facts: ingredient, grams: null, ml: null, volumeOnlySpoons: true, counts: new Map(), hasNoAmount: false };
         byIngredient.set(ingredient.id, totals);
       }
       addQuantity(totals, scaleQuantity(quantity, entry.baseServings, entry.servings));
