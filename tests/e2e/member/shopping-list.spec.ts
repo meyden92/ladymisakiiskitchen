@@ -254,9 +254,10 @@ test('on a phone nothing scrolls sideways and every line is a large touch target
   await page.setViewportSize({ width: 360, height: 740 });
   await memberWithBothRecipes(page, mailbox, 'einkauf-handy');
   await page.getByRole('button', { name: 'Menü', exact: true }).click();
-  await expect(page.getByRole('dialog').getByRole('link', { name: 'Einkaufsliste' })).toHaveAttribute('href', '/einkaufsliste');
-  await page.keyboard.press('Escape');
-  await page.goto('/einkaufsliste');
+  await page.getByRole('dialog').getByRole('link', { name: 'Einkaufsliste' }).click();
+  await expect(page).toHaveURL('/einkaufsliste');
+  // The menu closes on the way, so the list behind it is usable.
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(line(page, 'Weizenmehl')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 

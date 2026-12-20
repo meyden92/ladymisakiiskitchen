@@ -1,5 +1,6 @@
 import { Link, useRouteContext } from '@tanstack/react-router';
 import { MenuIcon } from 'lucide-react';
+import { useState } from 'react';
 import { SavedRecipesNavLink } from '@/components/saved/SavedRecipesNavLink';
 import { buttonVariants } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -12,6 +13,8 @@ function SiteHeader() {
   const { session } = useRouteContext({ from: '__root__' });
   // The author keeps no Merkliste and no Einkaufsliste.
   const isMember = session?.user.role === 'member';
+  // Router links navigate without a page load, which would leave the open menu over the new page.
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header
       className={styles.root}
@@ -65,7 +68,10 @@ function SiteHeader() {
 
       <div className={styles.end}>
         <HeaderAccountSlot />
-        <Sheet>
+        <Sheet
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+        >
           <SheetTrigger
             className={`${buttonVariants({ variant: 'ghost', size: 'icon' })} ${styles.menuButton}`}
             aria-label="Menü"
@@ -79,6 +85,9 @@ function SiteHeader() {
             <nav
               aria-label="Hauptnavigation"
               className={styles.mobileNav}
+              onClick={(event) => {
+                if (event.target instanceof Element && event.target.closest('a')) setMenuOpen(false);
+              }}
             >
               {MAIN_NAV.map((item) => (
                 <a
