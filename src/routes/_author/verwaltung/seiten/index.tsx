@@ -1,12 +1,11 @@
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { changedAtFormat } from '@/libs/dates';
 import { queryKeys } from '@/libs/query-keys';
 import { listPages } from '@/server/fns/pages';
 import styles from '../verwaltung.module.css';
 
 const pagesQuery = queryOptions({ queryKey: queryKeys.pages.all, queryFn: () => listPages() });
-
-const changedAt = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' });
 
 export const Route = createFileRoute('/_author/verwaltung/seiten/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(pagesQuery),
@@ -36,7 +35,7 @@ function PagesPage() {
               >
                 {page.title}
               </Link>
-              <span className={styles.muted}>Geändert {changedAt.format(page.updatedAt)}</span>
+              <span className={styles.muted}>Geändert {changedAtFormat.format(page.updatedAt)}</span>
             </li>
           ))}
         </ul>

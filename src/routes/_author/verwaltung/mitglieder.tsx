@@ -4,6 +4,7 @@ import { ConfirmDeleteDialog } from '@/components/author/ConfirmDeleteDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Pager } from '@/components/ui/pager';
+import { dayFormat } from '@/libs/dates';
 import { queryKeys } from '@/libs/query-keys';
 import { listMembersSchema } from '@/schemas/member-schema';
 import { deleteMember, listMembers } from '@/server/fns/members';
@@ -14,8 +15,6 @@ const searchSchema = listMembersSchema.pick({ q: true }).extend({ seite: listMem
 
 const membersQuery = (search: { q: string; page: number }) =>
   queryOptions({ queryKey: queryKeys.members.list(search), queryFn: () => listMembers({ data: search }) });
-
-const registeredAt = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeZone: 'Europe/Berlin' });
 
 export const Route = createFileRoute('/_author/verwaltung/mitglieder')({
   validateSearch: searchSchema,
@@ -79,7 +78,7 @@ function MembersPage() {
               {data.rows.map((row) => (
                 <tr key={row.id}>
                   <td>{row.email}</td>
-                  <td>{registeredAt.format(row.createdAt)}</td>
+                  <td>{dayFormat.format(row.createdAt)}</td>
                   <td>{row.emailVerified ? 'ja' : 'nein'}</td>
                   <td>{row.ratingCount.toLocaleString('de-DE')}</td>
                   <td className={styles.actions}>

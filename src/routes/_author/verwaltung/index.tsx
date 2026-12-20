@@ -2,13 +2,12 @@ import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { RecipeStatusBadge } from '@/components/author/RecipeStatusBadge';
 import { buttonVariants } from '@/components/ui/button';
+import { changedAtFormat } from '@/libs/dates';
 import { queryKeys } from '@/libs/query-keys';
 import { listRecipesForAuthor } from '@/server/fns/recipes';
 import styles from './verwaltung.module.css';
 
 const recipesQuery = queryOptions({ queryKey: queryKeys.recipes.forAuthor, queryFn: () => listRecipesForAuthor() });
-
-const changedAt = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' });
 
 export const Route = createFileRoute('/_author/verwaltung/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(recipesQuery),
@@ -58,7 +57,7 @@ function AuthorRecipesPage() {
                     <RecipeStatusBadge status={row.status} />
                   </td>
                   <td>{row.categoryName}</td>
-                  <td>{changedAt.format(row.updatedAt)}</td>
+                  <td>{changedAtFormat.format(row.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>
