@@ -211,7 +211,18 @@
   }
 
   /* Icon-only sizes are square: no inline padding, and none to give back. */
-  .root:is([data-size="icon"], .icon, [data-size="icon-xs"], .iconXs, [data-size="icon-sm"], .iconSm, [data-size="icon-lg"], .iconLg) {
+  .root:is(
+    [data-size="icon"],
+    .icon,
+    [data-size="icon-xs"],
+    .iconXs,
+    [data-size="icon-sm"],
+    .iconSm,
+    [data-size="icon-lg"],
+    .iconLg,
+    [data-size="icon-xl"],
+    .iconXl
+  ) {
     --button-pad: 0;
     --button-pad-hug: 0;
 
@@ -229,6 +240,10 @@
 
   .root:is([data-size="icon-lg"], .iconLg) {
     --button-height: 2.5rem;
+  }
+
+  .root:is([data-size="icon-xl"], .iconXl) {
+    --button-height: 3rem;
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {

@@ -22,8 +22,9 @@
   }
 
   .logo {
-    width: 4rem;
-    height: 4rem;
+    /* Fills the bar, less the space-2 kept above and below. */
+    width: calc(var(--nav-height) - 2 * var(--space-2));
+    height: calc(var(--nav-height) - 2 * var(--space-2));
   }
 
   .wordmark {
@@ -56,6 +57,9 @@
     align-items: center;
     gap: var(--space-2);
     margin-left: auto;
+    /* Rests on the logo's bottom edge rather than the bar's middle. */
+    align-self: flex-end;
+    padding-bottom: var(--space-2);
   }
 
   .sheetBody {

@@ -4,7 +4,7 @@ import { cn } from '@/libs/utils';
 import styles from './button.module.css';
 
 type ButtonVariant = 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive' | 'link';
-type ButtonSize = 'default' | 'xs' | 'sm' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg';
+type ButtonSize = 'default' | 'xs' | 'sm' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg' | 'icon-xl';
 
 /** Size prop values whose module class cannot share their (dashed) name. */
 const sizeClass: Record<ButtonSize, string | undefined> = {
@@ -16,6 +16,7 @@ const sizeClass: Record<ButtonSize, string | undefined> = {
   'icon-xs': styles.iconXs,
   'icon-sm': styles.iconSm,
   'icon-lg': styles.iconLg,
+  'icon-xl': styles.iconXl,
 };
 
 const variantClass: Record<ButtonVariant, string> = {

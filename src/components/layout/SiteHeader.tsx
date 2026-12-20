@@ -23,8 +23,8 @@ function SiteHeader() {
         <img
           src="/logo.webp"
           srcSet="/logo.webp 1x, /logo@2x.webp 2x"
-          width={64}
-          height={64}
+          width={128}
+          height={128}
           alt="JulsKitchen"
           className={styles.logo}
         />

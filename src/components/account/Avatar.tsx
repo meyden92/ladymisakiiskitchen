@@ -2,7 +2,7 @@ import { squareImageUrl } from '@/libs/images';
 import { cn } from '@/libs/utils';
 import styles from './Avatar.module.css';
 
-const SIZES = ['sm', 'md', 'lg'] as const;
+const SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 
 /**
  * An account's Profilbild as a circle, or the first letter of its address when
