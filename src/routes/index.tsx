@@ -1,0 +1,111 @@
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { CookingPot } from 'lucide-react';
+import { RecipeCard } from '@/components/recipe/RecipeCard';
+import { RecipeSearchField } from '@/components/recipe/RecipeSearchField';
+import { categoriesQuery, type RecipeListResult, recipeListQuery } from '@/components/recipe/recipe-queries';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import type { RecipeCard as RecipeCardData } from '@/db/queries/recipes';
+import styles from './index.module.css';
+
+const SECTION_LIMIT = 6;
+
+const newestQuery = recipeListQuery({ search: { sortierung: 'neu' }, limit: SECTION_LIMIT });
+// Stars run from 1 to 5, so `minSterne: 1` keeps exactly the recipes with at least one Bewertung.
+const popularQuery = recipeListQuery({ search: { sortierung: 'beliebt', minSterne: 1 }, limit: SECTION_LIMIT });
+
+export const Route = createFileRoute('/')({
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(newestQuery),
+      context.queryClient.ensureQueryData(popularQuery),
+      context.queryClient.ensureQueryData(categoriesQuery),
+    ]),
+  component: HomePage,
+});
+
+function HomePage() {
+  // Without ingredient filters neither search can be a conflict; the narrowing only satisfies the type.
+  const newest = cardsOf(useSuspenseQuery(newestQuery).data);
+  const popular = cardsOf(useSuspenseQuery(popularQuery).data);
+  const { data: categories } = useSuspenseQuery(categoriesQuery);
+  const navigate = Route.useNavigate();
+
+  return (
+    <div className={styles.root}>
+      <h1 className={styles.title}>Willkommen in Juls Küche</h1>
+      <p className={styles.lead}>Schön, dass du da bist! Hier teilt Jul ihre liebsten Rezepte.</p>
+      <RecipeSearchField
+        value=""
+        onSearch={(q) => navigate({ to: '/rezepte', search: q ? { q } : {} })}
+      />
+      {newest.length === 0 ? (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <CookingPot aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Hier erscheinen bald Juls Rezepte</EmptyTitle>
+            <EmptyDescription>Schau bald wieder vorbei.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <>
+          <CardSection
+            id="neueste-rezepte"
+            title="Neueste Rezepte"
+            cards={newest}
+          />
+          {popular.length > 0 && (
+            <CardSection
+              id="beliebte-rezepte"
+              title="Beliebt"
+              cards={popular}
+            />
+          )}
+        </>
+      )}
+      <section
+        aria-labelledby="kategorien"
+        className={styles.section}
+      >
+        <h2 id="kategorien">Kategorien</h2>
+        <ul className={styles.categories}>
+          {categories.map((entry) => (
+            <li key={entry.id}>
+              <Link
+                to="/rezepte"
+                search={{ kategorie: entry.slug }}
+                className={styles.category}
+              >
+                {entry.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function cardsOf(result: RecipeListResult): RecipeCardData[] {
+  return result.status === 'ok' ? result.items : [];
+}
+
+function CardSection({ id, title, cards }: { id: string; title: string; cards: RecipeCardData[] }) {
+  return (
+    <section
+      aria-labelledby={id}
+      className={styles.section}
+    >
+      <h2 id={id}>{title}</h2>
+      <ul className={styles.cards}>
+        {cards.map((card) => (
+          <li key={card.id}>
+            <RecipeCard card={card} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

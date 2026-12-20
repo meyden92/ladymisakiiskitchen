@@ -1,0 +1,1697 @@
+[
+  {
+    "name": "Zwiebel",
+    "aisle": "produce",
+    "fdcId": 170000,
+    "unitWeights": { "Stück": 110 },
+    "per100g": { "kcal": 40, "protein": 1.1, "fat": 0.1, "carbs": 9.34 }
+  },
+  {
+    "name": "Frühlingszwiebel",
+    "aisle": "produce",
+    "fdcId": 170005,
+    "unitWeights": { "Stück": 15 },
+    "per100g": { "kcal": 32, "protein": 1.83, "fat": 0.19, "carbs": 7.34 }
+  },
+  {
+    "name": "Knoblauch",
+    "aisle": "produce",
+    "fdcId": 169230,
+    "densityGPerMl": 0.575,
+    "unitWeights": { "Stück": 3 },
+    "per100g": { "kcal": 149, "protein": 6.36, "fat": 0.5, "carbs": 33.06 }
+  },
+  {
+    "name": "Karotte",
+    "aisle": "produce",
+    "fdcId": 170393,
+    "unitWeights": { "Stück": 61 },
+    "per100g": { "kcal": 41, "protein": 0.93, "fat": 0.24, "carbs": 9.58 }
+  },
+  {
+    "name": "Kartoffel",
+    "aisle": "produce",
+    "fdcId": 170026,
+    "unitWeights": { "Stück": 213 },
+    "per100g": { "kcal": 77, "protein": 2.05, "fat": 0.09, "carbs": 17.49 }
+  },
+  {
+    "name": "Süßkartoffel",
+    "aisle": "produce",
+    "fdcId": 168482,
+    "unitWeights": { "Stück": 130 },
+    "per100g": { "kcal": 86, "protein": 1.57, "fat": 0.05, "carbs": 20.12 }
+  },
+  {
+    "name": "Tomate",
+    "aisle": "produce",
+    "fdcId": 170457,
+    "unitWeights": { "Stück": 123 },
+    "per100g": { "kcal": 18, "protein": 0.88, "fat": 0.2, "carbs": 3.89 }
+  },
+  {
+    "name": "Gurke",
+    "aisle": "produce",
+    "fdcId": 168409,
+    "unitWeights": { "Stück": 301 },
+    "per100g": { "kcal": 15, "protein": 0.65, "fat": 0.11, "carbs": 3.63 }
+  },
+  {
+    "name": "Rote Paprika",
+    "aisle": "produce",
+    "fdcId": 170108,
+    "unitWeights": { "Stück": 119 },
+    "per100g": { "kcal": 26, "protein": 0.99, "fat": 0.3, "carbs": 6.03 }
+  },
+  {
+    "name": "Grüne Paprika",
+    "aisle": "produce",
+    "fdcId": 170427,
+    "unitWeights": { "Stück": 119 },
+    "per100g": { "kcal": 20, "protein": 0.86, "fat": 0.17, "carbs": 4.64 }
+  },
+  {
+    "name": "Zucchini",
+    "aisle": "produce",
+    "fdcId": 169291,
+    "unitWeights": { "Stück": 196 },
+    "per100g": { "kcal": 17, "protein": 1.21, "fat": 0.32, "carbs": 3.11 }
+  },
+  {
+    "name": "Aubergine",
+    "aisle": "produce",
+    "fdcId": 169228,
+    "unitWeights": { "Stück": 458 },
+    "per100g": { "kcal": 25, "protein": 0.98, "fat": 0.18, "carbs": 5.88 }
+  },
+  {
+    "name": "Brokkoli",
+    "aisle": "produce",
+    "fdcId": 170379,
+    "unitWeights": { "Stück": 608 },
+    "per100g": { "kcal": 34, "protein": 2.82, "fat": 0.37, "carbs": 6.64 }
+  },
+  {
+    "name": "Blumenkohl",
+    "aisle": "produce",
+    "fdcId": 169986,
+    "unitWeights": { "Stück": 840 },
+    "per100g": { "kcal": 25, "protein": 1.92, "fat": 0.28, "carbs": 4.97 }
+  },
+  {
+    "name": "Weißkohl",
+    "aisle": "produce",
+    "fdcId": 169975,
+    "unitWeights": { "Stück": 1248 },
+    "per100g": { "kcal": 25, "protein": 1.28, "fat": 0.1, "carbs": 5.8 }
+  },
+  {
+    "name": "Rotkohl",
+    "aisle": "produce",
+    "fdcId": 169977,
+    "unitWeights": { "Stück": 1134 },
+    "per100g": { "kcal": 31, "protein": 1.43, "fat": 0.16, "carbs": 7.37 }
+  },
+  { "name": "Wirsing", "aisle": "produce", "fdcId": 170388, "per100g": { "kcal": 27, "protein": 2, "fat": 0.1, "carbs": 6.1 } },
+  { "name": "Grünkohl", "aisle": "produce", "fdcId": 168421, "per100g": { "kcal": 35, "protein": 2.92, "fat": 1.49, "carbs": 4.42 } },
+  { "name": "Spinat", "aisle": "produce", "fdcId": 168462, "per100g": { "kcal": 23, "protein": 2.86, "fat": 0.39, "carbs": 3.63 } },
+  { "name": "Rucola", "aisle": "produce", "fdcId": 169387, "per100g": { "kcal": 25, "protein": 2.58, "fat": 0.66, "carbs": 3.65 } },
+  {
+    "name": "Kopfsalat",
+    "aisle": "produce",
+    "fdcId": 168429,
+    "unitWeights": { "Stück": 163 },
+    "per100g": { "kcal": 13, "protein": 1.35, "fat": 0.22, "carbs": 2.23 }
+  },
+  {
+    "name": "Eisbergsalat",
+    "aisle": "produce",
+    "fdcId": 169248,
+    "unitWeights": { "Stück": 755 },
+    "per100g": { "kcal": 14, "protein": 0.9, "fat": 0.14, "carbs": 2.97 }
+  },
+  { "name": "Romanasalat", "aisle": "produce", "fdcId": 169247, "per100g": { "kcal": 17, "protein": 1.23, "fat": 0.3, "carbs": 3.29 } },
+  {
+    "name": "Champignons",
+    "aisle": "produce",
+    "fdcId": 169251,
+    "unitWeights": { "Stück": 18 },
+    "per100g": { "kcal": 22, "protein": 3.09, "fat": 0.34, "carbs": 3.26 }
+  },
+  {
+    "name": "Staudensellerie",
+    "aisle": "produce",
+    "fdcId": 169988,
+    "unitWeights": { "Stück": 64 },
+    "per100g": { "kcal": 14, "protein": 0.69, "fat": 0.17, "carbs": 2.97 }
+  },
+  { "name": "Knollensellerie", "aisle": "produce", "fdcId": 170400, "per100g": { "kcal": 42, "protein": 1.5, "fat": 0.3, "carbs": 9.2 } },
+  {
+    "name": "Lauch",
+    "aisle": "produce",
+    "fdcId": 169246,
+    "unitWeights": { "Stück": 89 },
+    "per100g": { "kcal": 61, "protein": 1.5, "fat": 0.3, "carbs": 14.15 }
+  },
+  {
+    "name": "Fenchel",
+    "aisle": "produce",
+    "fdcId": 169385,
+    "unitWeights": { "Stück": 234 },
+    "per100g": { "kcal": 31, "protein": 1.24, "fat": 0.2, "carbs": 7.3 }
+  },
+  { "name": "Kürbis", "aisle": "produce", "fdcId": 168448, "per100g": { "kcal": 26, "protein": 1, "fat": 0.1, "carbs": 6.5 } },
+  { "name": "Butternut-Kürbis", "aisle": "produce", "fdcId": 169295, "per100g": { "kcal": 45, "protein": 1, "fat": 0.1, "carbs": 11.69 } },
+  {
+    "name": "Rote Bete",
+    "aisle": "produce",
+    "fdcId": 169145,
+    "unitWeights": { "Stück": 82 },
+    "per100g": { "kcal": 43, "protein": 1.61, "fat": 0.17, "carbs": 9.56 }
+  },
+  { "name": "Radieschen", "aisle": "produce", "fdcId": 169276, "per100g": { "kcal": 16, "protein": 0.68, "fat": 0.1, "carbs": 3.4 } },
+  { "name": "Kohlrabi", "aisle": "produce", "fdcId": 168424, "per100g": { "kcal": 27, "protein": 1.7, "fat": 0.1, "carbs": 6.2 } },
+  { "name": "Spargel", "aisle": "produce", "fdcId": 168389, "per100g": { "kcal": 20, "protein": 2.2, "fat": 0.12, "carbs": 3.88 } },
+  { "name": "Rosenkohl", "aisle": "produce", "fdcId": 170383, "per100g": { "kcal": 43, "protein": 3.38, "fat": 0.3, "carbs": 8.95 } },
+  { "name": "Pastinake", "aisle": "produce", "fdcId": 170417, "per100g": { "kcal": 75, "protein": 1.2, "fat": 0.3, "carbs": 17.99 } },
+  { "name": "Ingwer", "aisle": "produce", "fdcId": 169231, "per100g": { "kcal": 80, "protein": 1.82, "fat": 0.75, "carbs": 17.77 } },
+  {
+    "name": "Avocado",
+    "aisle": "produce",
+    "fdcId": 171705,
+    "unitWeights": { "Stück": 201 },
+    "per100g": { "kcal": 160, "protein": 2, "fat": 14.66, "carbs": 8.53 }
+  },
+  {
+    "name": "Apfel",
+    "aisle": "produce",
+    "fdcId": 171688,
+    "unitWeights": { "Stück": 182 },
+    "per100g": { "kcal": 52, "protein": 0.26, "fat": 0.17, "carbs": 13.81 }
+  },
+  {
+    "name": "Birne",
+    "aisle": "produce",
+    "fdcId": 169118,
+    "unitWeights": { "Stück": 178 },
+    "per100g": { "kcal": 57, "protein": 0.36, "fat": 0.14, "carbs": 15.23 }
+  },
+  {
+    "name": "Banane",
+    "aisle": "produce",
+    "fdcId": 173944,
+    "unitWeights": { "Stück": 118 },
+    "per100g": { "kcal": 89, "protein": 1.09, "fat": 0.33, "carbs": 22.84 }
+  },
+  {
+    "name": "Orange",
+    "aisle": "produce",
+    "fdcId": 169097,
+    "unitWeights": { "Stück": 184 },
+    "per100g": { "kcal": 47, "protein": 0.94, "fat": 0.12, "carbs": 11.75 }
+  },
+  {
+    "name": "Zitrone",
+    "aisle": "produce",
+    "fdcId": 167746,
+    "unitWeights": { "Stück": 58 },
+    "per100g": { "kcal": 29, "protein": 1.1, "fat": 0.3, "carbs": 9.32 }
+  },
+  {
+    "name": "Limette",
+    "aisle": "produce",
+    "fdcId": 168155,
+    "unitWeights": { "Stück": 67 },
+    "per100g": { "kcal": 30, "protein": 0.7, "fat": 0.2, "carbs": 10.54 }
+  },
+  {
+    "name": "Grapefruit",
+    "aisle": "produce",
+    "fdcId": 174675,
+    "unitWeights": { "Stück": 246 },
+    "per100g": { "kcal": 30, "protein": 0.55, "fat": 0.1, "carbs": 7.5 }
+  },
+  { "name": "Erdbeeren", "aisle": "produce", "fdcId": 167762, "per100g": { "kcal": 32, "protein": 0.67, "fat": 0.3, "carbs": 7.68 } },
+  { "name": "Himbeeren", "aisle": "produce", "fdcId": 167755, "per100g": { "kcal": 52, "protein": 1.2, "fat": 0.65, "carbs": 11.94 } },
+  { "name": "Blaubeeren", "aisle": "produce", "fdcId": 171711, "per100g": { "kcal": 57, "protein": 0.74, "fat": 0.33, "carbs": 14.49 } },
+  { "name": "Brombeeren", "aisle": "produce", "fdcId": 173946, "per100g": { "kcal": 43, "protein": 1.39, "fat": 0.49, "carbs": 9.61 } },
+  { "name": "Weintrauben", "aisle": "produce", "fdcId": 174683, "per100g": { "kcal": 69, "protein": 0.72, "fat": 0.16, "carbs": 18.1 } },
+  {
+    "name": "Pfirsich",
+    "aisle": "produce",
+    "fdcId": 169928,
+    "unitWeights": { "Stück": 150 },
+    "per100g": { "kcal": 39, "protein": 0.91, "fat": 0.25, "carbs": 9.54 }
+  },
+  {
+    "name": "Pflaume",
+    "aisle": "produce",
+    "fdcId": 169949,
+    "unitWeights": { "Stück": 66 },
+    "per100g": { "kcal": 46, "protein": 0.7, "fat": 0.28, "carbs": 11.42 }
+  },
+  { "name": "Kirschen", "aisle": "produce", "fdcId": 171719, "per100g": { "kcal": 63, "protein": 1.06, "fat": 0.2, "carbs": 16.01 } },
+  { "name": "Ananas", "aisle": "produce", "fdcId": 169124, "per100g": { "kcal": 50, "protein": 0.54, "fat": 0.12, "carbs": 13.12 } },
+  {
+    "name": "Mango",
+    "aisle": "produce",
+    "fdcId": 169910,
+    "unitWeights": { "Stück": 336 },
+    "per100g": { "kcal": 60, "protein": 0.82, "fat": 0.38, "carbs": 14.98 }
+  },
+  { "name": "Wassermelone", "aisle": "produce", "fdcId": 167765, "per100g": { "kcal": 30, "protein": 0.61, "fat": 0.15, "carbs": 7.55 } },
+  {
+    "name": "Kiwi",
+    "aisle": "produce",
+    "fdcId": 168153,
+    "unitWeights": { "Stück": 69 },
+    "per100g": { "kcal": 61, "protein": 1.14, "fat": 0.52, "carbs": 14.66 }
+  },
+  { "name": "Rhabarber", "aisle": "produce", "fdcId": 167758, "per100g": { "kcal": 21, "protein": 0.9, "fat": 0.2, "carbs": 4.54 } },
+  { "name": "Petersilie", "aisle": "produce", "fdcId": 170416, "per100g": { "kcal": 36, "protein": 2.97, "fat": 0.79, "carbs": 6.33 } },
+  { "name": "Basilikum", "aisle": "produce", "fdcId": 172232, "per100g": { "kcal": 23, "protein": 3.15, "fat": 0.64, "carbs": 2.65 } },
+  { "name": "Schnittlauch", "aisle": "produce", "fdcId": 169994, "per100g": { "kcal": 30, "protein": 3.27, "fat": 0.73, "carbs": 4.35 } },
+  { "name": "Dill", "aisle": "produce", "fdcId": 172233, "per100g": { "kcal": 43, "protein": 3.46, "fat": 1.12, "carbs": 7.02 } },
+  { "name": "Koriander", "aisle": "produce", "fdcId": 169997, "per100g": { "kcal": 23, "protein": 2.13, "fat": 0.52, "carbs": 3.67 } },
+  { "name": "Minze", "aisle": "produce", "fdcId": 173475, "per100g": { "kcal": 44, "protein": 3.29, "fat": 0.73, "carbs": 8.41 } },
+  { "name": "Thymian", "aisle": "produce", "fdcId": 173470, "per100g": { "kcal": 101, "protein": 5.56, "fat": 1.68, "carbs": 24.45 } },
+  { "name": "Rosmarin", "aisle": "produce", "fdcId": 173473, "per100g": { "kcal": 131, "protein": 3.31, "fat": 5.86, "carbs": 20.7 } },
+  {
+    "name": "Milch",
+    "aisle": "chilled",
+    "fdcId": 171265,
+    "densityGPerMl": 1.031,
+    "per100g": { "kcal": 61, "protein": 3.15, "fat": 3.25, "carbs": 4.8 }
+  },
+  {
+    "name": "Fettarme Milch",
+    "aisle": "chilled",
+    "fdcId": 171267,
+    "densityGPerMl": 1.031,
+    "per100g": { "kcal": 50, "protein": 3.3, "fat": 1.98, "carbs": 4.8 }
+  },
+  {
+    "name": "Buttermilch",
+    "aisle": "chilled",
+    "fdcId": 170874,
+    "densityGPerMl": 1.036,
+    "per100g": { "kcal": 40, "protein": 3.31, "fat": 1.07, "carbs": 4.79 }
+  },
+  {
+    "name": "Butter",
+    "aisle": "chilled",
+    "fdcId": 173430,
+    "densityGPerMl": 0.959,
+    "unitWeights": { "Packung": 250 },
+    "per100g": { "kcal": 717, "protein": 0.85, "fat": 81.11, "carbs": 0.06 }
+  },
+  {
+    "name": "Sahne",
+    "aisle": "chilled",
+    "fdcId": 170859,
+    "densityGPerMl": 1.014,
+    "per100g": { "kcal": 340, "protein": 2.84, "fat": 36.08, "carbs": 2.84 }
+  },
+  {
+    "name": "Schmand",
+    "aisle": "chilled",
+    "fdcId": 171257,
+    "densityGPerMl": 0.972,
+    "per100g": { "kcal": 198, "protein": 2.44, "fat": 19.35, "carbs": 4.63 }
+  },
+  {
+    "name": "Naturjoghurt",
+    "aisle": "chilled",
+    "fdcId": 171284,
+    "densityGPerMl": 1.036,
+    "per100g": { "kcal": 61, "protein": 3.47, "fat": 3.25, "carbs": 4.66 }
+  },
+  {
+    "name": "Frischkäse",
+    "aisle": "chilled",
+    "fdcId": 173418,
+    "densityGPerMl": 0.981,
+    "per100g": { "kcal": 350, "protein": 6.15, "fat": 34.44, "carbs": 5.52 }
+  },
+  {
+    "name": "Ricotta",
+    "aisle": "chilled",
+    "fdcId": 170851,
+    "densityGPerMl": 1.048,
+    "per100g": { "kcal": 150, "protein": 7.54, "fat": 10.18, "carbs": 7.27 }
+  },
+  { "name": "Hüttenkäse", "aisle": "chilled", "fdcId": 172179, "per100g": { "kcal": 98, "protein": 11.12, "fat": 4.3, "carbs": 3.38 } },
+  { "name": "Gouda", "aisle": "chilled", "fdcId": 171241, "per100g": { "kcal": 356, "protein": 24.94, "fat": 27.44, "carbs": 2.22 } },
+  { "name": "Emmentaler", "aisle": "chilled", "fdcId": 171251, "per100g": { "kcal": 393, "protein": 26.96, "fat": 30.99, "carbs": 1.44 } },
+  { "name": "Parmesan", "aisle": "chilled", "fdcId": 170848, "per100g": { "kcal": 392, "protein": 35.75, "fat": 25, "carbs": 3.22 } },
+  { "name": "Mozzarella", "aisle": "chilled", "fdcId": 170845, "per100g": { "kcal": 299, "protein": 22.17, "fat": 22.14, "carbs": 2.4 } },
+  { "name": "Feta", "aisle": "chilled", "fdcId": 173420, "per100g": { "kcal": 265, "protein": 14.21, "fat": 21.49, "carbs": 3.88 } },
+  { "name": "Cheddar", "aisle": "chilled", "fdcId": 170899, "per100g": { "kcal": 410, "protein": 24.25, "fat": 33.82, "carbs": 2.13 } },
+  { "name": "Camembert", "aisle": "chilled", "fdcId": 172178, "per100g": { "kcal": 300, "protein": 19.8, "fat": 24.26, "carbs": 0.46 } },
+  {
+    "name": "Blauschimmelkäse",
+    "aisle": "chilled",
+    "fdcId": 172175,
+    "per100g": { "kcal": 353, "protein": 21.4, "fat": 28.74, "carbs": 2.34 }
+  },
+  {
+    "name": "Margarine",
+    "aisle": "chilled",
+    "fdcId": 172346,
+    "densityGPerMl": 0.959,
+    "per100g": { "kcal": 717, "protein": 0.16, "fat": 80.71, "carbs": 0.7 }
+  },
+  {
+    "name": "Ei",
+    "aisle": "chilled",
+    "fdcId": 171287,
+    "unitWeights": { "Stück": 50 },
+    "per100g": { "kcal": 143, "protein": 12.56, "fat": 9.51, "carbs": 0.72 }
+  },
+  {
+    "name": "Eiweiß",
+    "aisle": "chilled",
+    "fdcId": 172183,
+    "densityGPerMl": 1.027,
+    "unitWeights": { "Stück": 33 },
+    "per100g": { "kcal": 52, "protein": 10.9, "fat": 0.17, "carbs": 0.73 }
+  },
+  {
+    "name": "Eigelb",
+    "aisle": "chilled",
+    "fdcId": 172184,
+    "densityGPerMl": 1.027,
+    "unitWeights": { "Stück": 17 },
+    "per100g": { "kcal": 322, "protein": 15.86, "fat": 26.54, "carbs": 3.59 }
+  },
+  { "name": "Tofu", "aisle": "chilled", "fdcId": 172476, "per100g": { "kcal": 76, "protein": 8.08, "fat": 4.78, "carbs": 1.87 } },
+  { "name": "Hähnchenbrust", "aisle": "meat_fish", "fdcId": 171077, "per100g": { "kcal": 120, "protein": 22.5, "fat": 2.62, "carbs": 0 } },
+  {
+    "name": "Hähnchenschenkel",
+    "aisle": "meat_fish",
+    "fdcId": 173614,
+    "per100g": { "kcal": 116, "protein": 19.41, "fat": 3.71, "carbs": 0 }
+  },
+  { "name": "Putenbrust", "aisle": "meat_fish", "fdcId": 174515, "per100g": { "kcal": 114, "protein": 23.34, "fat": 2.33, "carbs": 0 } },
+  {
+    "name": "Rinderhackfleisch",
+    "aisle": "meat_fish",
+    "fdcId": 171796,
+    "per100g": { "kcal": 215, "protein": 18.59, "fat": 15, "carbs": 0 }
+  },
+  {
+    "name": "Schweinehackfleisch",
+    "aisle": "meat_fish",
+    "fdcId": 167902,
+    "per100g": { "kcal": 263, "protein": 16.88, "fat": 21.19, "carbs": 0 }
+  },
+  { "name": "Schweinefilet", "aisle": "meat_fish", "fdcId": 168249, "per100g": { "kcal": 109, "protein": 20.95, "fat": 2.17, "carbs": 0 } },
+  {
+    "name": "Schweinenacken",
+    "aisle": "meat_fish",
+    "fdcId": 167843,
+    "per100g": { "kcal": 236, "protein": 17.18, "fat": 17.99, "carbs": 0 }
+  },
+  {
+    "name": "Rindfleisch zum Schmoren",
+    "aisle": "meat_fish",
+    "fdcId": 169491,
+    "per100g": { "kcal": 244, "protein": 19.23, "fat": 17.98, "carbs": 0 }
+  },
+  { "name": "Rinderfilet", "aisle": "meat_fish", "fdcId": 171812, "per100g": { "kcal": 153, "protein": 22.12, "fat": 6.52, "carbs": 0 } },
+  { "name": "Lammkeule", "aisle": "meat_fish", "fdcId": 174311, "per100g": { "kcal": 230, "protein": 17.91, "fat": 17.07, "carbs": 0 } },
+  { "name": "Bacon", "aisle": "meat_fish", "fdcId": 168277, "per100g": { "kcal": 393, "protein": 13.66, "fat": 37.13, "carbs": 0 } },
+  { "name": "Kochschinken", "aisle": "meat_fish", "fdcId": 173864, "per100g": { "kcal": 164, "protein": 16.6, "fat": 8.8, "carbs": 3.63 } },
+  { "name": "Salami", "aisle": "meat_fish", "fdcId": 172936, "per100g": { "kcal": 336, "protein": 21.85, "fat": 25.9, "carbs": 2.4 } },
+  { "name": "Bratwurst", "aisle": "meat_fish", "fdcId": 173876, "per100g": { "kcal": 392, "protein": 13.46, "fat": 37.25, "carbs": 0.69 } },
+  { "name": "Lachsfilet", "aisle": "meat_fish", "fdcId": 175167, "per100g": { "kcal": 208, "protein": 20.42, "fat": 13.42, "carbs": 0 } },
+  { "name": "Kabeljau", "aisle": "meat_fish", "fdcId": 171955, "per100g": { "kcal": 82, "protein": 17.81, "fat": 0.67, "carbs": 0 } },
+  { "name": "Forelle", "aisle": "meat_fish", "fdcId": 173717, "per100g": { "kcal": 141, "protein": 19.94, "fat": 6.18, "carbs": 0 } },
+  { "name": "Seelachs", "aisle": "meat_fish", "fdcId": 175129, "per100g": { "kcal": 92, "protein": 19.44, "fat": 0.98, "carbs": 0 } },
+  { "name": "Hering", "aisle": "meat_fish", "fdcId": 175116, "per100g": { "kcal": 158, "protein": 17.96, "fat": 9.04, "carbs": 0 } },
+  { "name": "Makrele", "aisle": "meat_fish", "fdcId": 175119, "per100g": { "kcal": 205, "protein": 18.6, "fat": 13.89, "carbs": 0 } },
+  { "name": "Garnelen", "aisle": "meat_fish", "fdcId": 174210, "per100g": { "kcal": 71, "protein": 13.61, "fat": 1.01, "carbs": 0.91 } },
+  { "name": "Thunfisch (Dose)", "aisle": "canned", "fdcId": 173709, "per100g": { "kcal": 86, "protein": 19.44, "fat": 0.96, "carbs": 0 } },
+  { "name": "Sardinen (Dose)", "aisle": "canned", "fdcId": 175139, "per100g": { "kcal": 208, "protein": 24.62, "fat": 11.45, "carbs": 0 } },
+  {
+    "name": "Weizenmehl",
+    "aisle": "dry_baking",
+    "fdcId": 169761,
+    "densityGPerMl": 0.528,
+    "per100g": { "kcal": 364, "protein": 10.33, "fat": 0.98, "carbs": 76.31 }
+  },
+  {
+    "name": "Weizenvollkornmehl",
+    "aisle": "dry_baking",
+    "fdcId": 168944,
+    "per100g": { "kcal": 332, "protein": 9.61, "fat": 1.95, "carbs": 74.48 }
+  },
+  {
+    "name": "Roggenmehl",
+    "aisle": "dry_baking",
+    "fdcId": 168886,
+    "densityGPerMl": 0.431,
+    "per100g": { "kcal": 349, "protein": 10.88, "fat": 1.52, "carbs": 75.43 }
+  },
+  {
+    "name": "Maismehl",
+    "aisle": "dry_baking",
+    "fdcId": 169697,
+    "densityGPerMl": 0.516,
+    "per100g": { "kcal": 362, "protein": 8.12, "fat": 3.59, "carbs": 76.89 }
+  },
+  {
+    "name": "Speisestärke",
+    "aisle": "dry_baking",
+    "fdcId": 169698,
+    "densityGPerMl": 0.541,
+    "per100g": { "kcal": 381, "protein": 0.26, "fat": 0.05, "carbs": 91.27 }
+  },
+  {
+    "name": "Zucker",
+    "aisle": "dry_baking",
+    "fdcId": 169655,
+    "densityGPerMl": 0.845,
+    "per100g": { "kcal": 387, "protein": 0, "fat": 0, "carbs": 99.98 }
+  },
+  {
+    "name": "Puderzucker",
+    "aisle": "dry_baking",
+    "fdcId": 169656,
+    "densityGPerMl": 0.507,
+    "per100g": { "kcal": 389, "protein": 0, "fat": 0, "carbs": 99.77 }
+  },
+  {
+    "name": "Brauner Zucker",
+    "aisle": "dry_baking",
+    "fdcId": 168833,
+    "per100g": { "kcal": 380, "protein": 0.12, "fat": 0, "carbs": 98.09 }
+  },
+  {
+    "name": "Backpulver",
+    "aisle": "dry_baking",
+    "fdcId": 172803,
+    "densityGPerMl": 0.933,
+    "unitWeights": { "Packung": 15 },
+    "per100g": { "kcal": 53, "protein": 0, "fat": 0, "carbs": 27.7 }
+  },
+  {
+    "name": "Natron",
+    "aisle": "dry_baking",
+    "fdcId": 175040,
+    "densityGPerMl": 0.933,
+    "per100g": { "kcal": 0, "protein": 0, "fat": 0, "carbs": 0 }
+  },
+  {
+    "name": "Trockenhefe",
+    "aisle": "dry_baking",
+    "fdcId": 175043,
+    "densityGPerMl": 0.811,
+    "unitWeights": { "Packung": 7 },
+    "per100g": { "kcal": 325, "protein": 40.44, "fat": 7.61, "carbs": 41.22 }
+  },
+  { "name": "Gelatine", "aisle": "dry_baking", "fdcId": 169599, "per100g": { "kcal": 335, "protein": 85.6, "fat": 0.1, "carbs": 0 } },
+  {
+    "name": "Kakaopulver",
+    "aisle": "dry_baking",
+    "fdcId": 169593,
+    "densityGPerMl": 0.363,
+    "per100g": { "kcal": 228, "protein": 19.6, "fat": 13.7, "carbs": 57.9 }
+  },
+  {
+    "name": "Zartbitterschokolade",
+    "aisle": "dry_baking",
+    "fdcId": 170273,
+    "per100g": { "kcal": 598, "protein": 7.79, "fat": 42.63, "carbs": 45.9 }
+  },
+  {
+    "name": "Vollmilchschokolade",
+    "aisle": "dry_baking",
+    "fdcId": 167587,
+    "per100g": { "kcal": 535, "protein": 7.65, "fat": 29.66, "carbs": 59.4 }
+  },
+  {
+    "name": "Haferflocken",
+    "aisle": "dry_baking",
+    "fdcId": 173904,
+    "densityGPerMl": 0.342,
+    "per100g": { "kcal": 379, "protein": 13.15, "fat": 6.52, "carbs": 67.7 }
+  },
+  {
+    "name": "Semmelbrösel",
+    "aisle": "dry_baking",
+    "fdcId": 174928,
+    "densityGPerMl": 0.456,
+    "per100g": { "kcal": 395, "protein": 13.35, "fat": 5.3, "carbs": 71.98 }
+  },
+  { "name": "Rosinen", "aisle": "dry_baking", "fdcId": 168165, "per100g": { "kcal": 299, "protein": 3.3, "fat": 0.25, "carbs": 79.32 } },
+  { "name": "Datteln", "aisle": "dry_baking", "fdcId": 168191, "per100g": { "kcal": 277, "protein": 1.81, "fat": 0.15, "carbs": 74.97 } },
+  {
+    "name": "Getrocknete Aprikosen",
+    "aisle": "dry_baking",
+    "fdcId": 173941,
+    "per100g": { "kcal": 241, "protein": 3.39, "fat": 0.51, "carbs": 62.64 }
+  },
+  { "name": "Mandeln", "aisle": "dry_baking", "fdcId": 170567, "per100g": { "kcal": 579, "protein": 21.15, "fat": 49.93, "carbs": 21.55 } },
+  {
+    "name": "Haselnüsse",
+    "aisle": "dry_baking",
+    "fdcId": 170581,
+    "per100g": { "kcal": 628, "protein": 14.95, "fat": 60.75, "carbs": 16.7 }
+  },
+  {
+    "name": "Walnüsse",
+    "aisle": "dry_baking",
+    "fdcId": 170187,
+    "per100g": { "kcal": 654, "protein": 15.23, "fat": 65.21, "carbs": 13.71 }
+  },
+  {
+    "name": "Cashewkerne",
+    "aisle": "dry_baking",
+    "fdcId": 170162,
+    "per100g": { "kcal": 553, "protein": 18.22, "fat": 43.85, "carbs": 30.19 }
+  },
+  {
+    "name": "Erdnüsse",
+    "aisle": "dry_baking",
+    "fdcId": 172430,
+    "densityGPerMl": 0.617,
+    "per100g": { "kcal": 567, "protein": 25.8, "fat": 49.24, "carbs": 16.13 }
+  },
+  {
+    "name": "Pinienkerne",
+    "aisle": "dry_baking",
+    "fdcId": 170591,
+    "densityGPerMl": 0.571,
+    "per100g": { "kcal": 673, "protein": 13.69, "fat": 68.37, "carbs": 13.08 }
+  },
+  {
+    "name": "Pistazien",
+    "aisle": "dry_baking",
+    "fdcId": 170184,
+    "densityGPerMl": 0.52,
+    "per100g": { "kcal": 560, "protein": 20.16, "fat": 45.32, "carbs": 27.17 }
+  },
+  {
+    "name": "Kokosraspeln",
+    "aisle": "dry_baking",
+    "fdcId": 170170,
+    "per100g": { "kcal": 660, "protein": 6.88, "fat": 64.53, "carbs": 23.65 }
+  },
+  {
+    "name": "Sonnenblumenkerne",
+    "aisle": "dry_baking",
+    "fdcId": 170562,
+    "densityGPerMl": 0.592,
+    "per100g": { "kcal": 584, "protein": 20.78, "fat": 51.46, "carbs": 20 }
+  },
+  {
+    "name": "Kürbiskerne",
+    "aisle": "dry_baking",
+    "fdcId": 170556,
+    "densityGPerMl": 0.545,
+    "per100g": { "kcal": 559, "protein": 30.23, "fat": 49.05, "carbs": 10.71 }
+  },
+  {
+    "name": "Sesam",
+    "aisle": "dry_baking",
+    "fdcId": 170150,
+    "densityGPerMl": 0.609,
+    "per100g": { "kcal": 573, "protein": 17.73, "fat": 49.67, "carbs": 23.45 }
+  },
+  {
+    "name": "Leinsamen",
+    "aisle": "dry_baking",
+    "fdcId": 169414,
+    "per100g": { "kcal": 534, "protein": 18.29, "fat": 42.16, "carbs": 28.88 }
+  },
+  {
+    "name": "Chiasamen",
+    "aisle": "dry_baking",
+    "fdcId": 170554,
+    "per100g": { "kcal": 486, "protein": 16.54, "fat": 30.74, "carbs": 42.12 }
+  },
+  {
+    "name": "Reis",
+    "aisle": "dry_baking",
+    "fdcId": 168877,
+    "densityGPerMl": 0.782,
+    "per100g": { "kcal": 365, "protein": 7.13, "fat": 0.66, "carbs": 79.95 }
+  },
+  {
+    "name": "Vollkornreis",
+    "aisle": "dry_baking",
+    "fdcId": 169703,
+    "densityGPerMl": 0.782,
+    "per100g": { "kcal": 367, "protein": 7.54, "fat": 3.2, "carbs": 76.25 }
+  },
+  {
+    "name": "Risottoreis",
+    "aisle": "dry_baking",
+    "fdcId": 168879,
+    "densityGPerMl": 0.824,
+    "per100g": { "kcal": 360, "protein": 6.61, "fat": 0.58, "carbs": 79.34 }
+  },
+  {
+    "name": "Spaghetti",
+    "aisle": "dry_baking",
+    "fdcId": 169736,
+    "per100g": { "kcal": 371, "protein": 13.04, "fat": 1.51, "carbs": 74.67 }
+  },
+  {
+    "name": "Vollkornnudeln",
+    "aisle": "dry_baking",
+    "fdcId": 169738,
+    "per100g": { "kcal": 352, "protein": 13.87, "fat": 2.93, "carbs": 73.37 }
+  },
+  {
+    "name": "Eiernudeln",
+    "aisle": "dry_baking",
+    "fdcId": 169731,
+    "per100g": { "kcal": 384, "protein": 14.16, "fat": 4.44, "carbs": 71.27 }
+  },
+  {
+    "name": "Couscous",
+    "aisle": "dry_baking",
+    "fdcId": 169699,
+    "densityGPerMl": 0.731,
+    "per100g": { "kcal": 376, "protein": 12.76, "fat": 0.64, "carbs": 77.43 }
+  },
+  {
+    "name": "Bulgur",
+    "aisle": "dry_baking",
+    "fdcId": 170688,
+    "densityGPerMl": 0.592,
+    "per100g": { "kcal": 342, "protein": 12.29, "fat": 1.33, "carbs": 75.87 }
+  },
+  {
+    "name": "Quinoa",
+    "aisle": "dry_baking",
+    "fdcId": 168874,
+    "densityGPerMl": 0.719,
+    "per100g": { "kcal": 368, "protein": 14.12, "fat": 6.07, "carbs": 64.16 }
+  },
+  {
+    "name": "Hirse",
+    "aisle": "dry_baking",
+    "fdcId": 169702,
+    "densityGPerMl": 0.845,
+    "per100g": { "kcal": 378, "protein": 11.02, "fat": 4.22, "carbs": 72.85 }
+  },
+  {
+    "name": "Grieß",
+    "aisle": "dry_baking",
+    "fdcId": 169715,
+    "densityGPerMl": 0.706,
+    "per100g": { "kcal": 360, "protein": 12.68, "fat": 1.05, "carbs": 72.83 }
+  },
+  {
+    "name": "Maisgrieß",
+    "aisle": "dry_baking",
+    "fdcId": 168867,
+    "densityGPerMl": 0.664,
+    "per100g": { "kcal": 370, "protein": 7.11, "fat": 1.75, "carbs": 79.45 }
+  },
+  {
+    "name": "Rote Linsen",
+    "aisle": "dry_baking",
+    "fdcId": 174284,
+    "densityGPerMl": 0.811,
+    "per100g": { "kcal": 358, "protein": 23.91, "fat": 2.17, "carbs": 63.1 }
+  },
+  {
+    "name": "Linsen",
+    "aisle": "dry_baking",
+    "fdcId": 172420,
+    "densityGPerMl": 0.811,
+    "per100g": { "kcal": 352, "protein": 24.63, "fat": 1.06, "carbs": 63.35 }
+  },
+  {
+    "name": "Kichererbsen (trocken)",
+    "aisle": "dry_baking",
+    "fdcId": 173756,
+    "densityGPerMl": 0.845,
+    "per100g": { "kcal": 378, "protein": 20.47, "fat": 6.04, "carbs": 62.95 }
+  },
+  {
+    "name": "Kidneybohnen (trocken)",
+    "aisle": "dry_baking",
+    "fdcId": 175193,
+    "densityGPerMl": 0.778,
+    "per100g": { "kcal": 333, "protein": 23.58, "fat": 0.83, "carbs": 60.01 }
+  },
+  {
+    "name": "Weiße Bohnen (trocken)",
+    "aisle": "dry_baking",
+    "fdcId": 175202,
+    "densityGPerMl": 0.854,
+    "per100g": { "kcal": 333, "protein": 23.36, "fat": 0.85, "carbs": 60.27 }
+  },
+  {
+    "name": "Schwarze Bohnen (trocken)",
+    "aisle": "dry_baking",
+    "fdcId": 173734,
+    "densityGPerMl": 0.82,
+    "per100g": { "kcal": 341, "protein": 21.6, "fat": 1.42, "carbs": 62.36 }
+  },
+  {
+    "name": "Getrocknete Erbsen",
+    "aisle": "dry_baking",
+    "fdcId": 172428,
+    "densityGPerMl": 0.828,
+    "per100g": { "kcal": 364, "protein": 23.12, "fat": 3.89, "carbs": 61.63 }
+  },
+  {
+    "name": "Honig",
+    "aisle": "other",
+    "fdcId": 169640,
+    "densityGPerMl": 1.433,
+    "per100g": { "kcal": 304, "protein": 0.3, "fat": 0, "carbs": 82.4 }
+  },
+  {
+    "name": "Ahornsirup",
+    "aisle": "other",
+    "fdcId": 169661,
+    "densityGPerMl": 1.331,
+    "per100g": { "kcal": 260, "protein": 0.04, "fat": 0.06, "carbs": 67.04 }
+  },
+  {
+    "name": "Marmelade",
+    "aisle": "other",
+    "fdcId": 169641,
+    "densityGPerMl": 1.352,
+    "per100g": { "kcal": 278, "protein": 0.37, "fat": 0.07, "carbs": 68.86 }
+  },
+  {
+    "name": "Erdnussbutter",
+    "aisle": "other",
+    "fdcId": 174266,
+    "densityGPerMl": 1.09,
+    "per100g": { "kcal": 598, "protein": 22.21, "fat": 51.36, "carbs": 22.31 }
+  },
+  {
+    "name": "Tahini",
+    "aisle": "other",
+    "fdcId": 169410,
+    "densityGPerMl": 1.014,
+    "per100g": { "kcal": 570, "protein": 17.81, "fat": 48, "carbs": 26.19 }
+  },
+  { "name": "Toastbrot", "aisle": "bakery", "fdcId": 174924, "per100g": { "kcal": 266, "protein": 8.85, "fat": 3.33, "carbs": 49.42 } },
+  { "name": "Vollkornbrot", "aisle": "bakery", "fdcId": 172688, "per100g": { "kcal": 252, "protein": 12.45, "fat": 3.5, "carbs": 42.71 } },
+  { "name": "Roggenbrot", "aisle": "bakery", "fdcId": 172684, "per100g": { "kcal": 259, "protein": 8.5, "fat": 3.3, "carbs": 48.3 } },
+  {
+    "name": "Brötchen",
+    "aisle": "bakery",
+    "fdcId": 175031,
+    "unitWeights": { "Stück": 57 },
+    "per100g": { "kcal": 293, "protein": 9.9, "fat": 4.3, "carbs": 52.7 }
+  },
+  { "name": "Croissant", "aisle": "bakery", "fdcId": 174987, "per100g": { "kcal": 406, "protein": 8.2, "fat": 21, "carbs": 45.8 } },
+  { "name": "Tortilla", "aisle": "bakery", "fdcId": 167535, "per100g": { "kcal": 297, "protein": 8.01, "fat": 7.58, "carbs": 49.27 } },
+  { "name": "Knäckebrot", "aisle": "bakery", "fdcId": 172744, "per100g": { "kcal": 334, "protein": 9.6, "fat": 0.9, "carbs": 80.4 } },
+  {
+    "name": "Salz",
+    "aisle": "spices_oils",
+    "fdcId": 173468,
+    "densityGPerMl": 1.234,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 0, "protein": 0, "fat": 0, "carbs": 0 }
+  },
+  {
+    "name": "Schwarzer Pfeffer",
+    "aisle": "spices_oils",
+    "fdcId": 170931,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 251, "protein": 10.39, "fat": 3.26, "carbs": 63.95 }
+  },
+  {
+    "name": "Zimt",
+    "aisle": "spices_oils",
+    "fdcId": 171320,
+    "densityGPerMl": 0.527,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 247, "protein": 3.99, "fat": 1.24, "carbs": 80.59 }
+  },
+  {
+    "name": "Paprikapulver",
+    "aisle": "spices_oils",
+    "fdcId": 171329,
+    "densityGPerMl": 0.46,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 282, "protein": 14.14, "fat": 12.89, "carbs": 53.99 }
+  },
+  {
+    "name": "Kreuzkümmel",
+    "aisle": "spices_oils",
+    "fdcId": 170923,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 375, "protein": 17.81, "fat": 22.27, "carbs": 44.24 }
+  },
+  {
+    "name": "Kurkuma",
+    "aisle": "spices_oils",
+    "fdcId": 172231,
+    "densityGPerMl": 0.636,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 312, "protein": 9.68, "fat": 3.25, "carbs": 67.14 }
+  },
+  {
+    "name": "Muskatnuss",
+    "aisle": "spices_oils",
+    "fdcId": 171326,
+    "densityGPerMl": 0.473,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 525, "protein": 5.84, "fat": 36.31, "carbs": 49.29 }
+  },
+  {
+    "name": "Currypulver",
+    "aisle": "spices_oils",
+    "fdcId": 170924,
+    "densityGPerMl": 0.426,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 325, "protein": 14.29, "fat": 14.01, "carbs": 55.83 }
+  },
+  {
+    "name": "Chilipulver",
+    "aisle": "spices_oils",
+    "fdcId": 170932,
+    "densityGPerMl": 0.358,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 318, "protein": 12.01, "fat": 17.27, "carbs": 56.63 }
+  },
+  {
+    "name": "Oregano",
+    "aisle": "spices_oils",
+    "fdcId": 171328,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 265, "protein": 9, "fat": 4.28, "carbs": 68.92 }
+  },
+  {
+    "name": "Thymian (getrocknet)",
+    "aisle": "spices_oils",
+    "fdcId": 170938,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 276, "protein": 9.11, "fat": 7.43, "carbs": 63.94 }
+  },
+  {
+    "name": "Rosmarin (getrocknet)",
+    "aisle": "spices_oils",
+    "fdcId": 171333,
+    "densityGPerMl": 0.223,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 331, "protein": 4.88, "fat": 15.22, "carbs": 64.06 }
+  },
+  {
+    "name": "Majoran",
+    "aisle": "spices_oils",
+    "fdcId": 170928,
+    "densityGPerMl": 0.115,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 271, "protein": 12.66, "fat": 7.04, "carbs": 60.56 }
+  },
+  {
+    "name": "Lorbeerblatt",
+    "aisle": "spices_oils",
+    "fdcId": 170917,
+    "per100g": { "kcal": 313, "protein": 7.61, "fat": 8.36, "carbs": 74.97 }
+  },
+  {
+    "name": "Nelken",
+    "aisle": "spices_oils",
+    "fdcId": 171321,
+    "densityGPerMl": 0.439,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 274, "protein": 5.97, "fat": 13, "carbs": 65.53 }
+  },
+  {
+    "name": "Ingwerpulver",
+    "aisle": "spices_oils",
+    "fdcId": 170926,
+    "densityGPerMl": 0.352,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 335, "protein": 8.98, "fat": 4.24, "carbs": 71.62 }
+  },
+  {
+    "name": "Koriandersamen",
+    "aisle": "spices_oils",
+    "fdcId": 170922,
+    "densityGPerMl": 0.338,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 298, "protein": 12.37, "fat": 17.77, "carbs": 54.99 }
+  },
+  {
+    "name": "Fenchelsamen",
+    "aisle": "spices_oils",
+    "fdcId": 171323,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 345, "protein": 15.8, "fat": 14.87, "carbs": 52.29 }
+  },
+  {
+    "name": "Kardamom",
+    "aisle": "spices_oils",
+    "fdcId": 170919,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 311, "protein": 10.76, "fat": 6.7, "carbs": 68.47 }
+  },
+  {
+    "name": "Knoblauchpulver",
+    "aisle": "spices_oils",
+    "fdcId": 171325,
+    "densityGPerMl": 0.656,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 331, "protein": 16.55, "fat": 0.73, "carbs": 72.73 }
+  },
+  {
+    "name": "Zwiebelpulver",
+    "aisle": "spices_oils",
+    "fdcId": 171327,
+    "densityGPerMl": 0.467,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 341, "protein": 10.41, "fat": 1.04, "carbs": 79.12 }
+  },
+  {
+    "name": "Vanilleextrakt",
+    "aisle": "spices_oils",
+    "fdcId": 173471,
+    "densityGPerMl": 0.879,
+    "per100g": { "kcal": 288, "protein": 0.06, "fat": 0.06, "carbs": 12.65 }
+  },
+  {
+    "name": "Olivenöl",
+    "aisle": "spices_oils",
+    "fdcId": 171413,
+    "densityGPerMl": 0.913,
+    "per100g": { "kcal": 884, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Rapsöl",
+    "aisle": "spices_oils",
+    "fdcId": 172336,
+    "densityGPerMl": 0.921,
+    "per100g": { "kcal": 884, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Sonnenblumenöl",
+    "aisle": "spices_oils",
+    "fdcId": 171025,
+    "densityGPerMl": 0.921,
+    "per100g": { "kcal": 884, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Sesamöl",
+    "aisle": "spices_oils",
+    "fdcId": 171016,
+    "densityGPerMl": 0.921,
+    "per100g": { "kcal": 884, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Kokosöl",
+    "aisle": "spices_oils",
+    "fdcId": 171412,
+    "densityGPerMl": 0.921,
+    "per100g": { "kcal": 892, "protein": 0, "fat": 99.06, "carbs": 0 }
+  },
+  {
+    "name": "Butterschmalz",
+    "aisle": "spices_oils",
+    "fdcId": 173412,
+    "densityGPerMl": 0.866,
+    "per100g": { "kcal": 876, "protein": 0.28, "fat": 99.48, "carbs": 0 }
+  },
+  {
+    "name": "Schweineschmalz",
+    "aisle": "spices_oils",
+    "fdcId": 171401,
+    "densityGPerMl": 0.866,
+    "per100g": { "kcal": 902, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Apfelessig",
+    "aisle": "spices_oils",
+    "fdcId": 173469,
+    "densityGPerMl": 1.01,
+    "per100g": { "kcal": 21, "protein": 0, "fat": 0, "carbs": 0.93 }
+  },
+  {
+    "name": "Balsamico",
+    "aisle": "spices_oils",
+    "fdcId": 172241,
+    "densityGPerMl": 1.078,
+    "per100g": { "kcal": 88, "protein": 0.49, "fat": 0, "carbs": 17.03 }
+  },
+  {
+    "name": "Weißweinessig",
+    "aisle": "spices_oils",
+    "fdcId": 172237,
+    "densityGPerMl": 1.006,
+    "per100g": { "kcal": 18, "protein": 0, "fat": 0, "carbs": 0.04 }
+  },
+  {
+    "name": "Sojasauce",
+    "aisle": "spices_oils",
+    "fdcId": 174277,
+    "densityGPerMl": 1.078,
+    "per100g": { "kcal": 53, "protein": 8.14, "fat": 0.57, "carbs": 4.93 }
+  },
+  {
+    "name": "Miso",
+    "aisle": "spices_oils",
+    "fdcId": 172442,
+    "densityGPerMl": 1.162,
+    "per100g": { "kcal": 198, "protein": 12.79, "fat": 6.01, "carbs": 25.37 }
+  },
+  {
+    "name": "Fischsauce",
+    "aisle": "spices_oils",
+    "fdcId": 174531,
+    "densityGPerMl": 1.217,
+    "per100g": { "kcal": 35, "protein": 5.06, "fat": 0.01, "carbs": 3.64 }
+  },
+  {
+    "name": "Worcestersauce",
+    "aisle": "spices_oils",
+    "fdcId": 171610,
+    "densityGPerMl": 1.162,
+    "per100g": { "kcal": 77, "protein": 0, "fat": 0, "carbs": 19.17 }
+  },
+  {
+    "name": "Ketchup",
+    "aisle": "spices_oils",
+    "fdcId": 168556,
+    "densityGPerMl": 1.014,
+    "per100g": { "kcal": 101, "protein": 1.04, "fat": 0.1, "carbs": 27.4 }
+  },
+  {
+    "name": "Mayonnaise",
+    "aisle": "spices_oils",
+    "fdcId": 171009,
+    "densityGPerMl": 0.93,
+    "per100g": { "kcal": 680, "protein": 0.96, "fat": 74.85, "carbs": 0.57 }
+  },
+  {
+    "name": "Senf",
+    "aisle": "spices_oils",
+    "fdcId": 172234,
+    "densityGPerMl": 1.052,
+    "per100g": { "kcal": 60, "protein": 3.74, "fat": 3.34, "carbs": 5.83 }
+  },
+  {
+    "name": "Tomatenmark",
+    "aisle": "spices_oils",
+    "fdcId": 170459,
+    "densityGPerMl": 1.116,
+    "per100g": { "kcal": 82, "protein": 4.32, "fat": 0.47, "carbs": 18.91 }
+  },
+  {
+    "name": "Scharfe Sauce",
+    "aisle": "spices_oils",
+    "fdcId": 171186,
+    "densityGPerMl": 1.318,
+    "per100g": { "kcal": 93, "protein": 1.93, "fat": 0.93, "carbs": 19.16 }
+  },
+  {
+    "name": "Gehackte Tomaten",
+    "aisle": "canned",
+    "fdcId": 170051,
+    "unitWeights": { "Dose": 400 },
+    "per100g": { "kcal": 16, "protein": 0.79, "fat": 0.25, "carbs": 3.47 }
+  },
+  {
+    "name": "Passierte Tomaten",
+    "aisle": "canned",
+    "fdcId": 170460,
+    "densityGPerMl": 1.057,
+    "unitWeights": { "Dose": 400 },
+    "per100g": { "kcal": 38, "protein": 1.65, "fat": 0.21, "carbs": 8.98 }
+  },
+  {
+    "name": "Kichererbsen (Dose)",
+    "aisle": "canned",
+    "fdcId": 173800,
+    "unitWeights": { "Dose": 400 },
+    "per100g": { "kcal": 139, "protein": 7.05, "fat": 2.77, "carbs": 22.53 }
+  },
+  {
+    "name": "Kidneybohnen (Dose)",
+    "aisle": "canned",
+    "fdcId": 173741,
+    "unitWeights": { "Dose": 400 },
+    "per100g": { "kcal": 84, "protein": 5.22, "fat": 0.6, "carbs": 14.5 }
+  },
+  {
+    "name": "Weiße Bohnen (Dose)",
+    "aisle": "canned",
+    "fdcId": 175204,
+    "unitWeights": { "Dose": 400 },
+    "per100g": { "kcal": 114, "protein": 7.26, "fat": 0.29, "carbs": 21.2 }
+  },
+  {
+    "name": "Mais (Dose)",
+    "aisle": "canned",
+    "fdcId": 169214,
+    "unitWeights": { "Dose": 400 },
+    "per100g": { "kcal": 67, "protein": 2.29, "fat": 1.22, "carbs": 14.34 }
+  },
+  {
+    "name": "Kokosmilch",
+    "aisle": "canned",
+    "fdcId": 170173,
+    "densityGPerMl": 0.955,
+    "unitWeights": { "Dose": 400 },
+    "per100g": { "kcal": 197, "protein": 2.02, "fat": 21.33, "carbs": 2.81 }
+  },
+  {
+    "name": "Kondensmilch",
+    "aisle": "canned",
+    "fdcId": 171276,
+    "densityGPerMl": 1.065,
+    "per100g": { "kcal": 134, "protein": 6.81, "fat": 7.56, "carbs": 10.04 }
+  },
+  {
+    "name": "Gezuckerte Kondensmilch",
+    "aisle": "canned",
+    "fdcId": 171275,
+    "densityGPerMl": 1.293,
+    "per100g": { "kcal": 321, "protein": 7.91, "fat": 8.7, "carbs": 54.4 }
+  },
+  { "name": "Ananas (Dose)", "aisle": "canned", "fdcId": 169126, "per100g": { "kcal": 60, "protein": 0.42, "fat": 0.08, "carbs": 15.7 } },
+  {
+    "name": "Mandarinen (Dose)",
+    "aisle": "canned",
+    "fdcId": 169106,
+    "per100g": { "kcal": 37, "protein": 0.62, "fat": 0.03, "carbs": 9.57 }
+  },
+  { "name": "Oliven", "aisle": "canned", "fdcId": 169094, "per100g": { "kcal": 116, "protein": 0.84, "fat": 10.9, "carbs": 6.04 } },
+  { "name": "Essiggurken", "aisle": "canned", "fdcId": 168558, "per100g": { "kcal": 12, "protein": 0.5, "fat": 0.3, "carbs": 2.41 } },
+  { "name": "Kapern", "aisle": "canned", "fdcId": 172238, "per100g": { "kcal": 23, "protein": 2.36, "fat": 0.86, "carbs": 4.89 } },
+  { "name": "Sauerkraut", "aisle": "canned", "fdcId": 169279, "per100g": { "kcal": 19, "protein": 0.91, "fat": 0.14, "carbs": 4.28 } },
+  {
+    "name": "Erbsen (tiefgekühlt)",
+    "aisle": "frozen",
+    "fdcId": 170016,
+    "per100g": { "kcal": 77, "protein": 5.22, "fat": 0.4, "carbs": 13.62 }
+  },
+  {
+    "name": "Spinat (tiefgekühlt)",
+    "aisle": "frozen",
+    "fdcId": 169287,
+    "per100g": { "kcal": 29, "protein": 3.63, "fat": 0.57, "carbs": 4.21 }
+  },
+  {
+    "name": "Brokkoli (tiefgekühlt)",
+    "aisle": "frozen",
+    "fdcId": 169968,
+    "per100g": { "kcal": 26, "protein": 2.81, "fat": 0.29, "carbs": 4.78 }
+  },
+  {
+    "name": "Mais (tiefgekühlt)",
+    "aisle": "frozen",
+    "fdcId": 168398,
+    "per100g": { "kcal": 88, "protein": 3.02, "fat": 0.78, "carbs": 20.71 }
+  },
+  {
+    "name": "Blaubeeren (tiefgekühlt)",
+    "aisle": "frozen",
+    "fdcId": 173950,
+    "per100g": { "kcal": 51, "protein": 0.42, "fat": 0.64, "carbs": 12.17 }
+  },
+  {
+    "name": "Himbeeren (tiefgekühlt)",
+    "aisle": "frozen",
+    "fdcId": 168209,
+    "per100g": { "kcal": 56, "protein": 1.15, "fat": 0.81, "carbs": 12.55 }
+  },
+  {
+    "name": "Erdbeeren (tiefgekühlt)",
+    "aisle": "frozen",
+    "fdcId": 168173,
+    "per100g": { "kcal": 35, "protein": 0.43, "fat": 0.11, "carbs": 9.13 }
+  },
+  {
+    "name": "Gemüsemischung (tiefgekühlt)",
+    "aisle": "frozen",
+    "fdcId": 170471,
+    "per100g": { "kcal": 72, "protein": 3.33, "fat": 0.52, "carbs": 13.47 }
+  },
+  { "name": "Pommes frites", "aisle": "frozen", "fdcId": 168442, "per100g": { "kcal": 147, "protein": 2.24, "fat": 4.66, "carbs": 24.81 } },
+  {
+    "name": "Fischstäbchen",
+    "aisle": "frozen",
+    "fdcId": 174195,
+    "per100g": { "kcal": 277, "protein": 11.01, "fat": 16.23, "carbs": 21.66 }
+  },
+  { "name": "Vanilleeis", "aisle": "frozen", "fdcId": 167575, "per100g": { "kcal": 207, "protein": 3.5, "fat": 11, "carbs": 23.6 } },
+  {
+    "name": "Orangensaft",
+    "aisle": "drinks",
+    "fdcId": 169098,
+    "densityGPerMl": 1.048,
+    "per100g": { "kcal": 45, "protein": 0.7, "fat": 0.2, "carbs": 10.4 }
+  },
+  {
+    "name": "Apfelsaft",
+    "aisle": "drinks",
+    "fdcId": 173933,
+    "densityGPerMl": 1.048,
+    "per100g": { "kcal": 46, "protein": 0.1, "fat": 0.13, "carbs": 11.3 }
+  },
+  {
+    "name": "Zitronensaft",
+    "aisle": "drinks",
+    "fdcId": 167747,
+    "densityGPerMl": 1.031,
+    "per100g": { "kcal": 22, "protein": 0.35, "fat": 0.24, "carbs": 6.9 }
+  },
+  {
+    "name": "Limettensaft",
+    "aisle": "drinks",
+    "fdcId": 168156,
+    "densityGPerMl": 1.023,
+    "per100g": { "kcal": 25, "protein": 0.42, "fat": 0.07, "carbs": 8.42 }
+  },
+  {
+    "name": "Tomatensaft",
+    "aisle": "drinks",
+    "fdcId": 170545,
+    "densityGPerMl": 1.027,
+    "per100g": { "kcal": 17, "protein": 0.85, "fat": 0.29, "carbs": 3.53 }
+  },
+  {
+    "name": "Kaffee",
+    "aisle": "drinks",
+    "fdcId": 171890,
+    "densityGPerMl": 1.002,
+    "per100g": { "kcal": 1, "protein": 0.12, "fat": 0.02, "carbs": 0 }
+  },
+  {
+    "name": "Schwarztee",
+    "aisle": "drinks",
+    "fdcId": 173227,
+    "densityGPerMl": 1.002,
+    "per100g": { "kcal": 1, "protein": 0, "fat": 0, "carbs": 0.3 }
+  },
+  {
+    "name": "Rotwein",
+    "aisle": "drinks",
+    "fdcId": 173190,
+    "densityGPerMl": 0.994,
+    "per100g": { "kcal": 85, "protein": 0.07, "fat": 0, "carbs": 2.61 }
+  },
+  {
+    "name": "Weißwein",
+    "aisle": "drinks",
+    "fdcId": 174837,
+    "densityGPerMl": 0.994,
+    "per100g": { "kcal": 82, "protein": 0.07, "fat": 0, "carbs": 2.6 }
+  },
+  {
+    "name": "Bier",
+    "aisle": "drinks",
+    "fdcId": 168746,
+    "densityGPerMl": 1.004,
+    "per100g": { "kcal": 43, "protein": 0.46, "fat": 0, "carbs": 3.55 }
+  },
+  {
+    "name": "Rum",
+    "aisle": "drinks",
+    "fdcId": 174817,
+    "densityGPerMl": 0.94,
+    "per100g": { "kcal": 231, "protein": 0, "fat": 0, "carbs": 0 }
+  },
+  {
+    "name": "Sojamilch",
+    "aisle": "drinks",
+    "fdcId": 172446,
+    "densityGPerMl": 1.027,
+    "per100g": { "kcal": 54, "protein": 3.27, "fat": 1.75, "carbs": 6.28 }
+  },
+  {
+    "name": "Mandelmilch",
+    "aisle": "drinks",
+    "fdcId": 174832,
+    "densityGPerMl": 1.107,
+    "per100g": { "kcal": 15, "protein": 0.4, "fat": 0.96, "carbs": 1.31 }
+  },
+  {
+    "name": "Kokoswasser",
+    "aisle": "drinks",
+    "fdcId": 174831,
+    "densityGPerMl": 1.036,
+    "per100g": { "kcal": 18, "protein": 0.22, "fat": 0, "carbs": 4.24 }
+  },
+  {
+    "name": "Mineralwasser",
+    "aisle": "drinks",
+    "fdcId": 174158,
+    "densityGPerMl": 1.002,
+    "per100g": { "kcal": 0, "protein": 0, "fat": 0, "carbs": 0 }
+  },
+  { "name": "Grüne Bohnen", "aisle": "produce", "fdcId": 169961, "per100g": { "kcal": 31, "protein": 1.83, "fat": 0.22, "carbs": 6.97 } },
+  {
+    "name": "Erbsen (frisch)",
+    "aisle": "produce",
+    "fdcId": 170419,
+    "per100g": { "kcal": 81, "protein": 5.42, "fat": 0.4, "carbs": 14.45 }
+  },
+  { "name": "Maiskolben", "aisle": "produce", "fdcId": 169998, "per100g": { "kcal": 86, "protein": 3.27, "fat": 1.35, "carbs": 18.7 } },
+  { "name": "Chinakohl", "aisle": "produce", "fdcId": 169979, "per100g": { "kcal": 16, "protein": 1.2, "fat": 0.2, "carbs": 3.23 } },
+  { "name": "Pak Choi", "aisle": "produce", "fdcId": 170390, "per100g": { "kcal": 13, "protein": 1.5, "fat": 0.2, "carbs": 2.18 } },
+  { "name": "Mangold", "aisle": "produce", "fdcId": 169991, "per100g": { "kcal": 19, "protein": 1.8, "fat": 0.2, "carbs": 3.74 } },
+  {
+    "name": "Mairübe",
+    "aisle": "produce",
+    "fdcId": 170465,
+    "unitWeights": { "Stück": 122 },
+    "per100g": { "kcal": 28, "protein": 0.9, "fat": 0.1, "carbs": 6.43 }
+  },
+  { "name": "Artischocke", "aisle": "produce", "fdcId": 169205, "per100g": { "kcal": 47, "protein": 3.27, "fat": 0.15, "carbs": 10.51 } },
+  { "name": "Okra", "aisle": "produce", "fdcId": 169260, "per100g": { "kcal": 33, "protein": 1.93, "fat": 0.19, "carbs": 7.45 } },
+  { "name": "Shiitake", "aisle": "produce", "fdcId": 169242, "per100g": { "kcal": 34, "protein": 2.24, "fat": 0.49, "carbs": 6.79 } },
+  { "name": "Austernpilze", "aisle": "produce", "fdcId": 168580, "per100g": { "kcal": 33, "protein": 3.31, "fat": 0.41, "carbs": 6.09 } },
+  {
+    "name": "Braune Champignons",
+    "aisle": "produce",
+    "fdcId": 168434,
+    "per100g": { "kcal": 22, "protein": 2.5, "fat": 0.1, "carbs": 4.3 }
+  },
+  { "name": "Jalapeño", "aisle": "produce", "fdcId": 168576, "per100g": { "kcal": 29, "protein": 0.91, "fat": 0.37, "carbs": 6.5 } },
+  {
+    "name": "Rote Chilischote",
+    "aisle": "produce",
+    "fdcId": 170106,
+    "per100g": { "kcal": 40, "protein": 1.87, "fat": 0.44, "carbs": 8.81 }
+  },
+  { "name": "Zitronenschale", "aisle": "produce", "fdcId": 167749, "per100g": { "kcal": 47, "protein": 1.5, "fat": 0.3, "carbs": 16 } },
+  { "name": "Orangenschale", "aisle": "produce", "fdcId": 169103, "per100g": { "kcal": 97, "protein": 1.5, "fat": 0.2, "carbs": 25 } },
+  {
+    "name": "Getrocknete Tomaten",
+    "aisle": "produce",
+    "fdcId": 168567,
+    "per100g": { "kcal": 258, "protein": 14.11, "fat": 2.97, "carbs": 55.76 }
+  },
+  {
+    "name": "Feige",
+    "aisle": "produce",
+    "fdcId": 173021,
+    "unitWeights": { "Stück": 50 },
+    "per100g": { "kcal": 74, "protein": 0.75, "fat": 0.3, "carbs": 19.18 }
+  },
+  { "name": "Granatapfel", "aisle": "produce", "fdcId": 169134, "per100g": { "kcal": 83, "protein": 1.67, "fat": 1.17, "carbs": 18.7 } },
+  { "name": "Cranberries", "aisle": "produce", "fdcId": 171722, "per100g": { "kcal": 46, "protein": 0.46, "fat": 0.13, "carbs": 11.97 } },
+  { "name": "Johannisbeeren", "aisle": "produce", "fdcId": 173964, "per100g": { "kcal": 56, "protein": 1.4, "fat": 0.2, "carbs": 13.8 } },
+  {
+    "name": "Nektarine",
+    "aisle": "produce",
+    "fdcId": 169914,
+    "unitWeights": { "Stück": 142 },
+    "per100g": { "kcal": 44, "protein": 1.06, "fat": 0.32, "carbs": 10.55 }
+  },
+  { "name": "Aprikose", "aisle": "produce", "fdcId": 171697, "per100g": { "kcal": 48, "protein": 1.4, "fat": 0.39, "carbs": 11.12 } },
+  {
+    "name": "Clementine",
+    "aisle": "produce",
+    "fdcId": 168195,
+    "unitWeights": { "Stück": 74 },
+    "per100g": { "kcal": 47, "protein": 0.85, "fat": 0.15, "carbs": 12.02 }
+  },
+  {
+    "name": "Mandarine",
+    "aisle": "produce",
+    "fdcId": 169105,
+    "unitWeights": { "Stück": 88 },
+    "per100g": { "kcal": 53, "protein": 0.81, "fat": 0.31, "carbs": 13.34 }
+  },
+  { "name": "Papaya", "aisle": "produce", "fdcId": 169926, "per100g": { "kcal": 43, "protein": 0.47, "fat": 0.26, "carbs": 10.82 } },
+  { "name": "Honigmelone", "aisle": "produce", "fdcId": 169911, "per100g": { "kcal": 36, "protein": 0.54, "fat": 0.14, "carbs": 9.09 } },
+  { "name": "Nori", "aisle": "produce", "fdcId": 168458, "per100g": { "kcal": 35, "protein": 5.81, "fat": 0.28, "carbs": 5.11 } },
+  { "name": "Gruyère", "aisle": "chilled", "fdcId": 171242, "per100g": { "kcal": 413, "protein": 29.81, "fat": 32.34, "carbs": 0.36 } },
+  { "name": "Brie", "aisle": "chilled", "fdcId": 172177, "per100g": { "kcal": 334, "protein": 20.75, "fat": 27.68, "carbs": 0.45 } },
+  {
+    "name": "Fettarmer Joghurt",
+    "aisle": "chilled",
+    "fdcId": 170886,
+    "densityGPerMl": 1.036,
+    "per100g": { "kcal": 63, "protein": 5.25, "fat": 1.55, "carbs": 7.04 }
+  },
+  {
+    "name": "Griechischer Joghurt",
+    "aisle": "chilled",
+    "fdcId": 170894,
+    "per100g": { "kcal": 59, "protein": 10.19, "fat": 0.39, "carbs": 3.6 }
+  },
+  {
+    "name": "Frische Nudeln",
+    "aisle": "chilled",
+    "fdcId": 169727,
+    "per100g": { "kcal": 288, "protein": 11.31, "fat": 2.3, "carbs": 54.73 }
+  },
+  {
+    "name": "Frischhefe",
+    "aisle": "chilled",
+    "fdcId": 175042,
+    "unitWeights": { "Packung": 42 },
+    "per100g": { "kcal": 105, "protein": 8.4, "fat": 1.9, "carbs": 18.1 }
+  },
+  { "name": "Räucherlachs", "aisle": "meat_fish", "fdcId": 173687, "per100g": { "kcal": 117, "protein": 18.28, "fat": 4.32, "carbs": 0 } },
+  { "name": "Miesmuscheln", "aisle": "meat_fish", "fdcId": 174216, "per100g": { "kcal": 86, "protein": 11.9, "fat": 2.24, "carbs": 3.69 } },
+  { "name": "Tintenfisch", "aisle": "meat_fish", "fdcId": 174223, "per100g": { "kcal": 92, "protein": 15.58, "fat": 1.38, "carbs": 3.08 } },
+  {
+    "name": "Reisnudeln",
+    "aisle": "dry_baking",
+    "fdcId": 169742,
+    "per100g": { "kcal": 364, "protein": 5.95, "fat": 0.56, "carbs": 80.18 }
+  },
+  {
+    "name": "Sobanudeln",
+    "aisle": "dry_baking",
+    "fdcId": 168906,
+    "per100g": { "kcal": 336, "protein": 14.38, "fat": 0.71, "carbs": 74.62 }
+  },
+  {
+    "name": "Mohn",
+    "aisle": "dry_baking",
+    "fdcId": 171330,
+    "densityGPerMl": 0.595,
+    "per100g": { "kcal": 525, "protein": 17.99, "fat": 41.56, "carbs": 28.13 }
+  },
+  {
+    "name": "Melasse",
+    "aisle": "other",
+    "fdcId": 168820,
+    "densityGPerMl": 1.424,
+    "per100g": { "kcal": 290, "protein": 0, "fat": 0.1, "carbs": 74.73 }
+  },
+  {
+    "name": "Agavendicksaft",
+    "aisle": "other",
+    "fdcId": 170277,
+    "densityGPerMl": 0.93,
+    "per100g": { "kcal": 310, "protein": 0.09, "fat": 0.45, "carbs": 76.37 }
+  },
+  {
+    "name": "Weißer Pfeffer",
+    "aisle": "spices_oils",
+    "fdcId": 170933,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 296, "protein": 10.4, "fat": 2.12, "carbs": 68.61 }
+  },
+  {
+    "name": "Safran",
+    "aisle": "spices_oils",
+    "fdcId": 170934,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 310, "protein": 11.43, "fat": 5.85, "carbs": 65.37 }
+  },
+  {
+    "name": "Piment",
+    "aisle": "spices_oils",
+    "fdcId": 171315,
+    "densityGPerMl": 0.406,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 263, "protein": 6.09, "fat": 8.69, "carbs": 72.12 }
+  },
+  {
+    "name": "Kümmel",
+    "aisle": "spices_oils",
+    "fdcId": 170918,
+    "densityGPerMl": 0.453,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 333, "protein": 19.77, "fat": 14.59, "carbs": 49.9 }
+  },
+  {
+    "name": "Anis",
+    "aisle": "spices_oils",
+    "fdcId": 171316,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 337, "protein": 17.6, "fat": 15.9, "carbs": 50.02 }
+  },
+  {
+    "name": "Salbei (getrocknet)",
+    "aisle": "spices_oils",
+    "fdcId": 170935,
+    "densityGPerMl": 0.135,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 315, "protein": 10.63, "fat": 12.75, "carbs": 60.73 }
+  },
+  {
+    "name": "Basilikum (getrocknet)",
+    "aisle": "spices_oils",
+    "fdcId": 171317,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 233, "protein": 22.98, "fat": 4.07, "carbs": 47.75 }
+  },
+  {
+    "name": "Estragon",
+    "aisle": "spices_oils",
+    "fdcId": 170937,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 295, "protein": 22.77, "fat": 7.24, "carbs": 50.22 }
+  },
+  {
+    "name": "Senfsamen",
+    "aisle": "spices_oils",
+    "fdcId": 170929,
+    "densityGPerMl": 0.426,
+    "unitWeights": { "Prise": 0.5 },
+    "per100g": { "kcal": 508, "protein": 26.08, "fat": 36.24, "carbs": 28.09 }
+  },
+  {
+    "name": "Erdnussöl",
+    "aisle": "spices_oils",
+    "fdcId": 171410,
+    "densityGPerMl": 0.913,
+    "per100g": { "kcal": 884, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Leinöl",
+    "aisle": "spices_oils",
+    "fdcId": 167702,
+    "densityGPerMl": 0.921,
+    "per100g": { "kcal": 884, "protein": 0.11, "fat": 99.98, "carbs": 0 }
+  },
+  {
+    "name": "Maiskeimöl",
+    "aisle": "spices_oils",
+    "fdcId": 171029,
+    "densityGPerMl": 0.921,
+    "per100g": { "kcal": 900, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Sojaöl",
+    "aisle": "spices_oils",
+    "fdcId": 171411,
+    "densityGPerMl": 0.921,
+    "per100g": { "kcal": 884, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Walnussöl",
+    "aisle": "spices_oils",
+    "fdcId": 171030,
+    "densityGPerMl": 0.921,
+    "per100g": { "kcal": 884, "protein": 0, "fat": 100, "carbs": 0 }
+  },
+  {
+    "name": "Rotweinessig",
+    "aisle": "spices_oils",
+    "fdcId": 172240,
+    "densityGPerMl": 1.01,
+    "per100g": { "kcal": 19, "protein": 0.04, "fat": 0, "carbs": 0.27 }
+  },
+  {
+    "name": "Teriyakisauce",
+    "aisle": "spices_oils",
+    "fdcId": 171167,
+    "densityGPerMl": 1.217,
+    "per100g": { "kcal": 89, "protein": 5.93, "fat": 0.02, "carbs": 15.56 }
+  },
+  {
+    "name": "Austernsauce",
+    "aisle": "spices_oils",
+    "fdcId": 174529,
+    "densityGPerMl": 1.217,
+    "per100g": { "kcal": 51, "protein": 1.35, "fat": 0.25, "carbs": 10.92 }
+  },
+  {
+    "name": "Hoisinsauce",
+    "aisle": "spices_oils",
+    "fdcId": 172886,
+    "densityGPerMl": 1.082,
+    "per100g": { "kcal": 220, "protein": 3.31, "fat": 3.39, "carbs": 44.08 }
+  },
+  {
+    "name": "Barbecuesauce",
+    "aisle": "spices_oils",
+    "fdcId": 174523,
+    "densityGPerMl": 1.209,
+    "per100g": { "kcal": 172, "protein": 0.82, "fat": 0.63, "carbs": 40.77 }
+  },
+  {
+    "name": "Italienisches Dressing",
+    "aisle": "spices_oils",
+    "fdcId": 171019,
+    "densityGPerMl": 0.993,
+    "per100g": { "kcal": 240, "protein": 0.41, "fat": 21.12, "carbs": 12.12 }
+  },
+  { "name": "Nudelsauce", "aisle": "canned", "fdcId": 171192, "per100g": { "kcal": 50, "protein": 1.39, "fat": 1.61, "carbs": 7.43 } },
+  {
+    "name": "Hühnerbrühe (Pulver)",
+    "aisle": "spices_oils",
+    "fdcId": 171562,
+    "densityGPerMl": 0.406,
+    "per100g": { "kcal": 267, "protein": 16.66, "fat": 13.88, "carbs": 18.01 }
+  },
+  {
+    "name": "Rinderbrühe (Pulver)",
+    "aisle": "spices_oils",
+    "fdcId": 171560,
+    "per100g": { "kcal": 213, "protein": 15.97, "fat": 8.89, "carbs": 17.4 }
+  },
+  {
+    "name": "Hühnerbrühe",
+    "aisle": "canned",
+    "fdcId": 172884,
+    "densityGPerMl": 1.014,
+    "per100g": { "kcal": 36, "protein": 2.52, "fat": 1.2, "carbs": 3.53 }
+  },
+  {
+    "name": "Rinderbrühe",
+    "aisle": "canned",
+    "fdcId": 172883,
+    "densityGPerMl": 1.014,
+    "per100g": { "kcal": 13, "protein": 1.97, "fat": 0.09, "carbs": 1.2 }
+  },
+  {
+    "name": "Traubensaft",
+    "aisle": "drinks",
+    "fdcId": 173042,
+    "densityGPerMl": 1.069,
+    "per100g": { "kcal": 60, "protein": 0.37, "fat": 0.13, "carbs": 14.77 }
+  },
+  {
+    "name": "Ananassaft",
+    "aisle": "drinks",
+    "fdcId": 168187,
+    "densityGPerMl": 1.057,
+    "per100g": { "kcal": 53, "protein": 0.36, "fat": 0.12, "carbs": 12.87 }
+  },
+  {
+    "name": "Grüntee",
+    "aisle": "drinks",
+    "fdcId": 171917,
+    "densityGPerMl": 1.036,
+    "per100g": { "kcal": 1, "protein": 0.22, "fat": 0, "carbs": 0 }
+  },
+  {
+    "name": "Wodka",
+    "aisle": "drinks",
+    "fdcId": 174818,
+    "densityGPerMl": 0.94,
+    "per100g": { "kcal": 231, "protein": 0, "fat": 0, "carbs": 0 }
+  },
+  { "name": "Quark", "aisle": "chilled" },
+  { "name": "Magerquark", "aisle": "chilled" },
+  { "name": "Mascarpone", "aisle": "chilled" },
+  { "name": "Vanillezucker", "aisle": "dry_baking", "unitWeights": { "Packung": 8 } },
+  { "name": "Reisessig", "aisle": "spices_oils" },
+  { "name": "Matcha", "aisle": "dry_baking" }
+]

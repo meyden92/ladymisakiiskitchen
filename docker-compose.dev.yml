@@ -1,0 +1,91 @@
+# Local development database, photo storage and mail catcher. Disposable: safe to destroy and recreate.
+#
+#   docker compose -f docker-compose.dev.yml up -d --wait
+#   docker compose -f docker-compose.dev.yml down -v   # -v also drops the data
+#
+# Then in your local .env:
+#   DATABASE_URL=postgresql://julskitchen:julskitchen@127.0.0.1:5432/julskitchen
+#   SMTP_HOST=127.0.0.1, SMTP_PORT=1025, SMTP_SECURE=false
+#   AWS_ENDPOINT=http://127.0.0.1:9000, AWS_ACCESS_KEY_ID=julskitchen, AWS_SECRET_ACCESS_KEY=julskitchen
+#   AWS_BUCKET_NAME=julskitchen-media, AWS_BACKUP_BUCKET_NAME=julskitchen-backups
+#   CDN_URL=http://localhost:9000/julskitchen-media
+# Every mail the dev server sends lands in Mailpit: http://localhost:8025
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: julskitchen-postgres-dev
+    environment:
+      POSTGRES_USER: julskitchen
+      POSTGRES_PASSWORD: julskitchen
+      POSTGRES_DB: julskitchen
+      # Timestamps are stored as timestamptz with the cluster pinned to UTC.
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      # Postgres 18+ wants the mount at /var/lib/postgresql, not .../data.
+      - julskitchen-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U julskitchen -d julskitchen"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: julskitchen-mailpit-dev
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rustfs:
+    # S3-compatible stand-in for R2, the same image as the E2E stack.
+    image: rustfs/rustfs:1.0.0-rc.2
+    container_name: julskitchen-rustfs-dev
+    environment:
+      RUSTFS_ACCESS_KEY: julskitchen
+      RUSTFS_SECRET_KEY: julskitchen
+    ports:
+      # Loopback only: the media bucket allows anonymous reads.
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - julskitchen-s3data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rustfs-buckets:
+    # One-shot: creates the media bucket with anonymous reads, as R2 serves it
+    # under CDN_URL, and the private backup bucket. Idempotent, so it runs on every `up`.
+    image: amazon/aws-cli:2.44.5
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: julskitchen
+      AWS_SECRET_ACCESS_KEY: julskitchen
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["sh", "-c"]
+    command:
+      - >
+        aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket julskitchen-media 2>/dev/null
+        || aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket julskitchen-media;
+        aws --endpoint-url http://rustfs:9000 s3api put-bucket-policy --bucket julskitchen-media
+        --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::julskitchen-media/*"]}]}';
+        aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket julskitchen-backups 2>/dev/null
+        || aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket julskitchen-backups
+
+volumes:
+  julskitchen-pgdata:
+  julskitchen-s3data:

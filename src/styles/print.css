@@ -1,0 +1,32 @@
+/*
+ * Printing is the one exception to the dark-only design: paper gets a light
+ * background and dark text. Elements that make no sense on paper opt out with
+ * `data-print="hide"`.
+ */
+@layer base {
+  @media print {
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      background: white;
+      color: black;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: black;
+    }
+  }
+}
+
+/* In the top layer, so it wins over the `display` a component module gives the element. */
+@layer utilities {
+  @media print {
+    [data-print="hide"] {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,113 @@
+# Disposable end-to-end stack (luna's ADR 0006). Started and destroyed by
+# `bun run test:e2e` (scripts/e2e/run.ts); not meant to be run by hand.
+#
+# No container_name, no fixed host port and no persistent volume: the wrapper
+# runs each stack under a unique project name with random ports, and `down -v`
+# removes the named volumes with it. Every ${…} below is supplied by the
+# wrapper, which also passes `--env-file /dev/null` so Compose never reads the
+# repo's .env.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: julskitchen
+      POSTGRES_PASSWORD: julskitchen
+      POSTGRES_DB: julskitchen
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      # Published for the suite's `db` fixture.
+      - "127.0.0.1:${E2E_POSTGRES_PORT:?}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U julskitchen -d julskitchen"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  rustfs:
+    image: rustfs/rustfs:1.0.0-rc.2
+    environment:
+      RUSTFS_ACCESS_KEY: ${E2E_S3_ACCESS_KEY_ID:?}
+      RUSTFS_SECRET_KEY: ${E2E_S3_SECRET_ACCESS_KEY:?}
+    ports:
+      # Loopback only: the media bucket allows anonymous reads. The app reaches
+      # this port through host.docker.internal, which Docker Desktop forwards to
+      # the host's loopback; on Linux it is the bridge gateway and would not reach it.
+      - "127.0.0.1:${E2E_S3_PORT:?}:9000"
+    volumes:
+      - s3data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    # Catches every mail the app sends; the `mailbox` fixture reads them through its API.
+    image: axllent/mailpit:v1.34.1
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      # Refuses every other domain, so specs reach a failing send with an
+      # `@unzustellbar.test` address (fixtures/accounts.ts) without an outage.
+      MP_SMTP_ALLOWED_RECIPIENTS: "@julskitchen\\.test$"
+    ports:
+      # The API, published for the `mailbox` fixture. SMTP (1025) stays inside the stack.
+      - "127.0.0.1:${E2E_MAILPIT_PORT:?}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      args:
+        BUILD_COMMIT: ${E2E_BUILD_COMMIT:-unknown}
+    image: julskitchen:e2e
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://julskitchen:julskitchen@postgres:5432/julskitchen
+      BETTER_AUTH_SECRET: ${E2E_BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_URL: http://localhost:${E2E_APP_PORT:?}
+      # The app and the test browser must reach storage by the same host name,
+      # because presigned URLs sign the host. The browser maps
+      # host.docker.internal to 127.0.0.1 (see playwright.config.ts).
+      AWS_ENDPOINT: http://host.docker.internal:${E2E_S3_PORT:?}
+      # Path-style addressing: the bucket belongs in CDN_URL, never in AWS_ENDPOINT.
+      CDN_URL: http://host.docker.internal:${E2E_S3_PORT:?}/${E2E_S3_BUCKET:?}
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${E2E_S3_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${E2E_S3_SECRET_ACCESS_KEY:?}
+      AWS_BUCKET_NAME: ${E2E_S3_BUCKET:?}
+      AWS_BACKUP_BUCKET_NAME: ${E2E_S3_BACKUP_BUCKET:?}
+      # Specs run the background tasks themselves (`bun run task`), never on a schedule.
+      SCHEDULER_ENABLED: "false"
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_SECURE: "false"
+      # Mailpit accepts any login (MP_SMTP_AUTH_ACCEPT_ANY).
+      SMTP_USER: e2e
+      SMTP_PASSWORD: e2e
+      MAIL_FROM: JulsKitchen <kueche@julskitchen.lunashare.app>
+      # The suite plays the one reverse proxy in front of the app: each test
+      # context sends its own `x-forwarded-for` (tests/e2e/fixtures/test.ts),
+      # which is how it gets its own rate-limit bucket.
+      TRUSTED_PROXY_HOPS: 1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${E2E_APP_PORT:?}:3000"
+
+volumes:
+  pgdata:
+  s3data:

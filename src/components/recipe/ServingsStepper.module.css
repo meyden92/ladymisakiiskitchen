@@ -1,0 +1,22 @@
+@layer components {
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* Touch targets of at least 44 px. */
+  .step {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .value {
+    min-width: 2ch;
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}

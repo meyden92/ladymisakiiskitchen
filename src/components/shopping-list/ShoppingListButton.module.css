@@ -1,0 +1,11 @@
+@layer components {
+  /* Touch target of at least 44 px. */
+  .trigger {
+    min-height: 2.75rem;
+  }
+
+  .stepper {
+    display: flex;
+    justify-content: center;
+  }
+}

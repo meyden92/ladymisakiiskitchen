@@ -1,0 +1,49 @@
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 2rem;
+    padding-inline: var(--space-3) var(--space-1);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-raised);
+    font-size: var(--text-sm);
+  }
+
+  .remove {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--color-text-muted);
+
+    &:hover {
+      background-color: var(--color-surface);
+      color: var(--color-text);
+    }
+  }
+}

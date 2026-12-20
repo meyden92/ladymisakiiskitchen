@@ -1,0 +1,56 @@
+{
+  "compilerOptions": {
+    /* Base Options: */
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "esnext",
+    "allowJs": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "moduleDetection": "force",
+    "removeComments": true,
+    "preserveConstEnums": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    /* Strictness */
+    "strict": true,
+    "alwaysStrict": true,
+    "strictNullChecks": true,
+    "checkJs": true,
+    "noImplicitOverride": true,
+    // "exactOptionalPropertyTypes": true,
+    /* Linting */
+    "noUncheckedIndexedAccess": true,
+    "noImplicitAny": true,
+    "noImplicitReturns": true,
+    "noImplicitThis": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnusedLabels": false,
+    "noUncheckedSideEffectImports": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false,
+    "verbatimModuleSyntax": true,
+    /* Bundled projects */
+    "lib": ["dom", "dom.iterable", "ESNext"],
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    /* Path aliases */
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "vite.config.ts", "playwright.config.ts", "tests/**/*.ts"],
+  "exclude": [
+    "./node_modules/**/*",
+    "./.output/**/*",
+    "./.storybook/**/*",
+    ".claude/**/*",
+    "./docs/**/*",
+    "./test-results/**/*",
+    "./playwright-report/**/*"
+  ]
+}

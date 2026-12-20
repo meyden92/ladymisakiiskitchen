@@ -1,0 +1,55 @@
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-surface);
+    break-inside: avoid;
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+
+    & dt {
+      font-size: var(--text-xs);
+      line-height: var(--leading-xs);
+      color: var(--color-text-muted);
+    }
+
+    & dd {
+      margin: 0;
+      font-weight: var(--weight-medium);
+    }
+  }
+
+  .note {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    color: var(--color-text-muted);
+  }
+
+  @media print {
+    .root {
+      border-color: currentColor;
+      background-color: transparent;
+    }
+
+    .values dt,
+    .note {
+      color: inherit;
+    }
+  }
+}

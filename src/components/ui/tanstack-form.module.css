@@ -1,0 +1,73 @@
+/* Form primitives and field wrappers for the TanStack Form bindings. */
+@layer components {
+  /* ---- Shell ------------------------------------------------------------ */
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  /* Only carries `disabled`; its children lay out as the form's own. */
+  .fieldset {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .loading {
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+  }
+
+  .loadingText {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+
+  /* ---- Item / label / helper text --------------------------------------- */
+  .item {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .label {
+    &[data-error="true"] {
+      color: var(--color-strawberry);
+    }
+
+    /* Dimmed while an async validator is in flight. */
+    &[data-validating="true"] {
+      opacity: 0.75;
+    }
+  }
+
+  .description {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+  }
+
+  .message {
+    color: var(--color-strawberry);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    font-weight: var(--weight-medium);
+    animation: formMessageIn 200ms ease;
+  }
+
+  @keyframes formMessageIn {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  /* Inline "(optional)" suffix after a label. */
+  .hint {
+    margin-left: var(--space-1);
+    color: var(--color-text-muted);
+  }
+}

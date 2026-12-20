@@ -1,0 +1,29 @@
+@layer components {
+  .editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .title {
+    margin: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .hint {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .preview {
+    min-height: 10rem;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+}

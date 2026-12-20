@@ -1,0 +1,55 @@
+@layer components {
+  .root {
+    display: inline-flex;
+    gap: var(--space-1);
+  }
+
+  .star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    & svg {
+      width: 1.75rem;
+      height: 1.75rem;
+      transition: color var(--duration-fast) var(--ease-out-expo);
+    }
+
+    &[data-filled="true"] {
+      color: var(--color-strawberry);
+
+      & svg {
+        fill: currentColor;
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  /* Hovering previews the choice: every star up to the pointer lights up, the ones after it do not. */
+  .root:has(.star:enabled:hover) .star {
+    color: var(--color-strawberry);
+
+    & svg {
+      fill: currentColor;
+    }
+  }
+
+  .root .star:enabled:hover ~ .star {
+    color: var(--color-text-muted);
+
+    & svg {
+      fill: none;
+    }
+  }
+}

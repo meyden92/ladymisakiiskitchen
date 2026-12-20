@@ -1,0 +1,17 @@
+/*
+ * Entry stylesheet. The layer statement fixes the cascade order (luna's ADR 0003, adopted in epic #1): a
+ * utility on a component root wins over the component's own module without
+ * `!important`. The Vite config prepends the same statement to every CSS Module,
+ * because the first sheet to name a layer ranks it and a module can load first.
+ * Each imported file wraps itself in its layer rather than relying on
+ * `@import … layer()`: the dev style collector also serves the files raw, and
+ * an unlayered copy of the reset would outrank every module on first paint.
+ */
+@layer reset, base, components, utilities;
+
+@import "./reset.css";
+@import "./tokens.css";
+@import "./base.css";
+@import "./motion.css";
+@import "./utilities.css";
+@import "./print.css";

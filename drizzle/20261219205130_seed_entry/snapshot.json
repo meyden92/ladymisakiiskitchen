@@ -1,0 +1,97 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9130a9fd-3efd-40f4-92b7-edc8d9f87095",
+  "prevIds": [
+    "82ba7e06-8432-4b8d-bce4-a556b0d8fed4"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "seed_entry"
+      ],
+      "writes": [
+        "s|tbl|public.seed_entry",
+        "n|tbl|public.seed_entry",
+        "e|tbl|public.seed_entry",
+        "n|rel|public.seed_entry",
+        "n|type|public.seed_entry",
+        "n|rel|public.seed_entry_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "seed_entry",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "seed_entry",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "seed_entry",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "seed_entry",
+        "name": "seed_entry_pkey",
+        "columns": [
+          "kind",
+          "name"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "seed_entry",
+        "name": "seed_entry_kind_check",
+        "value": "\"kind\" in ('ingredient', 'category')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

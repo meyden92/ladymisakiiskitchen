@@ -1,0 +1,9 @@
+@layer components {
+  .root {
+    white-space: nowrap;
+  }
+
+  .star {
+    color: var(--color-strawberry);
+  }
+}

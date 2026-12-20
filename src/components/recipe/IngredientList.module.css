@@ -1,0 +1,33 @@
+@layer components {
+  .groupName {
+    margin: var(--space-3) 0 var(--space-2);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .lines {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      break-inside: avoid;
+    }
+  }
+
+  .quantity {
+    font-weight: var(--weight-medium);
+  }
+
+  .toTaste {
+    color: var(--color-text-muted);
+  }
+
+  @media print {
+    .toTaste {
+      color: inherit;
+    }
+  }
+}

@@ -1,0 +1,38 @@
+@layer components {
+  .root {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3);
+  }
+
+  .image {
+    width: 16rem;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+  }
+
+  .picker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .input {
+    max-width: 100%;
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+}

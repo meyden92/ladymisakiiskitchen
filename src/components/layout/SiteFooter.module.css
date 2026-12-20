@@ -1,0 +1,23 @@
+@layer components {
+  .root {
+    padding: var(--space-6) var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .link {
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    color: var(--color-text-muted);
+
+    &:hover {
+      color: var(--color-secondary);
+    }
+  }
+}

@@ -1,0 +1,33 @@
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: min(100%, 26rem);
+    margin-inline: auto;
+    padding-block: var(--space-12);
+  }
+
+  .title {
+    margin: 0;
+  }
+
+  .error,
+  .success {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .error {
+    color: var(--color-text);
+    background: color-mix(in oklab, var(--color-strawberry) 18%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-strawberry) 50%, transparent);
+  }
+
+  .success {
+    color: var(--color-text);
+    background: color-mix(in oklab, var(--color-leaf) 15%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-leaf) 45%, transparent);
+  }
+}
