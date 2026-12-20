@@ -411,5 +411,10 @@ export async function deleteRecipe(id: string, handle: Db | Tx = db): Promise<vo
     const imageIds = [row.coverImageId, ...stepImages.map((step) => step.imageId)].filter((imageId) => imageId !== null);
     return deleteImageRows(imageIds, tx);
   });
-  await deleteImageObjects(images);
+  // The recipe is gone for good once the transaction commits. A bucket failure
+  // now only leaves orphaned photo objects, so it is logged instead of failing a
+  // delete that already happened.
+  await deleteImageObjects(images).catch((error: unknown) => {
+    console.error(`[deleteRecipe] photo objects of recipe ${id} stay in the bucket:`, images.map((image) => image.id).join(', '), error);
+  });
 }
