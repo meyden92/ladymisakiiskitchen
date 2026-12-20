@@ -19,6 +19,10 @@
   --color-strawberry: #e5484d;
   --color-leaf: #6cc48a;
 
+  /* Mixed from the tokens above. Field borders reach 3:1 (WCAG 1.4.11)
+     against the field (surface), the page (bg) and raised surfaces. */
+  --color-input-border: color-mix(in oklab, var(--color-text-muted) 55%, var(--color-border));
+
   /* ---- Fonts ----------------------------------------------------------- */
   --font-heading: "Fraunces Variable", ui-serif, Georgia, serif;
   --font-heading-axes: "SOFT" 100, "WONK" 1;

@@ -203,7 +203,7 @@
     inline-size: 1rem;
     block-size: 1rem;
     accent-color: var(--color-primary);
-    border-color: color-mix(in oklab, var(--color-text-muted) 45%, var(--color-border));
+    border-color: var(--color-input-border);
 
     &:focus-visible {
       outline: 2px solid var(--color-secondary);
