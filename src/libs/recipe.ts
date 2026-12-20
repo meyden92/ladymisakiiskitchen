@@ -2,6 +2,9 @@
 
 import { formatQuantity, type Quantity } from './kitchen';
 
+/** A recipe's slug when its title leaves nothing usable (an emoji-only title). */
+export const FALLBACK_RECIPE_SLUG = 'rezept';
+
 export const RECIPE_STATUSES = ['draft', 'published'] as const;
 export type RecipeStatus = (typeof RECIPE_STATUSES)[number];
 

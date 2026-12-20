@@ -25,7 +25,7 @@ import type { RecipeView } from '@/db/queries/recipes';
 import type { TaxonomyEntry } from '@/db/queries/taxonomy';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { queryKeys } from '@/libs/query-keys';
-import { DIFFICULTIES, type Difficulty, difficultyLabel } from '@/libs/recipe';
+import { DIFFICULTIES, type Difficulty, difficultyLabel, FALLBACK_RECIPE_SLUG } from '@/libs/recipe';
 import { slugify } from '@/libs/slug';
 import { formatDecimalInput } from '@/schemas/catalog-schema';
 import { type RecipeFormValues, recipeFormSchema } from '@/schemas/recipe-schema';
@@ -234,7 +234,7 @@ export function RecipeEditor({
                     <Input
                       id={id}
                       value={field.state.value}
-                      placeholder={slugify(title) || 'rezept'}
+                      placeholder={slugify(title) || FALLBACK_RECIPE_SLUG}
                       onChange={(event) => field.handleChange(event.target.value)}
                     />
                   )}

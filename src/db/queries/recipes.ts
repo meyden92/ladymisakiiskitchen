@@ -4,7 +4,7 @@ import { deleteImageObjects } from '@/libs/image-store';
 import type { ImageRef } from '@/libs/images';
 import type { IngredientFacts, Quantity } from '@/libs/kitchen';
 import { type RatingStats, ratingStats } from '@/libs/rating';
-import { type Difficulty, type RecipeStatus, totalMinutes } from '@/libs/recipe';
+import { type Difficulty, FALLBACK_RECIPE_SLUG, type RecipeStatus, totalMinutes } from '@/libs/recipe';
 import { slugify, uniqueSlug } from '@/libs/slug';
 import type { RecipeInput } from '@/schemas/recipe-schema';
 import { type Db, db, type Tx } from '../client';
@@ -278,7 +278,7 @@ export async function saveRecipe(input: RecipeInput, handle: Db | Tx = db): Prom
     // recipe ingredients and tag assignments before recipe rows, this the other way round.
     await lockRatingStats(tx);
     const id = input.id ?? crypto.randomUUID();
-    const slug = await uniqueSlug(slugify(input.slug) || slugify(input.title), 'rezept', async (candidate) => {
+    const slug = await uniqueSlug(slugify(input.slug) || slugify(input.title), FALLBACK_RECIPE_SLUG, async (candidate) => {
       const [taken] = await tx
         .select({ id: recipe.id })
         .from(recipe)
