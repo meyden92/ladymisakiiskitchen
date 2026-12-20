@@ -3,6 +3,7 @@ import { and, eq, ne } from 'drizzle-orm';
 import { type Db, db, type Tx } from '../client';
 import * as schema from '../schema';
 import { type Role, user } from '../schema';
+import { lockRatingStats } from './locks';
 
 /**
  * better-auth's database adapter, built here so `db` never leaves `src/db/`.
@@ -55,6 +56,8 @@ export function registerAfterAccountDeleted(fn: AfterAccountDeleted): void {
  */
 export async function deleteUserAccount(userId: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
+    // A hook recomputes the Bewertung statistics, so the lock comes before the user row's.
+    await lockRatingStats(tx);
     await tx.delete(user).where(eq(user.id, userId));
     for (const hook of afterAccountDeletedHooks) await hook(tx, { userId });
   });
