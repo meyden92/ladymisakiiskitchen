@@ -26,6 +26,13 @@ test('the home page loads nothing from another domain than its own and the media
   expect(foreign).toEqual([]);
 });
 
+test('the default share image is an absolute URL that loads', async ({ page, request }) => {
+  await page.goto('/');
+  const ogImage = (await page.locator('meta[property="og:image"]').getAttribute('content')) ?? '';
+  expect(ogImage).toMatch(/^https?:\/\/[^/]+\/og-default\.png$/);
+  expect((await request.get(ogImage)).status()).toBe(200);
+});
+
 test('on a phone the navigation opens as a menu', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');

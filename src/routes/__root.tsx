@@ -38,7 +38,7 @@ export const Route = createRootRouteWithContext<RootRouteContext>()({
       { name: 'description', content: 'Juls liebste Rezepte zum Nachkochen.' },
       { name: 'theme-color', content: THEME_COLOR },
       { property: 'og:site_name', content: 'JulsKitchen' },
-      { property: 'og:image', content: '/og-default.png' },
+      { property: 'og:image', content: new URL('/og-default.png', getRuntimeConfig().siteUrl).href },
     ],
     links: [
       { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
