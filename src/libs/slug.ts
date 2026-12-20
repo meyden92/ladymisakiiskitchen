@@ -1,4 +1,4 @@
-const SPELLED_OUT: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
+import { foldUmlauts } from './umlauts';
 
 /**
  * The URL form of a name: lower case, umlauts spelled out (ä → ae, ß → ss),
@@ -6,9 +6,7 @@ const SPELLED_OUT: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 
  * nothing usable is left (an emoji-only name); `uniqueSlug` handles that.
  */
 export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[äöüß]/g, (char) => SPELLED_OUT[char] ?? char)
+  return foldUmlauts(text)
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')

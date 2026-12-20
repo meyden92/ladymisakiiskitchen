@@ -2,6 +2,7 @@ import { and, asc, count, countDistinct, eq, inArray, type SQL, sql } from 'driz
 import { UserFacingError } from '@/libs/errors';
 import { type Aisle, type CountUnit, completeNutrition, type IngredientFacts } from '@/libs/kitchen';
 import { type PageWindow, pageWindow } from '@/libs/paging';
+import { foldUmlauts, SPELLED_OUT } from '@/libs/umlauts';
 import type { IngredientInput } from '@/schemas/catalog-schema';
 import { type Db, db, type Tx } from '../client';
 import { ingredient, ingredientGroup, ingredientUnitWeight, recipe, recipeIngredient, shoppingListCheck } from '../schema';
@@ -11,16 +12,15 @@ import { assertNameFree, stillUsedError } from './names';
 export const INGREDIENTS_PAGE_SIZE = 25;
 const SUGGESTION_LIMIT = 10;
 
-/** Lower case with umlauts spelled out, so "kaese", "Käse" and "KÄSE" meet. `foldText` is the same rule in SQL. */
-function foldText(text: string): string {
-  return text.toLowerCase().replaceAll('ä', 'ae').replaceAll('ö', 'oe').replaceAll('ü', 'ue').replaceAll('ß', 'ss');
-}
-
-const foldedName = sql`replace(replace(replace(replace(lower(${ingredient.name}), 'ä', 'ae'), 'ö', 'oe'), 'ü', 'ue'), 'ß', 'ss')`;
+/** `foldUmlauts` of the ingredient's name, in SQL. */
+const foldedName = Object.entries(SPELLED_OUT).reduce<SQL>(
+  (folded, [umlaut, spelled]) => sql`replace(${folded}, ${umlaut}, ${spelled})`,
+  sql`lower(${ingredient.name})`,
+);
 
 /** `q` folded and with LIKE's wildcards escaped, ready to be wrapped in `%`. */
 function likeTerm(q: string): string {
-  return foldText(q).replace(/[\\%_]/g, (char) => `\\${char}`);
+  return foldUmlauts(q).replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
 function nameContains(q: string): SQL {
