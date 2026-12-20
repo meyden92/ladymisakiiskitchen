@@ -174,18 +174,21 @@ function RecipeHead({ recipe, servings }: { recipe: RecipeView; servings: number
       </p>
       {recipe.summary && <p className={styles.summary}>{recipe.summary}</p>}
       <dl className={styles.facts}>
-        <div>
-          <dt>Gesamtzeit</dt>
-          <dd>
-            {formatMinutes(recipe.totalMinutes)}
-            {times.length > 1 && (
-              <span className={styles.breakdown}>
-                {' '}
-                ({times.map((time) => `${time.label} ${formatMinutes(time.minutes ?? 0)}`).join(', ')})
-              </span>
-            )}
-          </dd>
-        </div>
+        {/* A recipe without any time says nothing about it rather than "0 Min." */}
+        {recipe.totalMinutes > 0 && (
+          <div>
+            <dt>Gesamtzeit</dt>
+            <dd>
+              {formatMinutes(recipe.totalMinutes)}
+              {times.length > 1 && (
+                <span className={styles.breakdown}>
+                  {' '}
+                  ({times.map((time) => `${time.label} ${formatMinutes(time.minutes ?? 0)}`).join(', ')})
+                </span>
+              )}
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Schwierigkeit</dt>
           <dd>{difficultyLabel(recipe.difficulty)}</dd>

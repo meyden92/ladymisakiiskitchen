@@ -27,10 +27,12 @@ export function RecipeCard({ card }: { card: RecipeCardData }) {
       <div className={styles.body}>
         <h3 className={styles.title}>{card.title}</h3>
         <p className={styles.meta}>
-          <span className={styles.time}>
-            <Clock aria-hidden />
-            {formatMinutes(card.totalMinutes)}
-          </span>
+          {card.totalMinutes > 0 && (
+            <span className={styles.time}>
+              <Clock aria-hidden />
+              {formatMinutes(card.totalMinutes)}
+            </span>
+          )}
           <span>{card.category.name}</span>
           {card.rating && <RatingSummary stats={card.rating} />}
         </p>

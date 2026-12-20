@@ -282,6 +282,29 @@ test('the page carries Recipe JSON-LD, Open Graph, Twitter and a canonical link'
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical ?? '');
 });
 
+test('a recipe without any time shows no Gesamtzeit, on its page and on its card', async ({ authorPage }) => {
+  const noTimeTitle = `Ohne Uhr ${suffix}`;
+  await startRecipe(authorPage, noTimeTitle);
+  await authorPage.getByLabel('Arbeitszeit in Minuten').fill('');
+  await authorPage.getByLabel('Koch-/Backzeit in Minuten').fill('');
+  await upload(authorPage, authorPage.getByLabel('Titelfoto'), PHOTO);
+  await addLine(authorPage, { ingredient: 'Salz' });
+  await addStep(authorPage, 'Alles verrühren.');
+  const { slug: noTimeSlug } = await saveDraft(authorPage);
+  await authorPage.getByRole('button', { name: 'Veröffentlichen' }).click();
+  await expect(authorPage.getByRole('button', { name: 'Zurück auf Entwurf' })).toBeVisible();
+
+  await authorPage.goto(`/rezepte/${noTimeSlug}`);
+  await expect(authorPage.getByRole('heading', { level: 1, name: noTimeTitle })).toBeVisible();
+  await expect(authorPage.getByText('Schwierigkeit')).toBeVisible();
+  await expect(authorPage.getByText('Gesamtzeit')).toHaveCount(0);
+
+  await authorPage.goto(`/rezepte?q=${encodeURIComponent(noTimeTitle)}`);
+  const card = authorPage.getByRole('link', { name: new RegExp(noTimeTitle) });
+  await expect(card).toBeVisible();
+  await expect(card).not.toContainText('Min.');
+});
+
 test('JSON-LD leaves out a time that was left empty', async ({ authorPage }) => {
   await authorPage.goto(`/rezepte/${draftSlug}`);
   const jsonLd = JSON.parse((await authorPage.locator('script[type="application/ld+json"]').textContent()) ?? '');
