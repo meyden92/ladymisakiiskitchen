@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { FormNotice } from '@/components/account/AccountPanel';
 import { Avatar } from '@/components/account/Avatar';
 import { SubmitButton } from '@/components/account/SubmitButton';
@@ -14,19 +14,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/components/ui/button';
+import { SquareImagePicker } from '@/components/ui/SquareImagePicker';
 import { FormWithSchema, InputField } from '@/components/ui/tanstack-form';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { authClient } from '@/libs/auth/auth-client';
 import { authErrorMessage } from '@/libs/auth/auth-errors';
 import { GENERIC_ERROR_MESSAGE } from '@/libs/errors';
-import { IMAGE_REFUSED, IMAGE_TYPES, isAcceptedImage } from '@/libs/images';
 import { STATUS_MAX_LENGTH } from '@/libs/limits';
 import { queryKeys } from '@/libs/query-keys';
-import { cn } from '@/libs/utils';
 import { changePasswordSchema, deleteAccountSchema, statusSchema } from '@/schemas/account-schema';
-import { errorBodySchema } from '@/schemas/error-body-schema';
 import { deleteOwnAccount, removeOwnAvatar, setOwnStatus } from '@/server/fns/account';
 import styles from './konto.module.css';
 
@@ -85,83 +82,18 @@ function useRefreshSession() {
   };
 }
 
-const UPLOAD_FAILED = 'Das Bild konnte gerade nicht hochgeladen werden. Versuch es gleich noch einmal.';
-
-/** Sends one photo to `/api/upload/avatar`; rejects with a German message. */
-async function uploadAvatar(file: File): Promise<void> {
-  const body = new FormData();
-  body.append('file', file);
-  // A network failure rejects with the browser's own (English) text.
-  const response = await fetch('/api/upload/avatar', { method: 'POST', body }).catch(() => {
-    throw new Error(UPLOAD_FAILED);
-  });
-  if (response.ok) return;
-  const json: unknown = await response.json().catch(() => null);
-  throw new Error(errorBodySchema.safeParse(json).data?.error ?? UPLOAD_FAILED);
-}
-
 function AvatarSection({ hasAvatar }: { hasAvatar: boolean }) {
-  const id = useId();
-  const hydrated = useHydrated();
   const refreshSession = useRefreshSession();
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-
-  const run = async (change: () => Promise<void>) => {
-    setFailure(null);
-    setBusy(true);
-    try {
-      await change();
-      await refreshSession();
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : GENERIC_ERROR_MESSAGE);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <section className={styles.section}>
       <h2>Profilbild</h2>
       <p>Ein JPG-, PNG- oder WebP-Bild bis 20 MB; es wird quadratisch um die Mitte zugeschnitten.</p>
-      <div className={styles.row}>
-        <input
-          id={id}
-          type="file"
-          accept={IMAGE_TYPES.join(',')}
-          className={cn('sr-only', styles.fileInput)}
-          disabled={!hydrated || busy}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            // Cleared so picking the same file again fires `change` again.
-            event.target.value = '';
-            if (!file) return;
-            if (!isAcceptedImage(file)) {
-              setFailure(IMAGE_REFUSED);
-              return;
-            }
-            void run(() => uploadAvatar(file));
-          }}
-        />
-        <label
-          htmlFor={id}
-          className={buttonVariants({ variant: 'secondary' })}
-          aria-disabled={!hydrated || busy}
-        >
-          {hasAvatar ? 'Bild ändern' : 'Bild hochladen'}
-        </label>
-        {hasAvatar && (
-          <Button
-            variant="ghost"
-            disabled={!hydrated || busy}
-            onClick={() => run(() => removeOwnAvatar())}
-          >
-            Bild entfernen
-          </Button>
-        )}
-        {busy && <Spinner />}
-      </div>
-      {failure && <FormNotice tone="error">{failure}</FormNotice>}
+      <SquareImagePicker
+        hasImage={hasAvatar}
+        uploadUrl="/api/upload/avatar"
+        onRemove={() => removeOwnAvatar()}
+        onChange={refreshSession}
+      />
     </section>
   );
 }

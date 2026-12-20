@@ -36,6 +36,10 @@ _Avoid_: Anleitung, Step, Arbeitsschritt
 Die Art des Gerichts, etwa „Hauptgericht“ oder „Dessert“; jedes **Rezept** hat genau eine.
 _Avoid_: Rubrik, Gang, Typ
 
+**Kategoriebild**:
+Das quadratisch zugeschnittene Bild einer **Kategorie**, das auf der Startseite ihren Kreis füllt; ohne Kategoriebild bleibt der Kreis leer. Höchstens eines pro Kategorie, ein neues ersetzt das alte.
+_Avoid_: Kategorie-Icon, Kategoriefoto
+
 **Tag**:
 Ein frei vergebenes Merkmal eines **Rezepts**, etwa „vegetarisch“ oder „schnell“; ein Rezept kann beliebig viele haben.
 _Avoid_: Label, Schlagwort, Kategorie

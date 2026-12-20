@@ -5,9 +5,11 @@ import { toast } from 'sonner';
 import { ConfirmDeleteDialog } from '@/components/author/ConfirmDeleteDialog';
 import { CreateNamedForm, RenameButton } from '@/components/author/NamedEntryForms';
 import { categoriesQuery } from '@/components/recipe/recipe-queries';
+import { SquareImagePicker } from '@/components/ui/SquareImagePicker';
 import { SortableList } from '@/components/ui/sortable-list';
+import { squareImageUrl } from '@/libs/images';
 import { queryKeys } from '@/libs/query-keys';
-import { deleteCategory, reorderCategories, saveCategory } from '@/server/fns/taxonomy';
+import { deleteCategory, removeCategoryImage, reorderCategories, saveCategory } from '@/server/fns/taxonomy';
 import styles from './verwaltung.module.css';
 
 export const Route = createFileRoute('/_author/verwaltung/kategorien')({
@@ -56,9 +58,31 @@ function CategoriesPage() {
         renderItem={(entry, handle) => (
           <div className={styles.entry}>
             {handle}
+            {entry.imageId ? (
+              <img
+                src={squareImageUrl(entry.imageId)}
+                alt=""
+                className={styles.categoryImage}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span
+                className={styles.categoryImage}
+                aria-hidden
+              />
+            )}
             <span className={styles.entryName}>{entry.name}</span>
             <span className={styles.muted}>{entry.slug}</span>
-            <span className={styles.actions}>
+            <div className={styles.actions}>
+              <SquareImagePicker
+                hasImage={entry.imageId !== null}
+                uploadUrl={`/api/upload/category-image?id=${encodeURIComponent(entry.id)}`}
+                onRemove={() => removeCategoryImage({ data: { id: entry.id } })}
+                onChange={refresh}
+                subject={entry.name}
+                size="sm"
+              />
               <RenameButton
                 title="Kategorie umbenennen"
                 name={entry.name}
@@ -75,7 +99,7 @@ function CategoriesPage() {
                   await refresh();
                 }}
               />
-            </span>
+            </div>
           </div>
         )}
       />

@@ -1,0 +1,2 @@
+ALTER TABLE "category" ADD COLUMN "image_id" text;--> statement-breakpoint
+ALTER TABLE "category" ADD CONSTRAINT "category_image_id_image_id_fkey" FOREIGN KEY ("image_id") REFERENCES "image"("id") ON DELETE SET NULL;

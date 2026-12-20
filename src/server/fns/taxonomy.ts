@@ -5,6 +5,7 @@ import {
   removeCategory,
   removeTag,
   reorderCategoryEntries,
+  replaceCategoryImage,
   saveCategoryEntry,
   saveTagEntry,
 } from '@/db/queries/taxonomy';
@@ -36,6 +37,12 @@ export const deleteCategory = createServerFn({ method: 'POST' })
   .middleware(appMiddleware({ auth: 'author' }))
   .validator(idOnlySchema)
   .handler(({ data }) => removeCategory(data.id));
+
+/** Removes the category's Kategoriebild; uploading one goes through `/api/upload/category-image`. */
+export const removeCategoryImage = createServerFn({ method: 'POST' })
+  .middleware(appMiddleware({ auth: 'author' }))
+  .validator(idOnlySchema)
+  .handler(({ data }) => replaceCategoryImage(data.id, null));
 
 export const saveTag = createServerFn({ method: 'POST' })
   .middleware(appMiddleware({ auth: 'author' }))

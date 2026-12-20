@@ -114,6 +114,15 @@
     background:
       linear-gradient(var(--fill), var(--fill)) padding-box,
       conic-gradient(from var(--ring-angle), var(--color-primary), var(--color-leaf), var(--color-primary)) border-box;
+    /* Clips the Kategoriebild to the inside of the ring. */
+    overflow: hidden;
+  }
+
+  .circleImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   /* On hover the ring thickens and glows; it also turns, unless motion is reduced. */
