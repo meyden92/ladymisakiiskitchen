@@ -1,4 +1,4 @@
-/* Shared by the author's catalogue pages (Zutaten, Kategorien, Tags). */
+/* Shared by the author's pages (Rezepte, Zutaten, Kategorien, Tags, Mitglieder, Seiten). */
 @layer components {
   .page {
     display: flex;
@@ -30,6 +30,8 @@
   }
 
   .tableWrap {
+    /* The containing block of the header's `.sr-only` labels, which would otherwise widen the page past the scroll box. */
+    position: relative;
     overflow-x: auto;
   }
 
