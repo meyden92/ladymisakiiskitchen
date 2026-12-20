@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { test } from '../fixtures/test';
 
 /** `--color-bg` (#18161B) as the browser reports a computed colour. */
@@ -111,6 +111,31 @@ test('the footer links to the legal pages', async ({ page }) => {
   for (const name of ['Über mich', 'Impressum', 'Datenschutz']) {
     await expect(footer.getByRole('link', { name })).toBeVisible();
   }
+});
+
+const SOCIAL_ORIGINS = {
+  Instagram: 'https://www.instagram.com',
+  YouTube: 'https://www.youtube.com',
+  Pinterest: 'https://www.pinterest.com',
+};
+
+async function expectSocialLinks(region: Locator) {
+  for (const [name, origin] of Object.entries(SOCIAL_ORIGINS)) {
+    const link = region.getByRole('link', { name });
+    await expect(link).toBeVisible();
+    expect(new URL((await link.getAttribute('href')) ?? '').origin).toBe(origin);
+    await expect(link).toHaveAttribute('target', '_blank');
+  }
+}
+
+test('the sidebar, the phone menu and the footer link to Instagram, YouTube and Pinterest', async ({ page }) => {
+  await page.goto('/');
+  await expectSocialLinks(page.getByRole('navigation', { name: 'Hauptnavigation' }));
+  await expectSocialLinks(page.getByRole('contentinfo'));
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole('banner').getByRole('button', { name: 'Menü' }).click();
+  await expectSocialLinks(page.getByRole('dialog'));
 });
 
 test('an unknown route answers 404 with a German page', async ({ page }) => {
