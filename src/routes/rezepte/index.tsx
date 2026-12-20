@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, redirect } from '@tanstack/react-router';
 import { SearchX, SlidersHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type ChosenIngredient, IngredientFilterField } from '@/components/recipe/IngredientFilterField';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
 import { activeFilterCount, RecipeFilters } from '@/components/recipe/RecipeFilters';
@@ -16,6 +16,7 @@ import {
   type RecipeSearchParam,
   recipeSearchSchema,
   validateRecipeSearch,
+  withoutUnknownTaxonomy,
 } from '@/schemas/recipe-search-schema';
 import styles from './index.module.css';
 
@@ -23,12 +24,19 @@ export const Route = createFileRoute('/rezepte/')({
   validateSearch: validateRecipeSearch,
   // No `loaderDeps`: a new search keeps this match, so the loader refreshes in the background and the
   // page (with the search field the visitor is typing in) stays mounted instead of a pending screen.
-  loader: ({ context, location }) =>
-    Promise.all([
-      context.queryClient.ensureQueryData(recipeListQuery({ search: recipeSearchSchema.parse(location.search) })),
+  loader: async ({ context, location }) => {
+    const [categories, tags] = await Promise.all([
       context.queryClient.ensureQueryData(categoriesQuery),
       context.queryClient.ensureQueryData(tagsQuery),
-    ]),
+    ]);
+    // A category or tag that does not exist leaves the URL, so the filter bar never holds it.
+    const known = withoutUnknownTaxonomy(validateRecipeSearch(location.search), {
+      categorySlugs: categories.map((entry) => entry.slug),
+      tagSlugs: tags.map((entry) => entry.slug),
+    });
+    if (known) throw redirect({ to: '/rezepte', search: known, replace: true });
+    await context.queryClient.ensureQueryData(recipeListQuery({ search: recipeSearchSchema.parse(location.search) }));
+  },
   head: () => ({ meta: [{ title: 'Rezepte | JulsKitchen' }] }),
   component: RecipesPage,
 });
@@ -42,12 +50,22 @@ function RecipesPage() {
   // Names of ingredients picked here before the server has answered with them.
   const [picked, setPicked] = useState<ChosenIngredient[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // The notice about ignored parameters, kept after `ignoriert` left the URL, until the next change.
+  const [notice, setNotice] = useState<RecipeSearchParam[]>([]);
+
+  useEffect(() => {
+    if (!ignoriert) return;
+    setNotice(ignoriert);
+    void navigate({ search: (previous) => ({ ...previous, ignoriert: undefined }), replace: true });
+  }, [ignoriert, navigate]);
 
   /** Applies a change; any change but paging starts again on the first page. */
-  const update = (change: Partial<RecipeSearch>) =>
-    navigate({ search: (previous) => ({ ...previous, ignoriert: undefined, seite: undefined, ...change }) });
+  const update = (change: Partial<RecipeSearch>) => {
+    setNotice([]);
+    return navigate({ search: (previous) => ({ ...previous, ignoriert: undefined, seite: undefined, ...change }) });
+  };
 
-  const ignored = new Set<RecipeSearchParam>([...(ignoriert ?? []), ...(result?.ignored ?? [])]);
+  const ignored = new Set<RecipeSearchParam>([...(ignoriert ?? notice), ...(result?.ignored ?? [])]);
   const names = new Map([...picked, ...(result?.ingredients ?? [])].map((entry) => [entry.id, entry.name]));
   const chosen = (ids: string[] | undefined): ChosenIngredient[] => (ids ?? []).map((id) => ({ id, name: names.get(id) ?? '…' }));
   const chooseIngredients = (param: 'mit' | 'ohne', ingredients: ChosenIngredient[]) => {

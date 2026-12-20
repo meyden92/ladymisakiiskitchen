@@ -214,6 +214,38 @@ test('a manipulated URL shows a normal page and says what it ignored', async ({ 
   }
 });
 
+test('the notice about ignored parts shows once and leaves the address without a new history entry', async ({ page }) => {
+  await page.goto('/');
+  await page.goto(`/rezepte?q=${token}&minSterne=9`);
+  const notice = page.getByRole('status').filter({ hasText: 'ignoriert' });
+  await expect(notice).toHaveText('Ein Teil der Suche in der Adresse passt nicht und wird ignoriert: Mindestbewertung.');
+  await expect(page).not.toHaveURL(/ignoriert/);
+  await expect(resultTitles(page)).toHaveCount(3);
+
+  await page.reload();
+  await expect(resultTitles(page)).toHaveCount(3);
+  await expect(notice).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a forged notice parameter names nothing the address holds validly', async ({ page }) => {
+  await page.goto(`/rezepte?q=${token}&ignoriert=${encodeURIComponent('["q"]')}`);
+  await expect(resultTitles(page)).toHaveCount(3);
+  await expect(page.getByRole('status').filter({ hasText: 'ignoriert' })).toHaveCount(0);
+});
+
+test('an unknown category is dropped from the address and does not count as a filter', async ({ page }) => {
+  await page.goto(`/rezepte?q=${token}&kategorie=gibtsnicht`);
+  await expect(page.getByRole('status').filter({ hasText: 'ignoriert' })).toHaveText(
+    'Ein Teil der Suche in der Adresse passt nicht und wird ignoriert: Kategorie.',
+  );
+  await expect(page).not.toHaveURL(/kategorie/);
+  await expect(resultTitles(page)).toHaveCount(3);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.getByRole('button', { name: 'Filter', exact: true })).toBeVisible();
+});
+
 test('the recipe page links its category and tags to the filtered list', async ({ page }) => {
   await page.goto(`/rezepte/${spaetzleSlug}`);
   await page.getByRole('link', { name: 'Hauptgericht' }).click();

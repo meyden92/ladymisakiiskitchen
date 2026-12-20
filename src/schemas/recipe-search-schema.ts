@@ -79,14 +79,42 @@ export function conflictingIngredientIds({ mit = [], ohne = [] }: Pick<RecipeSea
   return mit.filter((id) => ohne.includes(id));
 }
 
+export type RecipeRouteSearch = RecipeSearch & { ignoriert?: RecipeSearchParam[] };
+
 /**
  * The route's search: the parameters plus `ignoriert`, the ones the URL
  * carried but the schema dropped. The router rewrites the URL to what this
- * returns, so the notice about them has to travel in the URL itself.
+ * returns, so the notice about them has to travel in the URL itself; the page
+ * shows it once and then removes it. A parameter the URL holds validly is
+ * never listed, whatever a hand-made `ignoriert` claims.
  */
-export function validateRecipeSearch(raw: Record<string, unknown>): RecipeSearch & { ignoriert?: RecipeSearchParam[] } {
+export function validateRecipeSearch(raw: Record<string, unknown>): RecipeRouteSearch {
   const search = recipeSearchSchema.parse(raw);
   const earlier = z.array(z.enum(PARAMS)).optional().catch(undefined).parse(raw.ignoriert);
-  const ignoriert = [...new Set([...(earlier ?? []), ...droppedSearchParams(raw, search)])];
-  return ignoriert.length > 0 ? { ...search, ignoriert } : search;
+  const ignoriert = [...new Set([...(earlier ?? []), ...droppedSearchParams(raw, search)])].filter((param) => search[param] === undefined);
+  // Always set, also to undefined: the router merges the raw URL under what this returns.
+  return { ...search, ignoriert: ignoriert.length > 0 ? ignoriert : undefined };
+}
+
+/**
+ * `search` without a category or tags that do not exist, and with those
+ * parameters added to `ignoriert`; null when everything exists.
+ */
+export function withoutUnknownTaxonomy(
+  search: RecipeRouteSearch,
+  known: { categorySlugs: string[]; tagSlugs: string[] },
+): RecipeRouteSearch | null {
+  const kategorie = search.kategorie && known.categorySlugs.includes(search.kategorie) ? search.kategorie : undefined;
+  const tags = search.tags?.filter((slug) => known.tagSlugs.includes(slug));
+  const dropped: RecipeSearchParam[] = [
+    ...(kategorie !== search.kategorie ? (['kategorie'] as const) : []),
+    ...(tags?.length !== search.tags?.length ? (['tags'] as const) : []),
+  ];
+  if (dropped.length === 0) return null;
+  return {
+    ...search,
+    kategorie,
+    tags: tags?.length ? tags : undefined,
+    ignoriert: [...new Set([...(search.ignoriert ?? []), ...dropped])],
+  };
 }

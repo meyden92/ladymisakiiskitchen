@@ -71,6 +71,11 @@ describe('validateRecipeSearch', () => {
     expect(validateRecipeSearch({ q: 'Suppe', seite: -1, minSterne: 9 })).toEqual({ q: 'Suppe', ignoriert: ['minSterne', 'seite'] });
   });
 
+  test('never names a parameter the URL holds validly, whatever `ignoriert` claims', () => {
+    expect(validateRecipeSearch({ q: 'Suppe', ignoriert: ['q', 'seite'] })).toEqual({ q: 'Suppe', ignoriert: ['seite'] });
+    expect(validateRecipeSearch({ q: 'Suppe', ignoriert: ['q'] })).toEqual({ q: 'Suppe' });
+  });
+
   test('leaves a valid search as it is', () => {
     expect(validateRecipeSearch({ q: 'Suppe', ignoriert: ['seite'] })).toEqual({ q: 'Suppe', ignoriert: ['seite'] });
     expect(validateRecipeSearch({ seite: 2 })).toEqual({ seite: 2 });
