@@ -1,6 +1,9 @@
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { ROLES, type Role } from '../../libs/auth/roles';
 import { literalList } from './catalog';
+
+export type { Role };
 
 /**
  * better-auth's four core tables. Hand-owned and migrated by drizzle-kit, as in
@@ -9,9 +12,6 @@ import { literalList } from './catalog';
  *
  * `user` is a Postgres reserved word: Drizzle quotes it, hand-written SQL must.
  */
-
-export const ROLES = ['member', 'author'] as const;
-export type Role = (typeof ROLES)[number];
 
 export const user = pgTable(
   'user',

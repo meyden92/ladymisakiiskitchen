@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { ROLES } from '@/db/schema';
 import { ForbiddenError, UnauthorizedError } from '../errors';
 import { auth } from './auth';
+import { ROLES } from './roles';
 
 // Server-only module. Do NOT import from client components.
 

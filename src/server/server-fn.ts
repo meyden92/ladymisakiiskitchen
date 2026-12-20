@@ -1,8 +1,9 @@
 import type { AnyFunctionMiddleware } from '@tanstack/react-start';
+import type { Role } from '@/libs/auth/roles';
 import { authorMiddleware, memberMiddleware } from './middleware/auth';
 import { type RateLimitConfig, rateLimitedMiddleware } from './middleware/rate-limit';
 
-export type AuthLevel = 'none' | 'member' | 'author';
+export type AuthLevel = 'none' | Role;
 
 export interface AppMiddlewareOptions {
   /** Defaults to 'member': a server function is public only when it says `auth: 'none'`. */
