@@ -79,21 +79,11 @@ async function promptHidden(question: string): Promise<string> {
   return answer;
 }
 
-/** Creates a confirmed author account with a password, through better-auth so the hash matches sign-in. */
+/** Creates a confirmed author account with a password, hashed by better-auth so it matches sign-in. */
 async function createAuthorAccount(email: string, password: string): Promise<void> {
-  const { auth } = await import('../../src/libs/auth/auth');
+  const [{ auth }, { insertAuthor }] = await Promise.all([import('../../src/libs/auth/auth'), import('../../src/db/queries/auth')]);
   const ctx = await auth.$context;
-  const created = await ctx.internalAdapter.createUser(
-    { email, name: '', emailVerified: true, role: 'author' },
-    // The provisioning source better-auth's own sign-up passes for password accounts.
-    { method: 'email-password' },
-  );
-  await ctx.internalAdapter.linkAccount({
-    userId: created.id,
-    providerId: 'credential',
-    accountId: created.id,
-    password: await ctx.password.hash(password),
-  });
+  await insertAuthor(email, await ctx.password.hash(password));
 }
 
 async function main() {

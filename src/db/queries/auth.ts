@@ -2,7 +2,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { and, eq, ne } from 'drizzle-orm';
 import { type Db, db, type Tx } from '../client';
 import * as schema from '../schema';
-import { type Role, user } from '../schema';
+import { account, type Role, user } from '../schema';
 import { lockRatingStats } from './locks';
 
 /**
@@ -30,6 +30,21 @@ export async function findOtherAuthor(exceptUserId: string | null, handle: Db | 
     .from(user)
     .where(exceptUserId ? and(isAuthor, ne(user.id, exceptUserId)) : isAuthor);
   return row;
+}
+
+/**
+ * Creates the confirmed author account with its password login in one
+ * transaction, so a failure never leaves an account nobody can sign in to.
+ * `passwordHash` comes from better-auth's own hasher, so sign-in accepts it.
+ */
+export async function insertAuthor(email: string, passwordHash: string, handle: Db | Tx = db): Promise<void> {
+  await handle.transaction(async (tx) => {
+    const id = crypto.randomUUID();
+    await tx.insert(user).values({ id, email: email.toLowerCase(), name: '', emailVerified: true, role: 'author' });
+    await tx
+      .insert(account)
+      .values({ id: crypto.randomUUID(), userId: id, accountId: id, providerId: 'credential', password: passwordHash });
+  });
 }
 
 /** Makes an existing, confirmed account the author. */
