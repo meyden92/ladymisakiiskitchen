@@ -53,6 +53,9 @@ export function aisleLabel(aisle: Aisle): string {
 /** `null` means "nach Geschmack". */
 export type Quantity = { amount: number; unit: Unit } | null;
 
+/** A Zutat as pickers, chips and the search name it. */
+export type NamedIngredient = { id: string; name: string };
+
 export type IngredientFacts = {
   id: string;
   name: string;

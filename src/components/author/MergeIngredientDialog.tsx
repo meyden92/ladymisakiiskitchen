@@ -6,18 +6,16 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { aisleLabel } from '@/libs/kitchen';
+import { aisleLabel, type NamedIngredient } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
 import { mergeIngredients, suggestIngredients } from '@/server/fns/ingredients';
 import styles from './MergeIngredientDialog.module.css';
-
-type Ingredient = { id: string; name: string };
 
 /**
  * Folds `source` into another ingredient the author picks by autocomplete:
  * `source` is deleted and its recipe ingredients move to the pick.
  */
-export function MergeIngredientDialog({ source, onClose }: { source: Ingredient | null; onClose: () => void }) {
+export function MergeIngredientDialog({ source, onClose }: { source: NamedIngredient | null; onClose: () => void }) {
   return (
     <Dialog
       open={source !== null}
@@ -39,10 +37,10 @@ export function MergeIngredientDialog({ source, onClose }: { source: Ingredient 
   );
 }
 
-function MergeSteps({ source, onDone }: { source: Ingredient; onDone: () => void }) {
+function MergeSteps({ source, onDone }: { source: NamedIngredient; onDone: () => void }) {
   const queryClient = useQueryClient();
   const [q, setQ] = useState('');
-  const [target, setTarget] = useState<Ingredient | null>(null);
+  const [target, setTarget] = useState<NamedIngredient | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const term = q.trim();

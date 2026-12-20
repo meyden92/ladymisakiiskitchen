@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ImageRef } from '@/libs/images';
-import { UNITS, type Unit } from '@/libs/kitchen';
+import { type NamedIngredient, UNITS, type Unit } from '@/libs/kitchen';
 import { DIFFICULTIES, type Difficulty, SERVINGS_RANGE } from '@/libs/recipe';
 import { aisleSchema, nameSchema, positiveDecimalText } from './catalog-schema';
 import { idSchema } from './id-schema';
@@ -55,7 +55,7 @@ export const uploadedImageSchema = z.object({
 // --- the editor's form ----------------------------------------------------------
 
 /** Client-side keys: rows need a stable id for sorting before the server has stored them. */
-export type FormLine = { key: string; amount: string; unit: Unit | ''; ingredient: { id: string; name: string } | null; note: string };
+export type FormLine = { key: string; amount: string; unit: Unit | ''; ingredient: NamedIngredient | null; note: string };
 export type FormGroup = { key: string; name: string; lines: FormLine[] };
 export type FormStep = { key: string; text: string; image: ImageRef | null };
 

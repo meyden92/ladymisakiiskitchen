@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery, useSuspenseQuery } from '@tanstack/react-qu
 import { createFileRoute, Link, redirect } from '@tanstack/react-router';
 import { SearchX, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { type ChosenIngredient, IngredientFilterField } from '@/components/recipe/IngredientFilterField';
+import { IngredientFilterField } from '@/components/recipe/IngredientFilterField';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
 import { activeFilterCount, RecipeFilters } from '@/components/recipe/RecipeFilters';
 import { RecipeSearchField } from '@/components/recipe/RecipeSearchField';
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Pager } from '@/components/ui/pager';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import type { NamedIngredient } from '@/libs/kitchen';
 import {
   RECIPE_SEARCH_PARAM_LABELS,
   type RecipeSearch,
@@ -49,7 +50,7 @@ function RecipesPage() {
   const { data: tags } = useSuspenseQuery(tagsQuery);
   const { data: result } = useQuery({ ...recipeListQuery({ search }), placeholderData: keepPreviousData });
   // Names of ingredients picked here before the server has answered with them.
-  const [picked, setPicked] = useState<ChosenIngredient[]>([]);
+  const [picked, setPicked] = useState<NamedIngredient[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   // The notice about ignored parameters, kept after `ignoriert` left the URL, until the next change.
   const [notice, setNotice] = useState<RecipeSearchParam[]>([]);
@@ -68,8 +69,8 @@ function RecipesPage() {
 
   const ignored = new Set<RecipeSearchParam>([...(ignoriert ?? notice), ...(result?.ignored ?? [])]);
   const names = new Map([...picked, ...(result?.ingredients ?? [])].map((entry) => [entry.id, entry.name]));
-  const chosen = (ids: string[] | undefined): ChosenIngredient[] => (ids ?? []).map((id) => ({ id, name: names.get(id) ?? '…' }));
-  const chooseIngredients = (param: 'mit' | 'ohne', ingredients: ChosenIngredient[]) => {
+  const chosen = (ids: string[] | undefined): NamedIngredient[] => (ids ?? []).map((id) => ({ id, name: names.get(id) ?? '…' }));
+  const chooseIngredients = (param: 'mit' | 'ohne', ingredients: NamedIngredient[]) => {
     setPicked((previous) => [...previous, ...ingredients]);
     update({ [param]: ingredients.length > 0 ? ingredients.map((entry) => entry.id) : undefined });
   };

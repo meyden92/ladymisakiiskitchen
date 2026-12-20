@@ -16,8 +16,6 @@ declare const styles: {
   readonly "section": string;
   readonly "stepBody": string;
   readonly "stepRow": string;
-  readonly "suggestion": string;
-  readonly "suggestions": string;
   readonly "title": string;
   readonly "unit": string;
 };

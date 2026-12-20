@@ -173,19 +173,19 @@ test('"Was kann ich kochen?" keeps recipes with every chosen ingredient and none
   await search(page);
   const cook = page.getByRole('region', { name: 'Was kann ich kochen?' });
   await cook.getByRole('combobox', { name: 'Muss enthalten' }).fill('Tomat');
-  await cook.getByRole('button', { name: 'Tomate', exact: true }).click();
+  await cook.getByRole('option', { name: 'Tomate', exact: true }).click();
   await expectResults(page, [SOUP]);
   await expect(cook.getByRole('list', { name: 'Muss enthalten' })).toHaveText('Tomate');
 
   await cook.getByRole('button', { name: 'Tomate entfernen aus „Muss enthalten“' }).click();
   await cook.getByRole('combobox', { name: 'Darf nicht enthalten' }).fill('Käse');
-  await cook.getByRole('button', { name: 'Käse', exact: true }).click();
+  await cook.getByRole('option', { name: 'Käse', exact: true }).click();
   await expect(resultTitles(page)).toHaveCount(2);
   await expect(resultTitles(page)).not.toContainText([SPAETZLE]);
 
   // The same ingredient on both sides cannot match anything.
   await cook.getByRole('combobox', { name: 'Muss enthalten' }).fill('Käse');
-  await cook.getByRole('button', { name: 'Käse', exact: true }).click();
+  await cook.getByRole('option', { name: 'Käse', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Eine Zutat kann nicht gleichzeitig enthalten und ausgeschlossen sein.');
   await expect(resultTitles(page)).toHaveCount(0);
 
@@ -193,6 +193,36 @@ test('"Was kann ich kochen?" keeps recipes with every chosen ingredient and none
   await page.reload();
   await expect(cook.getByRole('list', { name: 'Darf nicht enthalten' })).toHaveText('Käse');
   await expect(page.getByRole('alert')).toBeVisible();
+});
+
+test('the ingredient field of "Was kann ich kochen?" works from the keyboard and tells a screen reader what is listed', async ({ page }) => {
+  await search(page);
+  const cook = page.getByRole('region', { name: 'Was kann ich kochen?' });
+  const field = cook.getByRole('combobox', { name: 'Muss enthalten' });
+  await expect(field).toHaveAttribute('aria-expanded', 'false');
+  await expect(field).not.toHaveAttribute('aria-controls');
+
+  // Nothing matches: no list, so nothing is announced as expanded.
+  await field.fill('Qqxyz');
+  await expect(field).toHaveAttribute('aria-expanded', 'false');
+
+  await field.fill('Tomat');
+  const options = page.getByRole('listbox').getByRole('option');
+  await expect(options.filter({ hasText: /^Tomate$/ })).toBeVisible();
+  await expect(field).toHaveAttribute('aria-expanded', 'true');
+  await expect(field).toHaveAttribute('aria-controls', /.+/);
+
+  await field.press('Escape');
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await expect(field).toHaveAttribute('aria-expanded', 'false');
+
+  await field.fill('Tomate');
+  await expect(options.first()).toHaveText('Tomate');
+  await field.press('ArrowDown');
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  await field.press('Enter');
+  await expect(cook.getByRole('list', { name: 'Muss enthalten' })).toHaveText('Tomate');
+  await expectResults(page, [SOUP]);
 });
 
 test('a manipulated URL shows a normal page and says what it ignored', async ({ page }) => {

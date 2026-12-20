@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, exists, gte, inArray, lte, notExists, type SQL, sql } from 'drizzle-orm';
+import type { NamedIngredient } from '@/libs/kitchen';
 import { type PageWindow, pageWindow } from '@/libs/paging';
 import { DIFFICULTIES, difficultyLabel } from '@/libs/recipe';
 import { RECIPES_PAGE_SIZE, type RecipeSearch, type RecipeSearchParam, type RecipeSort } from '@/schemas/recipe-search-schema';
@@ -30,8 +31,6 @@ registerAfterIngredientsChanged((tx, { recipeIds }) => refreshSearchDocuments(tx
 registerAfterTagsChanged((tx, { recipeIds }) => refreshSearchDocuments(tx, recipeIds));
 
 // --- resolving the URL's references ---------------------------------------------------
-
-export type NamedIngredient = { id: string; name: string };
 
 /**
  * `search` without the category, tags and ingredients that do not exist,

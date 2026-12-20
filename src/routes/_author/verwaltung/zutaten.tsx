@@ -7,7 +7,7 @@ import { MergeIngredientDialog } from '@/components/author/MergeIngredientDialog
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Pager } from '@/components/ui/pager';
-import { aisleLabel } from '@/libs/kitchen';
+import { aisleLabel, type NamedIngredient } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
 import { listIngredientsSchema } from '@/schemas/catalog-schema';
 import { deleteIngredient, listIngredients } from '@/server/fns/ingredients';
@@ -33,7 +33,7 @@ function IngredientsPage() {
   const { data } = useSuspenseQuery(ingredientsQuery({ q, page: seite }));
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<IngredientDialogTarget | null>(null);
-  const [merging, setMerging] = useState<{ id: string; name: string } | null>(null);
+  const [merging, setMerging] = useState<NamedIngredient | null>(null);
 
   return (
     <div className={styles.page}>

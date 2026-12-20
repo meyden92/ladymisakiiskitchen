@@ -1,19 +1,16 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { FormNotice } from '@/components/account/AccountPanel';
 import { SubmitButton } from '@/components/account/SubmitButton';
+import { IngredientCombobox } from '@/components/ingredients/IngredientCombobox';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { FormWithSchema, InputField, SelectField } from '@/components/ui/tanstack-form';
-import { AISLES, aisleLabel } from '@/libs/kitchen';
+import { AISLES, aisleLabel, type NamedIngredient } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
 import { createIngredientInlineSchema } from '@/schemas/recipe-schema';
-import { suggestIngredients } from '@/server/fns/ingredients';
 import { createIngredientInline } from '@/server/fns/recipes';
 import styles from './RecipeEditor.module.css';
-
-export type PickedIngredient = { id: string; name: string };
 
 const AISLE_OPTIONS = AISLES.map((aisle) => ({ value: aisle, label: aisleLabel(aisle) }));
 
@@ -26,83 +23,31 @@ export function IngredientPicker({
   value,
   onChange,
 }: {
-  value: PickedIngredient | null;
-  onChange: (ingredient: PickedIngredient | null) => void;
+  value: NamedIngredient | null;
+  onChange: (ingredient: NamedIngredient | null) => void;
 }) {
-  const listId = useId();
   const [text, setText] = useState(value?.name ?? '');
-  const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState<string | null>(null);
-  const term = text.trim();
-  const searching = open && value === null && term !== '';
-  const { data: suggestions = [] } = useQuery({
-    queryKey: queryKeys.ingredients.suggest(term),
-    queryFn: () => suggestIngredients({ data: { q: term } }),
-    enabled: searching,
-    placeholderData: keepPreviousData,
-  });
-  const known = suggestions.some((suggestion) => suggestion.name.toLowerCase() === term.toLowerCase());
 
-  const choose = (ingredient: PickedIngredient) => {
+  const choose = (ingredient: NamedIngredient) => {
     onChange(ingredient);
     setText(ingredient.name);
-    setOpen(false);
   };
 
   return (
-    <div
-      className={styles.picker}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') setOpen(false);
-      }}
-    >
-      <Input
-        role="combobox"
-        aria-label="Zutat"
-        aria-expanded={searching}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        autoComplete="off"
-        value={text}
+    <div className={styles.picker}>
+      <IngredientCombobox
+        label="Zutat"
         placeholder="Zutat suchen"
-        onChange={(event) => {
-          setText(event.target.value);
-          setOpen(true);
+        text={text}
+        searching={value === null}
+        onTextChange={(next) => {
+          setText(next);
           if (value) onChange(null);
         }}
+        onPick={choose}
+        onCreate={setCreating}
       />
-      {searching && (
-        <ul
-          id={listId}
-          className={styles.suggestions}
-        >
-          {suggestions.map((suggestion) => (
-            <li key={suggestion.id}>
-              <button
-                type="button"
-                className={styles.suggestion}
-                onClick={() => choose(suggestion)}
-              >
-                {suggestion.name}
-              </button>
-            </li>
-          ))}
-          {!known && (
-            <li>
-              <button
-                type="button"
-                className={styles.suggestion}
-                onClick={() => setCreating(term)}
-              >
-                „{term}“ neu anlegen
-              </button>
-            </li>
-          )}
-        </ul>
-      )}
       <CreateIngredientDialog
         name={creating}
         onClose={() => setCreating(null)}
@@ -122,7 +67,7 @@ function CreateIngredientDialog({
 }: {
   name: string | null;
   onClose: () => void;
-  onCreated: (ingredient: PickedIngredient) => void;
+  onCreated: (ingredient: NamedIngredient) => void;
 }) {
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);

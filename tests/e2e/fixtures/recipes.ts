@@ -97,14 +97,14 @@ export async function addLine(page: Page, line: LineSpec): Promise<void> {
   if (line.unit) await choose(page, row, 'Einheit', line.unit);
   await row.getByRole('combobox', { name: 'Zutat' }).fill(line.ingredient);
   if (line.createIn) {
-    await row.getByRole('button', { name: `„${line.ingredient}“ neu anlegen` }).click();
+    await row.getByRole('option', { name: `„${line.ingredient}“ neu anlegen` }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByLabel('Name')).toHaveValue(line.ingredient);
     await choose(page, dialog, 'Abteilung', line.createIn);
     await dialog.getByRole('button', { name: 'Anlegen' }).click();
     await expect(dialog).toBeHidden();
   } else {
-    await row.getByRole('button', { name: line.ingredient, exact: true }).click();
+    await row.getByRole('option', { name: line.ingredient, exact: true }).click();
   }
   await expect(row.getByRole('combobox', { name: 'Zutat' })).toHaveValue(line.ingredient);
   if (line.note) await row.getByRole('textbox', { name: 'Zusatz' }).fill(line.note);
