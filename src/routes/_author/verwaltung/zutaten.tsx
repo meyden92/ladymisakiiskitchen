@@ -12,7 +12,8 @@ import { listIngredientsSchema } from '@/schemas/catalog-schema';
 import { deleteIngredient, listIngredients } from '@/server/fns/ingredients';
 import styles from './verwaltung.module.css';
 
-const searchSchema = listIngredientsSchema.pick({ q: true }).extend({ seite: listIngredientsSchema.shape.page });
+// A hand-typed `?seite=abc` falls back to page 1 instead of failing the page.
+const searchSchema = listIngredientsSchema.pick({ q: true }).extend({ seite: listIngredientsSchema.shape.page.catch(1) });
 
 const ingredientsQuery = (search: { q: string; page: number }) =>
   queryOptions({ queryKey: queryKeys.ingredients.list(search), queryFn: () => listIngredients({ data: search }) });
@@ -122,22 +123,22 @@ function IngredientsPage() {
           aria-label="Seiten"
           className={styles.pager}
         >
-          {seite > 1 && (
+          {data.page > 1 && (
             <Link
               to="."
-              search={{ q, seite: seite - 1 }}
+              search={{ q, seite: data.page - 1 }}
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
               Zurück
             </Link>
           )}
           <span className={styles.muted}>
-            Seite {seite} von {data.pageCount}
+            Seite {data.page} von {data.pageCount}
           </span>
-          {seite < data.pageCount && (
+          {data.page < data.pageCount && (
             <Link
               to="."
-              search={{ q, seite: seite + 1 }}
+              search={{ q, seite: data.page + 1 }}
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
               Weiter

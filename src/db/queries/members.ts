@@ -1,5 +1,6 @@
 import { and, count, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import { UserFacingError } from '@/libs/errors';
+import { type PageWindow, pageWindow } from '@/libs/paging';
 import { db } from '../client';
 import { type Role, rating, session, user, verification } from '../schema';
 import { deleteUserAccount } from './auth';
@@ -13,22 +14,31 @@ export type MemberRow = { id: string; email: string; createdAt: Date; emailVerif
 
 const isMember = eq(user.role, 'member' satisfies Role);
 
-/** One page of the Mitglieder, newest first; `q` filters by a part of the address. The author is no Mitglied and never listed. */
-export async function listMembersPage({ q, page }: { q: string; page: number }): Promise<{ rows: MemberRow[]; total: number }> {
+/**
+ * One page of the Mitglieder, newest first; `q` filters by a part of the address. The author is no Mitglied and never listed.
+ * A page past the last answers the last, `page` says which.
+ */
+export async function listMembersPage({
+  q,
+  page,
+}: {
+  q: string;
+  page: number;
+}): Promise<{ rows: MemberRow[]; total: number } & PageWindow> {
   // strpos, not LIKE: `_` and `%` are ordinary characters in an address.
   const where = q === '' ? isMember : and(isMember, sql`strpos(${user.email}, ${q.toLowerCase()}) > 0`);
-  const [rows, [totals]] = await Promise.all([
-    db
-      .select({ id: user.id, email: user.email, createdAt: user.createdAt, emailVerified: user.emailVerified })
-      .from(user)
-      .where(where)
-      .orderBy(desc(user.createdAt), user.id)
-      .limit(MEMBERS_PAGE_SIZE)
-      .offset((page - 1) * MEMBERS_PAGE_SIZE),
-    db.select({ total: count() }).from(user).where(where),
-  ]);
+  const [totals] = await db.select({ total: count() }).from(user).where(where);
+  const total = totals?.total ?? 0;
+  const window = pageWindow(page, total, MEMBERS_PAGE_SIZE);
+  const rows = await db
+    .select({ id: user.id, email: user.email, createdAt: user.createdAt, emailVerified: user.emailVerified })
+    .from(user)
+    .where(where)
+    .orderBy(desc(user.createdAt), user.id)
+    .limit(MEMBERS_PAGE_SIZE)
+    .offset(window.offset);
   const ratingCounts = await countRatings(rows.map((row) => row.id));
-  return { rows: rows.map((row) => ({ ...row, ratingCount: ratingCounts.get(row.id) ?? 0 })), total: totals?.total ?? 0 };
+  return { rows: rows.map((row) => ({ ...row, ratingCount: ratingCounts.get(row.id) ?? 0 })), total, ...window };
 }
 
 async function countRatings(userIds: string[]): Promise<Map<string, number>> {

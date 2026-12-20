@@ -1,7 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import {
   getIngredientFacts,
-  INGREDIENTS_PAGE_SIZE,
   insertIngredient,
   listIngredientsPage,
   mergeIngredientRecords,
@@ -30,10 +29,7 @@ export const suggestIngredients = createServerFn({ method: 'GET' })
 export const listIngredients = createServerFn({ method: 'GET' })
   .middleware(appMiddleware({ auth: 'author' }))
   .validator(listIngredientsSchema)
-  .handler(async ({ data }) => {
-    const { rows, total } = await listIngredientsPage(data);
-    return { rows, total, pageCount: Math.max(1, Math.ceil(total / INGREDIENTS_PAGE_SIZE)) };
-  });
+  .handler(({ data }) => listIngredientsPage(data));
 
 /** Everything the edit dialog shows. */
 export const getIngredient = createServerFn({ method: 'GET' })

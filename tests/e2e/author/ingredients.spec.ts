@@ -205,3 +205,14 @@ test('merging two ingredients of the same recipe keeps both lines with the remai
     new RegExp(`^50 g\\s*${keep}$`),
   ]);
 });
+
+test('a page past the last shows the last page, and an unreadable page the first', async ({ authorPage: page }) => {
+  await page.goto('/verwaltung/zutaten?seite=9999');
+  await expect(page.getByText(/^Seite (\d+) von \1$/)).toBeVisible();
+  await expect(page.getByRole('row')).not.toHaveCount(0);
+  await expect(page.getByText('Der Katalog ist noch leer.')).toHaveCount(0);
+
+  await page.goto('/verwaltung/zutaten?seite=abc');
+  await expect(page.getByRole('heading', { level: 1, name: 'Zutaten' })).toBeVisible();
+  await expect(page.getByText(/^Seite 1 von \d+$/)).toBeVisible();
+});

@@ -1,6 +1,7 @@
 import { and, asc, count, countDistinct, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
 import { UserFacingError } from '@/libs/errors';
 import type { Aisle, CountUnit, IngredientFacts } from '@/libs/kitchen';
+import { type PageWindow, pageWindow } from '@/libs/paging';
 import type { IngredientInput } from '@/schemas/catalog-schema';
 import { type Db, db, type Tx } from '../client';
 import { ingredient, ingredientGroup, ingredientUnitWeight, recipe, recipeIngredient, shoppingListCheck } from '../schema';
@@ -65,22 +66,30 @@ export async function getIngredientFacts(ids: string[], handle: Db | Tx = db): P
 export type IngredientListRow = { id: string; name: string; aisle: Aisle; usageCount: number; hasNutrition: boolean };
 
 /** One page of the catalogue for the author's table, filtered like `searchIngredients` but alphabetical. */
-export async function listIngredientsPage({ q, page }: { q: string; page: number }): Promise<{ rows: IngredientListRow[]; total: number }> {
+/** One page of the catalogue; a page past the last answers the last, `page` says which. */
+export async function listIngredientsPage({
+  q,
+  page,
+}: {
+  q: string;
+  page: number;
+}): Promise<{ rows: IngredientListRow[]; total: number } & PageWindow> {
   const where = q.trim() === '' ? undefined : nameContains(q);
-  const [rows, [totals]] = await Promise.all([
-    db
-      .select({ id: ingredient.id, name: ingredient.name, aisle: ingredient.aisle, kcal: ingredient.kcalPer100g })
-      .from(ingredient)
-      .where(where)
-      .orderBy(asc(foldedName))
-      .limit(INGREDIENTS_PAGE_SIZE)
-      .offset((page - 1) * INGREDIENTS_PAGE_SIZE),
-    db.select({ total: count() }).from(ingredient).where(where),
-  ]);
+  const [totals] = await db.select({ total: count() }).from(ingredient).where(where);
+  const total = totals?.total ?? 0;
+  const window = pageWindow(page, total, INGREDIENTS_PAGE_SIZE);
+  const rows = await db
+    .select({ id: ingredient.id, name: ingredient.name, aisle: ingredient.aisle, kcal: ingredient.kcalPer100g })
+    .from(ingredient)
+    .where(where)
+    .orderBy(asc(foldedName))
+    .limit(INGREDIENTS_PAGE_SIZE)
+    .offset(window.offset);
   const usage = await countRecipesUsingIngredients(rows.map((row) => row.id));
   return {
     rows: rows.map(({ kcal, ...row }) => ({ ...row, usageCount: usage.get(row.id) ?? 0, hasNutrition: kcal !== null })),
-    total: totals?.total ?? 0,
+    total,
+    ...window,
   };
 }
 
