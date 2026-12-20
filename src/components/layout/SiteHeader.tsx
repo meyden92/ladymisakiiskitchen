@@ -10,7 +10,7 @@ import styles from './SiteHeader.module.css';
 /** Logo, wordmark and navigation: a bar on the desktop, a menu (sheet) on a phone, which also offers a visitor sign-in. */
 function SiteHeader() {
   const { session } = useRouteContext({ from: '__root__' });
-  // The author keeps no Merkliste.
+  // The author keeps no Merkliste and no Einkaufsliste.
   const isMember = session?.user.role === 'member';
   return (
     <header
@@ -50,7 +50,17 @@ function SiteHeader() {
             {item.label}
           </a>
         ))}
-        {isMember && <SavedRecipesNavLink className={styles.link} />}
+        {isMember && (
+          <>
+            <SavedRecipesNavLink className={styles.link} />
+            <Link
+              to="/einkaufsliste"
+              className={styles.link}
+            >
+              Einkaufsliste
+            </Link>
+          </>
+        )}
       </nav>
 
       <div className={styles.end}>
@@ -79,7 +89,17 @@ function SiteHeader() {
                   {item.label}
                 </a>
               ))}
-              {isMember && <SavedRecipesNavLink className={styles.link} />}
+              {isMember && (
+                <>
+                  <SavedRecipesNavLink className={styles.link} />
+                  <Link
+                    to="/einkaufsliste"
+                    className={styles.link}
+                  >
+                    Einkaufsliste
+                  </Link>
+                </>
+              )}
               {!session && (
                 <>
                   <a

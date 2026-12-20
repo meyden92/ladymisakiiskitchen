@@ -13,6 +13,7 @@ import { StarRating } from '@/components/recipe/StarRating';
 import { RecipeNoteSection } from '@/components/saved/RecipeNoteSection';
 import { SaveRecipeButton } from '@/components/saved/SaveRecipeButton';
 import { memberRecipeStateQuery } from '@/components/saved/saved-queries';
+import { ShoppingListButton } from '@/components/shopping-list/ShoppingListButton';
 import { Button } from '@/components/ui/button';
 import type { RecipeView } from '@/db/queries/recipes';
 import { useAppMutation } from '@/hooks/use-app-mutation';
@@ -99,6 +100,7 @@ function RecipePage() {
     <article className={styles.root}>
       <RecipeHead
         recipe={recipe}
+        servings={servings}
         isAuthor={isAuthor}
       />
       <div className={styles.body}>
@@ -146,7 +148,7 @@ function RecipePage() {
   );
 }
 
-function RecipeHead({ recipe, isAuthor }: { recipe: RecipeView; isAuthor: boolean }) {
+function RecipeHead({ recipe, servings, isAuthor }: { recipe: RecipeView; servings: number; isAuthor: boolean }) {
   const { data: ratingState } = useSuspenseQuery(ratingStateQuery(recipe.id));
   const times = [
     { label: 'Arbeitszeit', minutes: recipe.prepMinutes },
@@ -228,14 +230,34 @@ function RecipeHead({ recipe, isAuthor }: { recipe: RecipeView; isAuthor: boolea
           Drucken
         </Button>
         {!isAuthor && (
-          <SaveRecipeButton
-            recipeId={recipe.id}
-            className={styles.action}
-          />
+          <>
+            <SaveRecipeButton
+              recipeId={recipe.id}
+              className={styles.action}
+            />
+            <RecipeShoppingListButton
+              recipeId={recipe.id}
+              servings={servings}
+            />
+          </>
         )}
         <CookModeToggle />
       </div>
     </header>
+  );
+}
+
+/** „Auf die Einkaufsliste“ only for a recipe on the member's Merkliste, starting at the Portionen the page shows. */
+function RecipeShoppingListButton({ recipeId, servings }: { recipeId: string; servings: number }) {
+  const { data: state } = useSuspenseQuery(memberRecipeStateQuery(recipeId));
+  if (!state?.saved) return null;
+  return (
+    <ShoppingListButton
+      recipeId={recipeId}
+      servings={servings}
+      onShoppingList={state.onShoppingList}
+      className={styles.action}
+    />
   );
 }
 

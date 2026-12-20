@@ -3,7 +3,7 @@ import { UserFacingError } from '@/libs/errors';
 import type { Aisle, CountUnit, IngredientFacts } from '@/libs/kitchen';
 import type { IngredientInput } from '@/schemas/catalog-schema';
 import { type Db, db, type Tx } from '../client';
-import { ingredient, ingredientGroup, ingredientUnitWeight, recipe, recipeIngredient } from '../schema';
+import { ingredient, ingredientGroup, ingredientUnitWeight, recipe, recipeIngredient, shoppingListCheck } from '../schema';
 
 export const INGREDIENTS_PAGE_SIZE = 25;
 const SUGGESTION_LIMIT = 10;
@@ -199,8 +199,8 @@ export async function updateIngredientDetails(id: string, input: IngredientInput
 /**
  * Folds `removeId` into `keepId` and deletes it. Every recipe ingredient moves
  * over; a recipe that already uses `keepId` keeps both lines, which the
- * Küchenrechner adds up. The shopping-list ticket (#12) adds the re-keying of
- * `shopping_list_check`; that table does not exist yet.
+ * Küchenrechner adds up. Ticks on the Einkaufsliste move over too; a member
+ * who ticked both keeps the one on `keepId`.
  */
 export async function mergeIngredientRecords(keepId: string, removeId: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
@@ -211,6 +211,18 @@ export async function mergeIngredientRecords(keepId: string, removeId: string, h
     if (found.length !== 2) throw new UserFacingError('Eine der beiden Zutaten gibt es nicht mehr.', 404);
     const recipeIds = await recipeIdsUsingIngredients([removeId], tx);
     await tx.update(recipeIngredient).set({ ingredientId: keepId }).where(eq(recipeIngredient.ingredientId, removeId));
+    await tx
+      .delete(shoppingListCheck)
+      .where(
+        and(
+          eq(shoppingListCheck.lineKey, removeId),
+          inArray(
+            shoppingListCheck.userId,
+            tx.select({ userId: shoppingListCheck.userId }).from(shoppingListCheck).where(eq(shoppingListCheck.lineKey, keepId)),
+          ),
+        ),
+      );
+    await tx.update(shoppingListCheck).set({ lineKey: keepId }).where(eq(shoppingListCheck.lineKey, removeId));
     await tx.delete(ingredient).where(eq(ingredient.id, removeId));
     await runAfterIngredientsChanged(tx, { ingredientIds: [keepId, removeId], recipeIds });
   });

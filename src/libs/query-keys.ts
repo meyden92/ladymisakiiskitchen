@@ -24,4 +24,5 @@ export const queryKeys = {
   },
   savedRecipes: ['saved-recipes'],
   memberRecipeState: (recipeId: string) => ['member-recipe-state', recipeId],
+  shoppingList: ['shopping-list'],
 } as const;

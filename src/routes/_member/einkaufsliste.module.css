@@ -1,0 +1,151 @@
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 40rem;
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--text-4xl);
+    line-height: var(--leading-4xl);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    /* A long title wraps instead of widening the page. */
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-3xl);
+    background-color: var(--color-surface);
+  }
+
+  .chipTitle {
+    flex: 1 1 8rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: var(--weight-medium);
+    color: var(--color-text);
+  }
+
+  /* Touch targets of at least 44 px. */
+  .iconButton {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .aisle {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .aisleTitle {
+    margin: 0;
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+  }
+
+  .lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .lineRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* The whole row ticks the line: at least 44 px high, across the full width. */
+  .line {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-block: var(--space-2);
+    font-size: var(--text-base);
+    font-weight: var(--weight-normal);
+    line-height: var(--leading-base);
+    cursor: pointer;
+  }
+
+  .checkbox {
+    width: var(--space-6);
+    height: var(--space-6);
+
+    /* Doubled class: wins over the checkbox's own `[data-checked]` colours whatever order the sheets load in. */
+    &.checkbox[data-checked] {
+      border-color: var(--color-leaf);
+      background-color: var(--color-leaf);
+    }
+  }
+
+  .lineText {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .amount {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .lineRow[data-checked] .lineText {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+  }
+
+  .addForm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .addRow {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .addInput {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+  }
+
+  .addButton,
+  .actionButton {
+    min-height: 2.75rem;
+  }
+
+  .listActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}
