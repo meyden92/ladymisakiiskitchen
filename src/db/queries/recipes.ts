@@ -11,6 +11,7 @@ import { type Db, db, type Tx } from '../client';
 import { category, image, ingredientGroup, recipe, recipeIngredient, recipeStep, recipeTag, tag } from '../schema';
 import { deleteImageRows } from './images';
 import { getIngredientFacts } from './ingredients';
+import { lockRatingStats } from './locks';
 import { saveTagEntry } from './taxonomy';
 
 type TaxonomyRef = { id: string; name: string; slug: string };
@@ -370,6 +371,8 @@ async function missingForPublishing(id: string, tx: Tx): Promise<string[]> {
 /** Makes the recipe visible to visitors. Needs a cover photo, a recipe ingredient and a step; keeps the first `published_at`. */
 export async function publishRecipe(id: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
+    // The status hooks rewrite every recipe row; the lock comes before this recipe's row lock.
+    await lockRatingStats(tx);
     const missing = await missingForPublishing(id, tx);
     if (missing.length > 0) throw new UserFacingError(`Zum Veröffentlichen fehlt noch: ${missing.join(', ')}.`);
     await tx
@@ -383,6 +386,7 @@ export async function publishRecipe(id: string, handle: Db | Tx = db): Promise<v
 /** Takes the recipe back to a draft, hidden from visitors. */
 export async function unpublishRecipe(id: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
+    await lockRatingStats(tx);
     const [row] = await tx.update(recipe).set({ status: 'draft' }).where(eq(recipe.id, id)).returning({ id: recipe.id });
     if (!row) throw new UserFacingError('Dieses Rezept gibt es nicht mehr.', 404);
     await runHooks(afterRecipeStatusChangedHooks, tx, id);
@@ -392,6 +396,7 @@ export async function unpublishRecipe(id: string, handle: Db | Tx = db): Promise
 /** Deletes the recipe with everything in it, then its photos' objects in the media bucket. */
 export async function deleteRecipe(id: string, handle: Db | Tx = db): Promise<void> {
   const images = await handle.transaction(async (tx) => {
+    await lockRatingStats(tx);
     const stepImages = await tx.select({ imageId: recipeStep.imageId }).from(recipeStep).where(eq(recipeStep.recipeId, id));
     const [row] = await tx.delete(recipe).where(eq(recipe.id, id)).returning({ coverImageId: recipe.coverImageId });
     if (!row) throw new UserFacingError('Dieses Rezept gibt es nicht mehr.', 404);

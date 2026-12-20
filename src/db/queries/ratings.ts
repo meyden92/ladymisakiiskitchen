@@ -6,6 +6,7 @@ import { registerRecipeJsonLdExtras } from '@/libs/recipe-json-ld';
 import { type Db, db, type Tx } from '../client';
 import { rating, recipe } from '../schema';
 import { registerAfterAccountDeleted } from './auth';
+import { lockRatingStats } from './locks';
 import { registerAfterRecipeStatusChanged } from './recipes';
 
 /**
@@ -14,18 +15,16 @@ import { registerAfterRecipeStatusChanged } from './recipes';
  * first request.
  */
 
-/** Any fixed key: every statistics recompute in the database takes this transaction lock in turn. */
-const RATING_STATS_LOCK = 9_000_001;
-
 /**
  * Recomputes `rating_count` and `rating_avg` of every recipe from `rating`,
  * then `popularity_score` of every published recipe with `weightedRating`
  * against the mean of all Bewertungen of published recipes (0 without any).
  * The lock makes concurrent writers wait, so each recompute reads the
- * Bewertungen the previous one committed.
+ * Bewertungen the previous one committed; callers take it first thing in
+ * their transaction already (see `lockRatingStats`).
  */
 export async function recomputeRatingStats(tx: Tx): Promise<void> {
-  await tx.execute(sql`select pg_advisory_xact_lock(${RATING_STATS_LOCK})`);
+  await lockRatingStats(tx);
   await tx.update(recipe).set({
     ratingCount: sql`(select count(*) from ${rating} where ${rating.recipeId} = ${recipe.id})`,
     ratingAvg: sql`(select avg(${rating.stars}) from ${rating} where ${rating.recipeId} = ${recipe.id})`,
@@ -55,6 +54,7 @@ async function assertPublished(recipeId: string, tx: Tx): Promise<void> {
 /** Sets or changes the member's Bewertung of a published recipe. */
 export async function setRating(userId: string, recipeId: string, stars: Stars, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
+    await lockRatingStats(tx);
     await assertPublished(recipeId, tx);
     await tx
       .insert(rating)
@@ -67,6 +67,7 @@ export async function setRating(userId: string, recipeId: string, stars: Stars, 
 /** Withdraws the member's Bewertung of a published recipe; nothing happens without one. */
 export async function clearRating(userId: string, recipeId: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
+    await lockRatingStats(tx);
     await assertPublished(recipeId, tx);
     await tx.delete(rating).where(and(eq(rating.userId, userId), eq(rating.recipeId, recipeId)));
     await recomputeRatingStats(tx);

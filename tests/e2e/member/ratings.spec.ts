@@ -19,17 +19,22 @@ const title = `Erdbeerkuchen ${randomUUID().slice(0, 8)}`;
 let slug = '';
 let recipeId = '';
 
-test.beforeAll(async ({ browser, authorState }) => {
-  test.setTimeout(120_000);
-  const context = await browser.newContext({ storageState: authorState });
-  const page = await context.newPage();
-  await startRecipe(page, title);
+/** Builds a recipe with a photo in the editor and publishes it; `page` stays on its edit page. */
+async function publishNewRecipe(page: Page, recipeTitle: string): Promise<{ id: string; slug: string }> {
+  await startRecipe(page, recipeTitle);
   await upload(page, page.getByLabel('Titelfoto'), PHOTO);
   await addLine(page, { ingredient: 'Weizenmehl', amount: '200', unit: 'g' });
   await addStep(page, 'Den Teig kneten und backen.');
-  ({ id: recipeId, slug } = await saveDraft(page));
+  const stored = await saveDraft(page);
   await page.getByRole('button', { name: 'Veröffentlichen' }).click();
   await expect(page.getByRole('button', { name: 'Zurück auf Entwurf' })).toBeVisible();
+  return stored;
+}
+
+test.beforeAll(async ({ browser, authorState }) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({ storageState: authorState });
+  ({ id: recipeId, slug } = await publishNewRecipe(await context.newPage(), title));
   await context.close();
 });
 
@@ -59,6 +64,11 @@ async function expectPopularityFollowsRatings(db: TestDb) {
 
 async function jsonLd(page: Page) {
   return JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '');
+}
+
+async function popularityOf(db: TestDb, id: string) {
+  const [row] = await db.select({ score: recipe.popularityScore }).from(recipe).where(eq(recipe.id, id));
+  return row?.score;
 }
 
 async function stats(db: TestDb) {
@@ -191,4 +201,18 @@ test('a visitor choosing a star is sent to sign in and comes back to the recipe'
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await expect(page).toHaveURL(`/rezepte/${slug}`);
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+});
+
+test('publishing and unpublishing recompute every score against the new mean', async ({ authorPage, db }) => {
+  // Left from the tests before: A's 5 is the only Bewertung, so the mean of published recipes is 5, not the column default 0.
+  const second = await publishNewRecipe(authorPage, `Erdbeertarte ${randomUUID().slice(0, 8)}`);
+  expect(await popularityOf(db, second.id)).toBeCloseTo(5, 9);
+  await expectPopularityFollowsRatings(db);
+
+  // Taking the only rated recipe back to a draft leaves no Bewertung among the published ones: the mean falls to 0.
+  await authorPage.goto(`/verwaltung/rezepte/${recipeId}`);
+  await authorPage.getByRole('button', { name: 'Zurück auf Entwurf' }).click();
+  await expect(authorPage.getByRole('button', { name: 'Veröffentlichen' })).toBeVisible();
+  expect(await popularityOf(db, second.id)).toBeCloseTo(0, 9);
+  await expectPopularityFollowsRatings(db);
 });
