@@ -5,7 +5,7 @@ Die persönliche Rezepte-Website der **Autorin**: Sie veröffentlicht ihre Rezep
 ## Language
 
 **Autorin**:
-Jul, die einzige Person, die **Rezepte** anlegt, bearbeitet und veröffentlicht.
+Ein **Konto** mit dem Recht, **Rezepte**, Katalog, Seiten und **Mitglieder** zu verwalten; allen voran Jul. Es kann mehrere geben: Eine Autorin macht ein **Mitglied** zur Autorin oder stuft eine andere zurück, nie sich selbst. Eine Autorin gibt keine **Bewertungen** ab.
 _Avoid_: Admin, Betreiberin, User
 
 **Besucher**:
@@ -19,6 +19,10 @@ _Avoid_: Nutzer, User, Abonnent, Follower
 **Konto**:
 Der Zugang eines **Mitglieds** oder der **Autorin**, bestehend aus bestätigter E-Mail-Adresse und Passwort.
 _Avoid_: Account, Profil, Login
+
+**Einladung**:
+Ein **Konto**, das eine **Autorin** für eine E-Mail-Adresse anlegt, noch ohne Passwort; die eingeladene Person legt es über den Link in der Mail fest und bestätigt damit die Adresse. Unangenommen verfällt sie wie jedes unbestätigte Konto nach 7 Tagen.
+_Avoid_: Invite, Freischaltung
 
 **Rezept**:
 Ein von der **Autorin** verfasstes Gericht samt Anleitung, das auf der Seite veröffentlicht wird; besteht aus **Zutatengruppen** mit **Rezeptzutaten** für eine **Grundportionenzahl** und aus **Zubereitungsschritten**, gehört zu einer **Kategorie** und trägt beliebig viele **Tags**.

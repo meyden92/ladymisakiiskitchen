@@ -24,6 +24,20 @@
     max-width: 32rem;
   }
 
+  .inlineForm {
+    max-width: 32rem;
+  }
+
+  .inlineFormRow {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+
+  .inlineFormField {
+    flex: 1;
+  }
+
   .muted {
     margin: 0;
     color: var(--color-text-muted);

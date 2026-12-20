@@ -86,3 +86,15 @@ export function resetPassword({ url }: { url: string }): Template {
       'Der Link gilt eine Stunde und funktioniert nur einmal. Wenn du das nicht warst, ignorier diese Mail einfach, dein Passwort bleibt dann unverändert.',
   });
 }
+
+/** The invitation the Autorin sends from the member list: its link sets the first password. */
+export function inviteMember({ url }: { url: string }): Template {
+  return layout({
+    subject: 'Du bist zu JulsKitchen eingeladen',
+    intro: 'Jul hat dir ein Konto bei JulsKitchen angelegt. Leg über den Button dein Passwort fest, dann kannst du dich anmelden.',
+    button: 'Passwort festlegen',
+    url,
+    outro:
+      'Der Link gilt eine Stunde und funktioniert nur einmal. Ist er abgelaufen, fordere unter „Passwort vergessen“ einen neuen an. Die Einladung verfällt nach 7 Tagen.',
+  });
+}

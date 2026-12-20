@@ -1,8 +1,8 @@
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { and, eq, ne, type SQL } from 'drizzle-orm';
+import { and, eq, type SQL } from 'drizzle-orm';
 import { type Db, db, type Tx } from '../client';
 import * as schema from '../schema';
-import { account, type Role, user } from '../schema';
+import { account, user } from '../schema';
 import { lockRatingStats } from './locks';
 
 /**
@@ -22,14 +22,21 @@ export async function findUserByEmail(email: string, handle: Db | Tx = db) {
   return row;
 }
 
-/** The author other than `exceptUserId`, if there is one. */
-export async function findOtherAuthor(exceptUserId: string | null, handle: Db | Tx = db) {
-  const isAuthor = eq(user.role, 'author' satisfies Role);
-  const [row] = await handle
-    .select({ email: user.email })
-    .from(user)
-    .where(exceptUserId ? and(isAuthor, ne(user.id, exceptUserId)) : isAuthor);
-  return row;
+/** Whether the account has a password; an invited account has none until its owner sets one. */
+export async function hasPassword(userId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: account.id })
+    .from(account)
+    .where(and(eq(account.userId, userId), eq(account.providerId, 'credential')));
+  return row !== undefined;
+}
+
+/** Marks the address confirmed: following a link mailed to it proves it. */
+export async function markEmailVerified(userId: string): Promise<void> {
+  await db
+    .update(user)
+    .set({ emailVerified: true, updatedAt: new Date() })
+    .where(and(eq(user.id, userId), eq(user.emailVerified, false)));
 }
 
 /**

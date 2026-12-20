@@ -2,13 +2,13 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { betterAuth } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
-import { authDatabaseAdapter } from '@/db/queries/auth';
+import { authDatabaseAdapter, hasPassword, markEmailVerified } from '@/db/queries/auth';
 import { PASSWORD_MIN_LENGTH } from '@/schemas/account-schema';
 import { clientIp } from '../client-ip';
 import { env } from '../env';
 import { UserFacingError } from '../errors';
 import { type Mail, sendMail } from '../mail';
-import { resetPassword, verifyEmail } from '../mail/templates';
+import { inviteMember, resetPassword, verifyEmail } from '../mail/templates';
 import { MAIL_NOT_SENT_CODE } from './auth-errors';
 
 // Server-only module. Do NOT import from client components.
@@ -62,7 +62,10 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
     revokeSessionsOnPasswordReset: true,
-    sendResetPassword: async ({ user, url }) => sendAuthMail({ to: user.email, ...resetPassword({ url }) }),
+    // An account without a password is an invitation (`inviteMember`); its link sets the first password.
+    sendResetPassword: async ({ user, url }) =>
+      sendAuthMail({ to: user.email, ...((await hasPassword(user.id)) ? resetPassword({ url }) : inviteMember({ url })) }),
+    onPasswordReset: ({ user }) => markEmailVerified(user.id),
   },
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => sendAuthMail({ to: user.email, ...verifyEmail({ url }) }),
@@ -72,7 +75,7 @@ export const auth = betterAuth({
   },
   user: {
     additionalFields: {
-      // Never set through better-auth's endpoints; `auth:create-author` writes it.
+      // Never set through better-auth's endpoints; `auth:create-author` and the member list write it.
       role: { type: 'string', input: false, defaultValue: 'member' },
     },
   },
