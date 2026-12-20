@@ -252,6 +252,25 @@ test('saving and publishing wait while a photo uploads', async ({ authorPage: pa
   await expect(page.getByRole('button', { name: 'Veröffentlichen' })).toBeEnabled();
 });
 
+test('a recipe page that learns its recipe is gone shows the 404 page instead of nothing', async ({
+  authorPage: page,
+  emptyPage: visitor,
+}) => {
+  const { slug } = await publishNewRecipe(page, uniqueTitle('Gleich weg'));
+  await visitor.clock.install();
+  await visitor.goto(`/rezepte/${slug}`);
+  await expect(visitor.getByRole('heading', { level: 1 })).toBeVisible();
+  await visitor.getByRole('banner').getByRole('link', { name: 'Rezepte' }).click();
+  await expect(visitor).toHaveURL('/rezepte');
+
+  await page.getByRole('button', { name: 'Zurück auf Entwurf' }).click();
+  await expect(page.getByRole('button', { name: 'Veröffentlichen' })).toBeVisible();
+  // Back on the recipe after its cached copy went stale: the page refetches it and gets nothing.
+  await visitor.clock.fastForward('02:00');
+  await visitor.goBack();
+  await expect(visitor.getByRole('heading', { level: 1, name: 'Seite nicht gefunden' })).toBeVisible();
+});
+
 test('a HEIC file and a file over 20 MiB are refused before any upload', async ({ authorPage: page }) => {
   const uploads: string[] = [];
   page.on('request', (request) => {

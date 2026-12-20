@@ -91,8 +91,8 @@ function RecipePage() {
   const navigate = Route.useNavigate();
   const { session } = Route.useRouteContext();
   const { data: page } = useSuspenseQuery(recipeQuery(slug));
-  // The loader has thrown notFound() for null.
-  if (!page) return null;
+  // The loader throws notFound() for null; a cached copy refetched after the recipe went away lands here.
+  if (!page) return <NotFoundPage />;
   const { recipe } = page;
   const servings = portionen ?? recipe.baseServings;
   // The author keeps a Merkliste, Notizen and an Einkaufsliste, but does not rate her own recipes.
