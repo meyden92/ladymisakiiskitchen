@@ -1,5 +1,5 @@
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, ne, type SQL } from 'drizzle-orm';
 import { type Db, db, type Tx } from '../client';
 import * as schema from '../schema';
 import { account, type Role, user } from '../schema';
@@ -67,13 +67,21 @@ export function registerAfterAccountDeleted(fn: AfterAccountDeleted): void {
 /**
  * Deletes an account for good. Sessions, password and every member table go
  * with the user row by `on delete cascade`, so the account is signed out on
- * every device at once.
+ * every device at once. `stillDue` is checked on the row inside the delete, so
+ * an account that changed since it was picked (confirmed meanwhile) stays.
+ * Opens its own transaction, so the rating-stats lock always comes first.
+ * Returns whether it deleted the account.
  */
-export async function deleteUserAccount(userId: string, handle: Db | Tx = db): Promise<void> {
-  await handle.transaction(async (tx) => {
+export async function deleteUserAccount(userId: string, stillDue?: SQL): Promise<boolean> {
+  return db.transaction(async (tx) => {
     // A hook recomputes the Bewertung statistics, so the lock comes before the user row's.
     await lockRatingStats(tx);
-    await tx.delete(user).where(eq(user.id, userId));
+    const deleted = await tx
+      .delete(user)
+      .where(and(eq(user.id, userId), stillDue))
+      .returning({ id: user.id });
+    if (deleted.length === 0) return false;
     for (const hook of afterAccountDeletedHooks) await hook(tx, { userId });
+    return true;
   });
 }

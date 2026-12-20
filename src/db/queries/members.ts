@@ -53,12 +53,7 @@ async function countRatings(userIds: string[]): Promise<Map<string, number>> {
 
 /** Deletes a Mitglied's account for good, as its own deletion would; refuses the author's. */
 export async function deleteMemberAccount(userId: string): Promise<void> {
-  const [member] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(and(eq(user.id, userId), isMember));
-  if (!member) throw new UserFacingError('Dieses Mitglied gibt es nicht mehr.', 404);
-  await deleteUserAccount(member.id);
+  if (!(await deleteUserAccount(userId, isMember))) throw new UserFacingError('Dieses Mitglied gibt es nicht mehr.', 404);
 }
 
 /**
@@ -66,12 +61,12 @@ export async function deleteMemberAccount(userId: string): Promise<void> {
  * every expired session and verification token. Returns how many of each.
  */
 export async function purgeUnverifiedMembers(now = new Date()): Promise<{ accounts: number; sessions: number; verifications: number }> {
-  const stale = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(and(eq(user.emailVerified, false), lt(user.createdAt, new Date(now.getTime() - UNVERIFIED_MAX_AGE_MS))));
-  for (const account of stale) await deleteUserAccount(account.id);
+  const due = and(eq(user.emailVerified, false), lt(user.createdAt, new Date(now.getTime() - UNVERIFIED_MAX_AGE_MS)));
+  const stale = await db.select({ id: user.id }).from(user).where(due);
+  let accounts = 0;
+  // Checked again at delete time: confirming the address meanwhile saves the account.
+  for (const account of stale) if (await deleteUserAccount(account.id, due)) accounts++;
   const sessions = await db.delete(session).where(lt(session.expiresAt, now)).returning({ id: session.id });
   const verifications = await db.delete(verification).where(lt(verification.expiresAt, now)).returning({ id: verification.id });
-  return { accounts: stale.length, sessions: sessions.length, verifications: verifications.length };
+  return { accounts, sessions: sessions.length, verifications: verifications.length };
 }
