@@ -10,7 +10,7 @@ E-Mail: [E-Mail-Adresse]
 
 Rezepte lesen kannst du ohne Konto. Wenn du ein Konto anlegst, speichere ich deine E-Mail-Adresse und dein Passwort, aber nur als Hash, nie im Klartext. Dazu kommt, was du selbst anlegst: deine Bewertungen, deine Merkliste, deine Notizen und deine Einkaufsliste. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, also die Nutzung des Kontos.
 
-Du kannst dein Konto jederzeit unter „Konto“ löschen. Damit werden alle diese Daten endgültig gelöscht. Ein Konto, dessen E-Mail-Adresse nicht innerhalb von 7 Tagen bestätigt wurde, wird automatisch gelöscht.
+Du kannst dein Konto jederzeit unter „Konto“ löschen. Damit werden alle diese Daten endgültig gelöscht. Ein Konto, dessen E-Mail-Adresse nicht innerhalb von 7 Tagen bestätigt wurde, wird automatisch gelöscht. Jede Nacht wird eine Sicherung der Datenbank in einem privaten Speicher bei Cloudflare R2 abgelegt und nach 30 Tagen gelöscht, so lange können gelöschte Daten dort noch enthalten sein.
 
 ## Session-Cookie
 
