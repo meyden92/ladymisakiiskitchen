@@ -4,19 +4,11 @@ import { slugify, uniqueSlug } from '@/libs/slug';
 import { type Db, db, type Tx } from '../client';
 import { category, recipe, recipeTag, tag } from '../schema';
 import { lockRatingStats } from './locks';
+import { assertNameFree, stillUsedError } from './names';
 
 export type TaxonomyEntry = { id: string; name: string; slug: string };
 
 type NamedTable = typeof category | typeof tag;
-
-async function assertNameFree(table: NamedTable, name: string, exceptId: string | undefined, tx: Tx, label: string): Promise<void> {
-  const sameName = eq(sql`lower(${table.name})`, name.toLowerCase());
-  const [clash] = await tx
-    .select({ id: table.id })
-    .from(table)
-    .where(exceptId ? and(sameName, ne(table.id, exceptId)) : sameName);
-  if (clash) throw new UserFacingError(`${label} „${name}“ gibt es schon.`);
-}
 
 /** A free slug for `name` in `table`, ignoring the row `exceptId` (its own current slug). */
 function freeSlug(table: NamedTable, name: string, fallback: string, exceptId: string | undefined, tx: Tx): Promise<string> {
@@ -99,11 +91,7 @@ export async function reorderCategoryEntries(ids: string[], handle: Db | Tx = db
 export async function removeCategory(id: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
     const usage = await getCategoryUsage(id, tx);
-    if (usage.length > 0) {
-      throw new UserFacingError(
-        `Diese Kategorie hat noch ${usage.length === 1 ? 'dieses Rezept' : 'diese Rezepte'}: ${usage.map((recipe) => recipe.title).join(', ')}.`,
-      );
-    }
+    if (usage.length > 0) throw stillUsedError(usage, (one) => `Diese Kategorie hat noch ${one ? 'dieses Rezept' : 'diese Rezepte'}`);
     await tx.delete(category).where(eq(category.id, id));
   });
 }

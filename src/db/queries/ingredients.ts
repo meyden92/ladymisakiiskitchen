@@ -1,4 +1,4 @@
-import { and, asc, count, countDistinct, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, countDistinct, eq, inArray, type SQL, sql } from 'drizzle-orm';
 import { UserFacingError } from '@/libs/errors';
 import type { Aisle, CountUnit, IngredientFacts } from '@/libs/kitchen';
 import { type PageWindow, pageWindow } from '@/libs/paging';
@@ -6,6 +6,7 @@ import type { IngredientInput } from '@/schemas/catalog-schema';
 import { type Db, db, type Tx } from '../client';
 import { ingredient, ingredientGroup, ingredientUnitWeight, recipe, recipeIngredient, shoppingListCheck } from '../schema';
 import { lockRatingStats } from './locks';
+import { assertNameFree, stillUsedError } from './names';
 
 export const INGREDIENTS_PAGE_SIZE = 25;
 const SUGGESTION_LIMIT = 10;
@@ -146,15 +147,6 @@ async function runAfterIngredientsChanged(tx: Tx, info: { ingredientIds: string[
   for (const hook of afterIngredientsChangedHooks) await hook(tx, info);
 }
 
-async function assertNameFree(name: string, exceptId: string | null, handle: Db | Tx): Promise<void> {
-  const sameName = eq(sql`lower(${ingredient.name})`, name.toLowerCase());
-  const [clash] = await handle
-    .select({ id: ingredient.id })
-    .from(ingredient)
-    .where(exceptId ? and(sameName, ne(ingredient.id, exceptId)) : sameName);
-  if (clash) throw new UserFacingError(`Die Zutat „${name}“ gibt es schon.`);
-}
-
 /** The stored columns of an ingredient's optional values; whatever is missing is stored as unknown. */
 export function detailColumns(input: Partial<IngredientInput>) {
   return {
@@ -182,7 +174,7 @@ export async function insertIngredient(
   handle: Db | Tx = db,
 ): Promise<{ id: string }> {
   return handle.transaction(async (tx) => {
-    await assertNameFree(input.name, null, tx);
+    await assertNameFree(ingredient, input.name, undefined, tx, 'Die Zutat');
     const id = crypto.randomUUID();
     await tx.insert(ingredient).values({ id, name: input.name, aisle: input.aisle, source: 'manual', ...detailColumns(input) });
     await replaceUnitWeights(id, input.unitWeights ?? {}, tx);
@@ -197,7 +189,7 @@ export async function updateIngredientDetails(id: string, input: IngredientInput
     await lockRatingStats(tx);
     const [current] = await tx.select({ name: ingredient.name }).from(ingredient).where(eq(ingredient.id, id));
     if (!current) throw new UserFacingError('Diese Zutat gibt es nicht mehr.', 404);
-    await assertNameFree(input.name, id, tx);
+    await assertNameFree(ingredient, input.name, id, tx, 'Die Zutat');
     const renamed = current.name !== input.name;
     const recipeIds = renamed ? await recipeIdsUsingIngredients([id], tx) : [];
     await tx
@@ -246,11 +238,7 @@ export async function mergeIngredientRecords(keepId: string, removeId: string, h
 export async function removeIngredient(id: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
     const usage = await getIngredientUsage(id, tx);
-    if (usage.length > 0) {
-      throw new UserFacingError(
-        `Diese Zutat steckt noch in ${usage.length === 1 ? 'diesem Rezept' : 'diesen Rezepten'}: ${usage.map((recipe) => recipe.title).join(', ')}.`,
-      );
-    }
+    if (usage.length > 0) throw stillUsedError(usage, (one) => `Diese Zutat steckt noch in ${one ? 'diesem Rezept' : 'diesen Rezepten'}`);
     await tx.delete(ingredient).where(eq(ingredient.id, id));
   });
 }
