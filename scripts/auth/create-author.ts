@@ -1,5 +1,6 @@
 /**
- * Creates the author's account, or makes an existing account the author.
+ * Creates an author account, or makes an existing account an author. Further
+ * authors are usually made in the member list; this script makes the first.
  *
  *   bun run auth:create-author <email>
  *
@@ -7,9 +8,7 @@
  * (typed hidden, or piped as two lines: password and confirmation). An
  * existing confirmed account keeps its password. An unconfirmed one is
  * refused: anyone could have registered the address, and promoting it would
- * hand the author's role to whoever set its password. There is only ever one
- * author: the script refuses while another account holds the role. Its
- * messages are German, for the operator. It loads the real auth
+ * hand the author's role to whoever set its password. Its messages are German, for the operator. It loads the real auth
  * instance and so needs the app's full environment; run it where the app runs.
  */
 import { emailSchema, newPasswordSchema } from '../../src/schemas/account-schema';
@@ -91,19 +90,16 @@ async function main() {
   if (!parsedEmail.success) fail('Aufruf: bun run auth:create-author <email>');
   const email = parsedEmail.data.toLowerCase();
 
-  const { findOtherAuthor, findUserByEmail, promoteToAuthor } = await import('../../src/db/queries/auth');
+  const { findUserByEmail, promoteToAuthor } = await import('../../src/db/queries/auth');
   const existing = await findUserByEmail(email);
 
   if (existing && !existing.emailVerified) {
     fail(`Das Konto ${email} ist noch nicht bestätigt. Lösch es und führ das Skript dann noch einmal aus.`);
   }
 
-  const otherAuthor = await findOtherAuthor(existing?.id ?? null);
-  if (otherAuthor) fail(`${otherAuthor.email} ist schon die Autorin. Es kann nur eine geben.`);
-
   if (existing) {
     await promoteToAuthor(existing.id);
-    console.log(`\n✔ ${email} ist jetzt die Autorin und behält ihr Passwort.\n`);
+    console.log(`\n✔ ${email} ist jetzt Autorin und behält das Passwort.\n`);
     process.exit(0);
   }
 
@@ -113,7 +109,7 @@ async function main() {
   if ((await promptHidden('Passwort wiederholen: ')) !== password) fail('Die Passwörter stimmen nicht überein.');
 
   await createAuthorAccount(email, password);
-  console.log(`\n✔ Das Konto der Autorin ${email} ist angelegt.\n`);
+  console.log(`\n✔ Das Autorinnen-Konto ${email} ist angelegt.\n`);
   process.exit(0);
 }
 

@@ -4,6 +4,9 @@ declare const styles: {
   readonly "entry": string;
   readonly "entryName": string;
   readonly "header": string;
+  readonly "inlineForm": string;
+  readonly "inlineFormField": string;
+  readonly "inlineFormRow": string;
   readonly "muted": string;
   readonly "page": string;
   readonly "search": string;
