@@ -1,12 +1,17 @@
 import { and, asc, eq, ne, sql } from 'drizzle-orm';
 import { UserFacingError } from '@/libs/errors';
+import { deleteOrphanedImageObjects } from '@/libs/image-store';
 import { slugify, uniqueSlug } from '@/libs/slug';
 import { type Db, db, type Tx } from '../client';
 import { category, recipe, recipeTag, tag } from '../schema';
+import { deleteImageRows } from './images';
 import { lockRatingStats } from './locks';
 import { assertNameFree, stillUsedError } from './names';
 
 export type TaxonomyEntry = { id: string; name: string; slug: string };
+
+/** A category as lists show it, with its Kategoriebild if it has one. */
+export type CategoryEntry = TaxonomyEntry & { imageId: string | null };
 
 type NamedTable = typeof category | typeof tag;
 
@@ -42,8 +47,29 @@ async function recipeIdsWithTag(id: string, handle: Db | Tx): Promise<string[]> 
 // --- categories ---------------------------------------------------------------
 
 /** Every category in the author's order. */
-export async function listCategoryEntries(): Promise<TaxonomyEntry[]> {
-  return db.select({ id: category.id, name: category.name, slug: category.slug }).from(category).orderBy(asc(category.position));
+export async function listCategoryEntries(): Promise<CategoryEntry[]> {
+  return db
+    .select({ id: category.id, name: category.name, slug: category.slug, imageId: category.imageId })
+    .from(category)
+    .orderBy(asc(category.position));
+}
+
+const CATEGORY_GONE = 'Diese Kategorie gibt es nicht mehr.';
+
+/**
+ * Makes `imageId` (or none) the category's Kategoriebild and deletes the one it
+ * had before. When the category is gone meanwhile, the new photo is deleted
+ * instead and the call refuses.
+ */
+export async function replaceCategoryImage(id: string, imageId: string | null): Promise<void> {
+  const { gone, replaced } = await db.transaction(async (tx) => {
+    const [row] = await tx.select({ imageId: category.imageId }).from(category).where(eq(category.id, id)).for('update');
+    if (!row) return { gone: true, replaced: await deleteImageRows(imageId ? [imageId] : [], tx) };
+    await tx.update(category).set({ imageId }).where(eq(category.id, id));
+    return { gone: false, replaced: await deleteImageRows(row.imageId ? [row.imageId] : [], tx) };
+  });
+  await deleteOrphanedImageObjects(replaced, 'replaceCategoryImage');
+  if (gone) throw new UserFacingError(CATEGORY_GONE, 404);
 }
 
 /** Creates a category at the end of the order, or renames one; the slug follows the name. */
@@ -57,7 +83,7 @@ export async function saveCategoryEntry(input: { id?: string; name: string }, ha
         .set({ name: input.name, slug })
         .where(eq(category.id, input.id))
         .returning({ id: category.id });
-      if (!row) throw new UserFacingError('Diese Kategorie gibt es nicht mehr.', 404);
+      if (!row) throw new UserFacingError(CATEGORY_GONE, 404);
       return { id: row.id, name: input.name, slug };
     }
     const id = crypto.randomUUID();
@@ -87,13 +113,15 @@ export async function reorderCategoryEntries(ids: string[], handle: Db | Tx = db
   });
 }
 
-/** Deletes a category no recipe uses; refuses with the recipes' titles otherwise. */
+/** Deletes a category no recipe uses, with its Kategoriebild; refuses with the recipes' titles otherwise. */
 export async function removeCategory(id: string, handle: Db | Tx = db): Promise<void> {
-  await handle.transaction(async (tx) => {
+  const removed = await handle.transaction(async (tx) => {
     const usage = await getCategoryUsage(id, tx);
     if (usage.length > 0) throw stillUsedError(usage, (one) => `Diese Kategorie hat noch ${one ? 'dieses Rezept' : 'diese Rezepte'}`);
-    await tx.delete(category).where(eq(category.id, id));
+    const [row] = await tx.delete(category).where(eq(category.id, id)).returning({ imageId: category.imageId });
+    return deleteImageRows(row?.imageId ? [row.imageId] : [], tx);
   });
+  await deleteOrphanedImageObjects(removed, 'removeCategory');
 }
 
 // --- tags ---------------------------------------------------------------------

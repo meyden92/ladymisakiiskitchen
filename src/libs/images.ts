@@ -35,8 +35,8 @@ export function variantKey(imageId: string, width: number): string {
   return `images/${imageId}/w${width}.webp`;
 }
 
-/** A Profilbild is cut to a square this many pixels wide, so its only variant is this width. */
-export const AVATAR_SIZE = 480;
+/** A Profilbild or Kategoriebild is cut to a square this many pixels wide, so its only variant is this width. */
+export const SQUARE_IMAGE_SIZE = 480;
 
 /** The public address of one WebP variant. */
 export function imageUrl(imageId: string, width: number): string {
@@ -48,7 +48,7 @@ export function largestImageUrl(image: ImageRef): string {
   return imageUrl(image.imageId, image.variantWidths.at(-1) ?? image.width);
 }
 
-/** The public address of a Profilbild. */
-export function avatarUrl(imageId: string): string {
-  return imageUrl(imageId, AVATAR_SIZE);
+/** The public address of a square photo (`storeSquareImage`): a Profilbild or Kategoriebild. */
+export function squareImageUrl(imageId: string): string {
+  return imageUrl(imageId, SQUARE_IMAGE_SIZE);
 }

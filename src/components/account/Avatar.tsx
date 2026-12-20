@@ -1,4 +1,4 @@
-import { avatarUrl } from '@/libs/images';
+import { squareImageUrl } from '@/libs/images';
 import { cn } from '@/libs/utils';
 import styles from './Avatar.module.css';
 
@@ -27,7 +27,7 @@ export function Avatar({
     >
       {imageId ? (
         <img
-          src={avatarUrl(imageId)}
+          src={squareImageUrl(imageId)}
           alt=""
           className={styles.image}
           loading="lazy"

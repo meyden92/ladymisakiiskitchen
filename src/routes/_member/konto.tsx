@@ -23,10 +23,10 @@ import { authErrorMessage } from '@/libs/auth/auth-errors';
 import { GENERIC_ERROR_MESSAGE } from '@/libs/errors';
 import { IMAGE_REFUSED, IMAGE_TYPES, isAcceptedImage } from '@/libs/images';
 import { STATUS_MAX_LENGTH } from '@/libs/limits';
+import { postImage } from '@/libs/post-image';
 import { queryKeys } from '@/libs/query-keys';
 import { cn } from '@/libs/utils';
 import { changePasswordSchema, deleteAccountSchema, statusSchema } from '@/schemas/account-schema';
-import { errorBodySchema } from '@/schemas/error-body-schema';
 import { deleteOwnAccount, removeOwnAvatar, setOwnStatus } from '@/server/fns/account';
 import styles from './konto.module.css';
 
@@ -89,15 +89,7 @@ const UPLOAD_FAILED = 'Das Bild konnte gerade nicht hochgeladen werden. Versuch 
 
 /** Sends one photo to `/api/upload/avatar`; rejects with a German message. */
 async function uploadAvatar(file: File): Promise<void> {
-  const body = new FormData();
-  body.append('file', file);
-  // A network failure rejects with the browser's own (English) text.
-  const response = await fetch('/api/upload/avatar', { method: 'POST', body }).catch(() => {
-    throw new Error(UPLOAD_FAILED);
-  });
-  if (response.ok) return;
-  const json: unknown = await response.json().catch(() => null);
-  throw new Error(errorBodySchema.safeParse(json).data?.error ?? UPLOAD_FAILED);
+  await postImage('/api/upload/avatar', file, UPLOAD_FAILED);
 }
 
 function AvatarSection({ hasAvatar }: { hasAvatar: boolean }) {

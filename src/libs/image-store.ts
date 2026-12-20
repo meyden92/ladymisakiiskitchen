@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { insertImage, type StoredImage } from '@/db/queries/images';
 import { env } from './env';
 import { UserFacingError } from './errors';
-import { AVATAR_SIZE, IMAGE_REFUSED, type ImageRef, isAcceptedImage, MAX_IMAGE_BYTES, variantKey, variantWidthsFor } from './images';
+import { IMAGE_REFUSED, type ImageRef, isAcceptedImage, MAX_IMAGE_BYTES, SQUARE_IMAGE_SIZE, variantKey, variantWidthsFor } from './images';
 import { s3Client } from './s3';
 
 // Server-only module. Do NOT import from client components.
@@ -107,12 +107,12 @@ export async function readImageUpload(request: Request): Promise<Buffer> {
   return Buffer.from(await file.arrayBuffer());
 }
 
-/** Stores a Profilbild: the photo cut to an upright AVATAR_SIZE square around its centre, in its own format. */
-export async function storeAvatar(bytes: Buffer): Promise<ImageRef> {
+/** Stores a Profilbild or Kategoriebild: the photo cut to an upright SQUARE_IMAGE_SIZE square around its centre, in its own format. */
+export async function storeSquareImage(bytes: Buffer): Promise<ImageRef> {
   const format = await acceptedFormat(bytes);
   const square = await sharp(bytes)
     .rotate()
-    .resize({ width: AVATAR_SIZE, height: AVATAR_SIZE, fit: 'cover' })
+    .resize({ width: SQUARE_IMAGE_SIZE, height: SQUARE_IMAGE_SIZE, fit: 'cover' })
     .toFormat(format, ORIGINAL_OPTIONS[format])
     .toBuffer();
   return storeImage(square);

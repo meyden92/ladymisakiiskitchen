@@ -97,6 +97,23 @@
     margin-left: auto;
   }
 
+  /* A category's Kategoriebild in the list, or an empty circle without one. */
+  .categoryImage {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-raised);
+    object-fit: cover;
+  }
+
+  /* The file input is hidden; its focus shows on the label that stands in for it. */
+  .fileInput:focus-visible + label {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
   .member {
     display: flex;
     align-items: center;

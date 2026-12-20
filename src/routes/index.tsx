@@ -7,6 +7,7 @@ import { RecipeSearchField } from '@/components/recipe/RecipeSearchField';
 import { categoriesQuery, type RecipeListResult, recipeListQuery } from '@/components/recipe/recipe-queries';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import type { RecipeCard as RecipeCardData } from '@/db/queries/recipes';
+import { squareImageUrl } from '@/libs/images';
 import styles from './index.module.css';
 
 const SECTION_LIMIT = 6;
@@ -70,7 +71,16 @@ function HomePage() {
                 <span
                   className={styles.circle}
                   aria-hidden
-                />
+                >
+                  {entry.imageId && (
+                    <img
+                      src={squareImageUrl(entry.imageId)}
+                      alt=""
+                      className={styles.circleImage}
+                      decoding="async"
+                    />
+                  )}
+                </span>
                 {entry.name}
               </Link>
             </li>

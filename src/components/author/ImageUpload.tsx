@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { IMAGE_REFUSED, IMAGE_TYPES, type ImageRef, isAcceptedImage } from '@/libs/images';
-import { errorBodySchema } from '@/schemas/error-body-schema';
+import { postImage } from '@/libs/post-image';
 import { uploadedImageSchema } from '@/schemas/recipe-schema';
 import styles from './ImageUpload.module.css';
 
@@ -15,14 +15,7 @@ const FAILED = 'Das Foto konnte gerade nicht hochgeladen werden. Versuch es glei
 
 /** Sends one photo to `/api/upload/image`; resolves with the stored image or rejects with a German message. */
 async function uploadImage(file: File): Promise<ImageRef> {
-  const body = new FormData();
-  body.append('file', file);
-  // A network failure rejects with the browser's own (English) text.
-  const response = await fetch('/api/upload/image', { method: 'POST', body }).catch(() => {
-    throw new Error(FAILED);
-  });
-  const json: unknown = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(errorBodySchema.safeParse(json).data?.error ?? FAILED);
+  const json = await postImage('/api/upload/image', file, FAILED);
   const { data: uploaded } = uploadedImageSchema.safeParse(json);
   if (!uploaded) throw new Error(FAILED);
   return {

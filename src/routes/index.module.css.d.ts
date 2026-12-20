@@ -4,6 +4,7 @@ declare const styles: {
   readonly "category": string;
   readonly "categorySection": string;
   readonly "circle": string;
+  readonly "circleImage": string;
   readonly "lead": string;
   readonly "ring-turn": string;
   readonly "root": string;

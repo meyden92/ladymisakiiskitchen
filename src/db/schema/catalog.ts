@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, integer, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { AISLES, type Aisle, COUNT_UNITS, type CountUnit } from '../../libs/kitchen';
+import { image } from './images';
 
 /** The shared ingredient catalogue, categories and tags (ADR 0002). */
 
@@ -64,6 +65,8 @@ export const category = pgTable(
     name: text('name').notNull(),
     slug: text('slug').notNull().unique(),
     position: integer('position').notNull(),
+    /** The Kategoriebild that fills the category's circle on the home page. */
+    imageId: text('image_id').references(() => image.id, { onDelete: 'set null' }),
   },
   (t) => [uniqueIndex('category_name_lower_key').on(sql`lower(${t.name})`)],
 );
