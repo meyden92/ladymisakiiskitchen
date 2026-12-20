@@ -44,7 +44,8 @@ export const requestPasswordReset = createServerFn({ method: 'POST' })
 
 /** Deletes the signed-in account for good, after checking its password. */
 export const deleteOwnAccount = createServerFn({ method: 'POST' })
-  .middleware(appMiddleware({ auth: 'member' }))
+  // The password check is a way to guess the password of a session left open, so it is limited like the sign-in.
+  .middleware(appMiddleware({ auth: 'member', rateLimit: { scope: 'delete-account', windowMs: 15 * 60 * 1000, max: 5 } }))
   .validator(deleteAccountSchema)
   .handler(async ({ data, context }) => {
     const [{ getRequestHeaders }, { auth }, { APIError }, { deleteUserAccount }, { UserFacingError }] = await Promise.all([

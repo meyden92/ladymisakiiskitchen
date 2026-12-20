@@ -38,6 +38,26 @@ test('deleting the account needs the right password', async ({ page, mailbox, db
   expect(await db.select({ email: user.email }).from(user).where(eq(user.email, email))).toEqual([{ email }]);
 });
 
+test('the sixth password attempt to delete the account within 15 minutes is refused with the waiting time', async ({
+  page,
+  mailbox,
+  db,
+}) => {
+  const email = uniqueEmail('loeschen-gesperrt');
+  await registerAndVerify(page, mailbox, email);
+
+  await page.goto('/konto');
+  await page.getByRole('button', { name: 'Konto löschen' }).click();
+  const dialog = page.getByRole('alertdialog');
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    await dialog.getByLabel('Passwort').fill(`falsch-${attempt}-passwort`);
+    await dialog.getByRole('button', { name: 'Endgültig löschen' }).click();
+    const expected = attempt <= 5 ? 'Das Passwort stimmt nicht.' : /Zu viele Versuche\. Bitte warte 15 Minuten/;
+    await expect(dialog.getByText(expected)).toBeVisible();
+  }
+  expect(await db.select({ email: user.email }).from(user).where(eq(user.email, email))).toEqual([{ email }]);
+});
+
 test('signing out from the account menu ends the session', async ({ page, mailbox }) => {
   await registerAndVerify(page, mailbox, uniqueEmail('abmelden'));
   await page.goto('/');
