@@ -2,38 +2,15 @@ import { useForm } from '@tanstack/react-form';
 import * as React from 'react';
 import type { z } from 'zod';
 
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { cn } from '@/libs/utils';
 
 import styles from './tanstack-form.module.css';
 
-// Core types for TanStack Form integration
-// `any`: field values are whatever the caller's form holds; this wrapper never inspects them.
-export type FormValues = Record<string, any>;
-
-// Enhanced form configuration with better typing
-export type FormConfig<TFormData = FormValues> = {
-  defaultValues?: Partial<TFormData>;
-  onSubmit: (values: TFormData) => Promise<void> | void;
-  validators?: {
-    onChange?: (opts: { value: Partial<TFormData> }) => string | undefined;
-    onBlur?: (opts: { value: Partial<TFormData> }) => string | undefined;
-    onSubmit?: (opts: { value: Partial<TFormData> }) => string | undefined;
-    onChangeAsync?: (opts: { value: Partial<TFormData> }) => Promise<string | undefined>;
-    onBlurAsync?: (opts: { value: Partial<TFormData> }) => Promise<string | undefined>;
-    onSubmitAsync?: (opts: { value: Partial<TFormData> }) => Promise<string | undefined>;
-  };
-  asyncInitialValues?: () => Promise<Partial<TFormData>>;
-};
-
-// Legacy support for Zod schemas
 // The form holds and submits the fields as typed, so values are the schema's
 // input; a schema that transforms is parsed by the caller in `onSubmit`.
 export type FormConfigWithSchema<TSchema extends z.ZodType> = {
@@ -68,78 +45,7 @@ type FormItemContextValue = {
 
 const FormItemContext = React.createContext<FormItemContextValue | null>(null);
 
-// Enhanced Form Provider with simplified typing
-export function Form<TFormData = FormValues>({
-  config,
-  children,
-  className,
-  ...props
-}: {
-  config: FormConfig<TFormData>;
-  // `any`: the render prop receives the untyped form instance (see FormContextValue).
-  children: React.ReactNode | ((formApi: any) => React.ReactNode);
-  className?: string;
-} & Omit<React.FormHTMLAttributes<HTMLFormElement>, 'children'>) {
-  const { defaultValues, asyncInitialValues, validators, onSubmit } = config;
-  const [initialValues, setInitialValues] = React.useState(defaultValues || {});
-  const [isLoadingInitial, setIsLoadingInitial] = React.useState(!!asyncInitialValues);
-
-  React.useEffect(() => {
-    if (asyncInitialValues) {
-      asyncInitialValues().then((values) => {
-        setInitialValues({ ...defaultValues, ...values });
-        setIsLoadingInitial(false);
-      });
-    }
-  }, [asyncInitialValues, defaultValues]);
-
-  const form = useForm({
-    // `as any`: useForm infers its data type from defaultValues; the casts keep it from narrowing to Partial<TFormData>.
-    defaultValues: initialValues as any,
-    validators: validators as any,
-    onSubmit: async ({ value }) => {
-      await onSubmit(value as TFormData);
-    },
-  });
-
-  // Update form values when async initial values load
-  React.useEffect(() => {
-    if (!isLoadingInitial && asyncInitialValues) {
-      Object.entries(initialValues).forEach(([key, value]) => {
-        if (value !== undefined) {
-          // `as any`: `key` comes from Object.entries, so its value type is not tied to the field.
-          form.setFieldValue(key, value as any);
-        }
-      });
-    }
-  }, [initialValues, isLoadingInitial, form, asyncInitialValues]);
-
-  if (isLoadingInitial) {
-    return (
-      <div className={styles.loading}>
-        <div className={styles.loadingText}>Formular lädt …</div>
-      </div>
-    );
-  }
-
-  return (
-    <FormContext.Provider value={{ form }}>
-      <form
-        className={cn(styles.form, className)}
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          form.handleSubmit();
-        }}
-        {...props}
-      >
-        {typeof children === 'function' ? children(form) : children}
-      </form>
-    </FormContext.Provider>
-  );
-}
-
-// Legacy Form component with Zod schema support
+// The form: TanStack Form, validated on every change by a zod schema.
 export function FormWithSchema<TSchema extends z.ZodType>({
   config,
   children,
@@ -222,7 +128,7 @@ export function FormWithSchema<TSchema extends z.ZodType>({
 }
 
 // Hook to get form context
-export function useFormContext(): FormContextValue {
+function useFormContext(): FormContextValue {
   const context = React.useContext(FormContext);
   if (!context) {
     throw new Error('useFormContext must be used within a Form');
@@ -305,7 +211,7 @@ export function FormField({
 }
 
 // Hook to get field context
-export function useFormField() {
+function useFormField() {
   const fieldContext = React.useContext(FormFieldContext);
   const itemContext = React.useContext(FormItemContext);
 
@@ -350,7 +256,7 @@ export function useFormField() {
 }
 
 // Form Item Component
-export function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
+function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
   const id = React.useId();
 
   return (
@@ -365,7 +271,7 @@ export function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 // Enhanced Form Label Component with better accessibility
-export function FormLabel({ className, ...props }: React.ComponentProps<'label'>) {
+function FormLabel({ className, ...props }: React.ComponentProps<'label'>) {
   const { error, formItemId, isValidating } = useFormField();
 
   return (
@@ -383,7 +289,7 @@ export function FormLabel({ className, ...props }: React.ComponentProps<'label'>
 // Enhanced Form Control Component with better accessibility
 // Uses React.cloneElement to pass props to child element (similar to Radix Slot)
 // `any`: the child can be any control element; only the accessibility props are injected.
-export function FormControl({ children }: { children: React.ReactElement<any> }) {
+function FormControl({ children }: { children: React.ReactElement<any> }) {
   const { error, formItemId, formDescriptionId, formMessageId, isValidating } = useFormField();
 
   const childProps = {
@@ -398,7 +304,7 @@ export function FormControl({ children }: { children: React.ReactElement<any> })
 }
 
 // Form Description Component
-export function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
+function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
   const { formDescriptionId } = useFormField();
 
   return (
@@ -412,7 +318,7 @@ export function FormDescription({ className, ...props }: React.ComponentProps<'p
 }
 
 // Enhanced Form Message Component with animation support
-export function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
+function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
   const { error, formMessageId } = useFormField();
   const body = error ? String(error) : props.children;
 
@@ -431,33 +337,6 @@ export function FormMessage({ className, ...props }: React.ComponentProps<'p'>) 
     >
       {body}
     </p>
-  );
-}
-
-// Enhanced Submit Button Component with better UX
-export function FormSubmit({
-  children,
-  className,
-  disabled,
-  loadingText = 'Wird gesendet …',
-  ...props
-}: React.ComponentProps<'button'> & {
-  loadingText?: string;
-}) {
-  const { form } = useFormContext();
-  const canSubmit = form.state.canSubmit;
-  const isSubmitting = form.state.isSubmitting;
-  const isValid = form.state.isValid;
-
-  return (
-    <Button
-      type="submit"
-      disabled={disabled || !canSubmit || isSubmitting || !isValid}
-      className={className}
-      {...props}
-    >
-      {isSubmitting ? loadingText : children}
-    </Button>
   );
 }
 
@@ -484,133 +363,6 @@ type BaseFieldProps = {
   };
   asyncDebounceMs?: number;
 };
-
-// Enhanced Linked Fields Hook
-export function useLinkedField(
-  fieldName: string,
-  dependencies: string[],
-  // `any`: dependencies and target are named by string, so their value types are unknown here.
-  transform: (values: Record<string, any>) => any,
-  options: {
-    debounceMs?: number;
-    immediate?: boolean;
-  } = {},
-) {
-  const { form } = useFormContext();
-  const { debounceMs = 0, immediate = true } = options;
-
-  React.useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
-
-    const updateLinkedField = () => {
-      const currentValues = form.state.values;
-      const dependencyValues = dependencies.reduce(
-        (acc, dep) => {
-          acc[dep] = currentValues[dep];
-          return acc;
-        },
-        // `as`: reduce needs the accumulator's type; values are untyped as in `transform`.
-        {} as Record<string, any>,
-      );
-
-      const newValue = transform(dependencyValues);
-      const currentValue = form.getFieldValue(fieldName);
-
-      if (newValue !== currentValue) {
-        form.setFieldValue(fieldName, newValue);
-      }
-    };
-
-    const debouncedUpdate = () => {
-      if (debounceMs > 0) {
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(updateLinkedField, debounceMs);
-      } else {
-        updateLinkedField();
-      }
-    };
-
-    // Initial update if immediate is true
-    if (immediate) {
-      updateLinkedField();
-    }
-
-    const { unsubscribe } = form.store.subscribe(debouncedUpdate);
-
-    return () => {
-      clearTimeout(timeoutId);
-      unsubscribe();
-    };
-  }, [form, fieldName, dependencies, transform, debounceMs, immediate]);
-
-  return form.getFieldValue(fieldName);
-}
-
-// Enhanced Form Errors component with better styling
-export function FormErrors({
-  className,
-  showOnSubmit = true,
-  showAlways = false,
-}: {
-  className?: string;
-  showOnSubmit?: boolean;
-  showAlways?: boolean;
-}) {
-  const { form } = useFormContext();
-  const [showErrors, setShowErrors] = React.useState(showAlways);
-
-  React.useEffect(() => {
-    if (showAlways) {
-      setShowErrors(true);
-      return;
-    }
-
-    const { unsubscribe } = form.store.subscribe(() => {
-      if (showOnSubmit) {
-        // Show errors if form was submitted but invalid
-        if (form.state.isSubmitted && !form.state.isValid) {
-          setShowErrors(true);
-        } else if (form.state.isValid) {
-          setShowErrors(false);
-        }
-      }
-    });
-
-    return unsubscribe;
-  }, [form, showOnSubmit, showAlways]);
-
-  if (!showErrors || form.state.isValid) {
-    return null;
-  }
-
-  // Extract readable error messages
-  const errorMessages = form.state.errors
-    // `any`: form-level errors are whatever the validators returned (strings, zod issues, objects).
-    .map((error: any) => extractErrorMessage(error))
-    .filter((msg: string) => msg && msg !== 'Eingabe ungültig'); // Filter out generic messages
-
-  // If no readable errors, don't show the component
-  if (errorMessages.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className={cn(styles.errors, className)}>
-      <div className={styles.errorsTitle}>Bitte korrigiere diese Angaben:</div>
-      <ul className={styles.errorsList}>
-        {errorMessages.map((error: string) => (
-          <li
-            key={error}
-            className={styles.errorsItem}
-          >
-            <span className={styles.errorsBullet}>•</span>
-            <span>{error}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 // Enhanced error message extraction with better support for different error types
 // `any`: accepts every error shape a validator can return and narrows it below.
@@ -692,12 +444,11 @@ export function InputField({
       name={name}
       validators={validators}
       asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, onBlur, isValidating }) => (
+      renderFieldAction={({ value, onChange, onBlur }) => (
         <FormItem className={className}>
           <FormLabel>
             {label}
             {optional && <span className={styles.hint}>(optional)</span>}
-            {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
           </FormLabel>
           <FormControl>
             <Input
@@ -707,67 +458,6 @@ export function InputField({
               onChange={(e) => onChange(e.target.value)}
               onBlur={onBlur}
               disabled={disabled}
-              {...props}
-            />
-          </FormControl>
-          {description && <FormDescription>{description}</FormDescription>}
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-// Enhanced Number Field Component
-export function NumberField({
-  name,
-  label,
-  placeholder,
-  description,
-  optional = false,
-  disabled = false,
-  hidden = false,
-  min,
-  max,
-  step,
-  className,
-  validators,
-  asyncDebounceMs,
-  ...props
-}: BaseFieldProps & {
-  placeholder?: string;
-  min?: number;
-  max?: number;
-  step?: number;
-} & Omit<React.ComponentProps<'input'>, 'name' | 'type'>) {
-  if (hidden) return null;
-
-  return (
-    <FormField
-      name={name}
-      validators={validators}
-      asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, onBlur, isValidating }) => (
-        <FormItem className={className}>
-          <FormLabel>
-            {label}
-            {optional && <span className={styles.hint}>(optional)</span>}
-            {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
-          </FormLabel>
-          <FormControl>
-            <Input
-              type="number"
-              placeholder={placeholder}
-              value={value ?? ''}
-              onChange={(e) => {
-                const val = e.target.value;
-                onChange(val === '' ? undefined : Number(val));
-              }}
-              onBlur={onBlur}
-              disabled={disabled}
-              min={min}
-              max={max}
-              step={step}
               {...props}
             />
           </FormControl>
@@ -804,12 +494,11 @@ export function TextareaField({
       name={name}
       validators={validators}
       asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, onBlur, isValidating }) => (
+      renderFieldAction={({ value, onChange, onBlur }) => (
         <FormItem className={className}>
           <FormLabel>
             {label}
             {optional && <span className={styles.hint}>(optional)</span>}
-            {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
           </FormLabel>
           <FormControl>
             <Textarea
@@ -854,12 +543,11 @@ export function SelectField({
       name={name}
       validators={validators}
       asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, isValidating }) => (
+      renderFieldAction={({ value, onChange }) => (
         <FormItem className={className}>
           <FormLabel>
             {label}
             {optional && <span className={styles.hint}>(optional)</span>}
-            {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
           </FormLabel>
           <Select
             value={value ?? ''}
@@ -891,418 +579,6 @@ export function SelectField({
       )}
     />
   );
-}
-
-// Enhanced Checkbox Field Component
-export function CheckboxField({
-  name,
-  label,
-  description,
-  disabled = false,
-  hidden = false,
-  className,
-  validators,
-  asyncDebounceMs,
-}: Omit<BaseFieldProps, 'optional'>) {
-  if (hidden) return null;
-
-  return (
-    <FormField
-      name={name}
-      validators={validators}
-      asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, isValidating }) => (
-        <FormItem className={cn(styles.checkboxItem, className)}>
-          <FormControl>
-            <Checkbox
-              checked={Boolean(value)}
-              onCheckedChange={onChange}
-              disabled={disabled}
-            />
-          </FormControl>
-          <div className={styles.checkboxBody}>
-            <FormLabel className={cn(styles.clickableLabel, disabled && styles.labelDisabled)}>
-              {label}
-              {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
-            </FormLabel>
-            {description && <FormDescription>{description}</FormDescription>}
-            <FormMessage />
-          </div>
-        </FormItem>
-      )}
-    />
-  );
-}
-
-// Enhanced Switch Field Component
-export function SwitchField({
-  name,
-  label,
-  description,
-  disabled = false,
-  hidden = false,
-  className,
-  validators,
-  asyncDebounceMs,
-}: Omit<BaseFieldProps, 'optional'>) {
-  if (hidden) return null;
-
-  return (
-    <FormField
-      name={name}
-      validators={validators}
-      asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, isValidating }) => (
-        <FormItem className={cn(styles.switchItem, className)}>
-          <div className={styles.switchRow}>
-            <div className={styles.switchBody}>
-              <FormLabel className={cn(styles.switchLabel, disabled && styles.labelDisabled)}>
-                {label}
-                {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
-              </FormLabel>
-              {description && <FormDescription>{description}</FormDescription>}
-            </div>
-            <FormControl>
-              <Switch
-                checked={Boolean(value)}
-                onCheckedChange={onChange}
-                disabled={disabled}
-              />
-            </FormControl>
-          </div>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-// Enhanced Date Field Component
-export function DateField({
-  name,
-  label,
-  description,
-  optional = false,
-  disabled = false,
-  hidden = false,
-  min,
-  max,
-  className,
-  validators,
-  asyncDebounceMs,
-}: BaseFieldProps & {
-  min?: string;
-  max?: string;
-}) {
-  if (hidden) return null;
-
-  return (
-    <FormField
-      name={name}
-      validators={validators}
-      asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, onBlur, isValidating }) => (
-        <FormItem className={className}>
-          <FormLabel>
-            {label}
-            {optional && <span className={styles.hint}>(optional)</span>}
-            {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
-          </FormLabel>
-          <FormControl>
-            <Input
-              type="date"
-              value={value ?? ''}
-              onChange={(e) => onChange(e.target.value)}
-              onBlur={onBlur}
-              disabled={disabled}
-              min={min}
-              max={max}
-            />
-          </FormControl>
-          {description && <FormDescription>{description}</FormDescription>}
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-// Enhanced DateTime Field Component
-export function DateTimeField({
-  name,
-  label,
-  description,
-  optional = false,
-  disabled = false,
-  hidden = false,
-  min,
-  max,
-  className,
-  validators,
-  asyncDebounceMs,
-}: BaseFieldProps & {
-  min?: string;
-  max?: string;
-}) {
-  if (hidden) return null;
-
-  return (
-    <FormField
-      name={name}
-      validators={validators}
-      asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, onBlur, isValidating }) => (
-        <FormItem className={className}>
-          <FormLabel>
-            {label}
-            {optional && <span className={styles.hint}>(optional)</span>}
-            {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
-          </FormLabel>
-          <FormControl>
-            <Input
-              type="datetime-local"
-              value={value ?? ''}
-              onChange={(e) => onChange(e.target.value)}
-              onBlur={onBlur}
-              disabled={disabled}
-              min={min}
-              max={max}
-            />
-          </FormControl>
-          {description && <FormDescription>{description}</FormDescription>}
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-// Enhanced File Field Component
-export function FileField({
-  name,
-  label,
-  description,
-  optional = false,
-  disabled = false,
-  hidden = false,
-  accept,
-  multiple = false,
-  className,
-  validators,
-  asyncDebounceMs,
-}: BaseFieldProps & {
-  accept?: string;
-  multiple?: boolean;
-}) {
-  if (hidden) return null;
-
-  return (
-    <FormField
-      name={name}
-      validators={validators}
-      asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ onChange, onBlur, isValidating }) => (
-        <FormItem className={className}>
-          <FormLabel>
-            {label}
-            {optional && <span className={styles.hint}>(optional)</span>}
-            {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
-          </FormLabel>
-          <FormControl>
-            <Input
-              type="file"
-              onChange={(e) => onChange(multiple ? e.target.files : e.target.files?.[0])}
-              onBlur={onBlur}
-              disabled={disabled}
-              accept={accept}
-              multiple={multiple}
-              className={styles.fileInput}
-            />
-          </FormControl>
-          {description && <FormDescription>{description}</FormDescription>}
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-// Enhanced Radio Group Field Component
-export function RadioField({
-  name,
-  label,
-  options,
-  description,
-  optional = false,
-  disabled = false,
-  hidden = false,
-  className,
-  validators,
-  asyncDebounceMs,
-}: BaseFieldProps & {
-  options: { value: string; label: string; disabled?: boolean }[];
-}) {
-  if (hidden) return null;
-
-  return (
-    <FormField
-      name={name}
-      validators={validators}
-      asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value, onChange, isValidating }) => (
-        <FormItem className={className}>
-          <FormLabel>
-            {label}
-            {optional && <span className={styles.hint}>(optional)</span>}
-            {isValidating && <span className={cn(styles.hint, styles.hintSmall)}>(validating...)</span>}
-          </FormLabel>
-          <FormControl>
-            <div className={styles.radioGroup}>
-              {options.map((option) => (
-                <div
-                  key={option.value}
-                  className={styles.radioRow}
-                >
-                  <input
-                    type="radio"
-                    id={`${name}-${option.value}`}
-                    name={name}
-                    value={option.value}
-                    checked={value === option.value}
-                    onChange={(e) => onChange(e.target.value)}
-                    disabled={disabled || option.disabled}
-                    className={styles.radio}
-                  />
-                  <label
-                    htmlFor={`${name}-${option.value}`}
-                    className={cn(styles.radioLabel, (disabled || option.disabled) && styles.labelDisabled)}
-                  >
-                    {option.label}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </FormControl>
-          {description && <FormDescription>{description}</FormDescription>}
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-// Form Array Support
-export function FormArray({
-  name,
-  renderItemAction,
-  validators,
-  asyncDebounceMs,
-}: {
-  name: string;
-  renderItemAction: (arrayApi: {
-    // `any`: array items are typed by the caller's form, unknown inside this wrapper.
-    fields: Array<{ key: string; index: number; value: any }>;
-    append: (value: any) => void;
-    prepend: (value: any) => void;
-    remove: (index: number) => void;
-    swap: (indexA: number, indexB: number) => void;
-    move: (from: number, to: number) => void;
-  }) => React.ReactNode;
-  validators?: BaseFieldProps['validators'];
-  asyncDebounceMs?: number;
-}) {
-  const { form } = useFormContext();
-
-  return (
-    <FormField
-      name={name}
-      validators={validators}
-      asyncDebounceMs={asyncDebounceMs}
-      renderFieldAction={({ value }) => {
-        const arrayValue = Array.isArray(value) ? value : [];
-
-        const fields = arrayValue.map((item, index) => ({
-          key: `${name}-${index}`,
-          index,
-          value: item,
-        }));
-
-        // `any` (append, prepend, filter): array items are untyped, as in renderItemAction.
-        const append = (newValue: any) => {
-          const current = form.getFieldValue(name) || [];
-          form.setFieldValue(name, [...current, newValue]);
-        };
-
-        const prepend = (newValue: any) => {
-          const current = form.getFieldValue(name) || [];
-          form.setFieldValue(name, [newValue, ...current]);
-        };
-
-        const remove = (index: number) => {
-          const current = form.getFieldValue(name) || [];
-          form.setFieldValue(
-            name,
-            current.filter((_: any, i: number) => i !== index),
-          );
-        };
-
-        const swap = (indexA: number, indexB: number) => {
-          const current = [...(form.getFieldValue(name) || [])];
-          [current[indexA], current[indexB]] = [current[indexB], current[indexA]];
-          form.setFieldValue(name, current);
-        };
-
-        const move = (from: number, to: number) => {
-          const current = [...(form.getFieldValue(name) || [])];
-          const [removed] = current.splice(from, 1);
-          current.splice(to, 0, removed);
-          form.setFieldValue(name, current);
-        };
-
-        return renderItemAction({
-          fields,
-          append,
-          prepend,
-          remove,
-          swap,
-          move,
-        });
-      }}
-    />
-  );
-}
-
-// Form Reset Component
-export function FormReset({ children, className, ...props }: React.ComponentProps<'button'>) {
-  const { form } = useFormContext();
-
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      onClick={() => form.reset()}
-      className={className}
-      {...props}
-    >
-      {children || 'Zurücksetzen'}
-    </Button>
-  );
-}
-
-// Form Watch Hook - for watching specific field values
-export function useFormWatch(name: string) {
-  const { form } = useFormContext();
-  const [value, setValue] = React.useState(form.getFieldValue(name));
-
-  React.useEffect(() => {
-    const { unsubscribe } = form.store.subscribe(() => {
-      setValue(form.getFieldValue(name));
-    });
-
-    return unsubscribe;
-  }, [form, name]);
-
-  return value;
 }
 
 // Form Subscribe Component for selective re-renders

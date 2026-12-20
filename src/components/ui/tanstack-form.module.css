@@ -44,15 +44,6 @@
     }
   }
 
-  .clickableLabel {
-    cursor: pointer;
-  }
-
-  .labelDisabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
   .description {
     color: var(--color-text-muted);
     font-size: var(--text-xs);
@@ -74,147 +65,9 @@
     }
   }
 
-  /* Inline "(optional)" / "(validating...)" suffixes after a label. */
+  /* Inline "(optional)" suffix after a label. */
   .hint {
     margin-left: var(--space-1);
     color: var(--color-text-muted);
-  }
-
-  .hintSmall {
-    font-size: var(--text-xs);
-    line-height: var(--leading-xs);
-  }
-
-  /* ---- Control states ---------------------------------------------------- */
-  /* File input's own button, styled as a compact primary chip. */
-  .fileInput {
-    &::file-selector-button {
-      margin-right: var(--space-4);
-      padding: var(--space-2) var(--space-4);
-      border: 0;
-      border-radius: var(--radius-full);
-      background-color: var(--color-primary);
-      color: var(--color-bg);
-      font-size: var(--text-xs);
-      line-height: var(--leading-xs);
-      font-weight: var(--weight-semibold);
-      transition: background-color 150ms ease;
-    }
-
-    &:hover::file-selector-button {
-      background-color: color-mix(in oklab, var(--color-primary) 80%, var(--color-text));
-    }
-  }
-
-  /* ---- Form-level error summary ------------------------------------------ */
-  .errors {
-    padding: var(--space-4);
-    border: 1px solid color-mix(in oklab, var(--color-strawberry) 50%, transparent);
-    border-radius: var(--radius-lg);
-    background-color: color-mix(in oklab, var(--color-strawberry) 10%, transparent);
-  }
-
-  .errorsTitle {
-    margin-bottom: var(--space-2);
-    color: var(--color-strawberry);
-    font-size: var(--text-sm);
-    line-height: var(--leading-sm);
-    font-weight: var(--weight-medium);
-  }
-
-  .errorsList {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    color: var(--color-strawberry);
-    font-size: var(--text-sm);
-    line-height: var(--leading-sm);
-  }
-
-  .errorsItem {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-2);
-  }
-
-  .errorsBullet {
-    /* Nudge the bullet onto the first line's optical centre. */
-    --bullet-nudge: 0.125rem;
-
-    margin-top: var(--bullet-nudge);
-  }
-
-  /* ---- Boxed fields (checkbox / switch) ---------------------------------- */
-  .checkboxItem {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  .checkboxBody {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    line-height: 1;
-  }
-
-  /* Bordered card; the validation message stacks under the label/switch row. */
-  .switchItem {
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-
-  .switchRow {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  .switchBody {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .switchLabel {
-    font-size: var(--text-base);
-    line-height: var(--leading-base);
-  }
-
-  /* ---- Radio group -------------------------------------------------------- */
-  .radioGroup {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .radioRow {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .radio {
-    inline-size: 1rem;
-    block-size: 1rem;
-    accent-color: var(--color-primary);
-    border-color: var(--color-input-border);
-
-    &:focus-visible {
-      outline: 2px solid var(--color-secondary);
-      outline-offset: 2px;
-    }
-  }
-
-  .radioLabel {
-    font-size: var(--text-sm);
-    line-height: 1;
-    font-weight: var(--weight-medium);
-    cursor: pointer;
   }
 }
