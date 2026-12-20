@@ -5,30 +5,25 @@ import styles from './TagChipInput.module.css';
 type TagChipInputProps = {
   tags: string[];
   onChange: (tags: string[]) => void;
-  /** No more tags can be added past this many; unlimited when absent. */
-  max?: number;
   /** Offered while typing (a `<datalist>`); any other text is accepted too. */
   suggestions?: string[];
 };
 
 /**
- * A tag field: committed tags as removable chips, then a bare input. Used by an
- * automation's "Add tags" step and the Preview's tag row. Enter or a comma
- * commits, Backspace on an empty input takes the last chip back, and blurring
- * commits whatever is half-typed so a tag is never lost by clicking away.
- *
- * Tags are lowercased and de-duplicated here because that is how the runner
- * stores them (`mergeTags` in src/libs/flows/run-flow.ts).
+ * A tag field: committed tags as removable chips, then a bare input; the recipe
+ * editor's tags. Enter or a comma commits, Backspace on an empty input takes the
+ * last chip back, and blurring commits whatever is half-typed so a tag is never
+ * lost by clicking away. Tags are lowercased and de-duplicated, so the same tag
+ * typed in another case is not added twice.
  */
-function TagChipInput({ tags, onChange, max, suggestions }: TagChipInputProps) {
+function TagChipInput({ tags, onChange, suggestions }: TagChipInputProps) {
   const listId = useId();
   const [draft, setDraft] = useState('');
-  const full = max !== undefined && tags.length >= max;
 
   const commit = () => {
     const tag = draft.trim().toLowerCase();
     setDraft('');
-    if (!tag || full || tags.includes(tag)) return;
+    if (!tag || tags.includes(tag)) return;
     onChange([...tags, tag]);
   };
 
@@ -55,8 +50,7 @@ function TagChipInput({ tags, onChange, max, suggestions }: TagChipInputProps) {
         aria-label="Tag hinzufügen"
         list={suggestions ? listId : undefined}
         className={styles.input}
-        placeholder={full ? '' : 'Tag eingeben, Enter drücken'}
-        readOnly={full}
+        placeholder="Tag eingeben, Enter drücken"
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
         onKeyDown={(event) => {

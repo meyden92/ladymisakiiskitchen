@@ -27,7 +27,7 @@ function cleanup() {
   }
 }
 
-export function checkRateLimit(key: string, windowMs: number, max: number): { allowed: boolean; remaining: number; retryAfterMs: number } {
+export function checkRateLimit(key: string, windowMs: number, max: number): { allowed: boolean; retryAfterMs: number } {
   cleanup();
 
   const now = Date.now();
@@ -35,14 +35,14 @@ export function checkRateLimit(key: string, windowMs: number, max: number): { al
 
   if (!entry || entry.resetAt <= now) {
     store.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, remaining: max - 1, retryAfterMs: 0 };
+    return { allowed: true, retryAfterMs: 0 };
   }
 
   entry.count++;
 
   if (entry.count > max) {
-    return { allowed: false, remaining: 0, retryAfterMs: entry.resetAt - now };
+    return { allowed: false, retryAfterMs: entry.resetAt - now };
   }
 
-  return { allowed: true, remaining: max - entry.count, retryAfterMs: 0 };
+  return { allowed: true, retryAfterMs: 0 };
 }

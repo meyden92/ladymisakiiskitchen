@@ -8,11 +8,8 @@ interface UseAppMutationOptions<TIn, TOut> {
   invalidates?: QueryKey[];
   /** Shown via toast.success after the mutation succeeds. */
   successMessage?: string | ((data: TOut) => string);
-  /** Fallback toast.error text when the error has no message. Pass false to disable the error toast. */
-  errorMessage?: string | false;
   onSuccess?: (data: TOut, variables: TIn) => void;
   onError?: (error: Error, variables: TIn) => void;
-  onSettled?: () => void;
 }
 
 // Standard mutation wrapper: call server fn → invalidate → toast.
@@ -32,14 +29,11 @@ export function useAppMutation<TIn, TOut>(fn: ServerFnCall<TIn, TOut>, opts: Use
       opts.onSuccess?.(data, variables);
     },
     onError: (error: Error, variables) => {
-      if (opts.errorMessage !== false) {
-        // Server functions only ever answer with a German message (errorStatusFnMiddleware); a failed
-        // fetch rejects with the browser's own English text as a TypeError.
-        const shown = error instanceof TypeError ? '' : error.message;
-        toast.error(shown || (opts.errorMessage ?? GENERIC_ERROR_MESSAGE));
-      }
+      // Server functions only ever answer with a German message (errorStatusFnMiddleware); a failed
+      // fetch rejects with the browser's own English text as a TypeError.
+      const shown = error instanceof TypeError ? '' : error.message;
+      toast.error(shown || GENERIC_ERROR_MESSAGE);
       opts.onError?.(error, variables);
     },
-    onSettled: opts.onSettled,
   });
 }
