@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, notInArray } from 'drizzle-orm';
 import { ForbiddenError } from '@/libs/errors';
 import { type Db, db, type Tx } from '../client';
 import { shoppingListCheck, shoppingListItem, shoppingListRecipe } from '../schema';
@@ -7,7 +7,9 @@ import { isRecipeSaved } from './saved';
 
 /**
  * An account's Einkaufsliste. Recipes set back to draft stay stored with their
- * Portionen but are left out until they are published again.
+ * Portionen but are left out until they are published again. A tick lives only
+ * as long as its ingredient has a line: reading the list drops the others, so a
+ * later recipe with that ingredient does not arrive already ticked.
  */
 
 export type ShoppingListItem = { id: string; text: string; checked: boolean };
@@ -35,14 +37,20 @@ export async function getShoppingListData(userId: string, handle: Db | Tx = db):
   ]);
   const servingsById = new Map(rows.map((row) => [row.recipeId, row.servings]));
   const views = await getRecipeViewsByIds([...servingsById.keys()], handle);
-  return {
-    entries: views.flatMap((view) => {
-      const servings = servingsById.get(view.id);
-      return servings === undefined ? [] : [{ recipe: view, servings }];
-    }),
-    checkedIngredientIds: new Set(checks.map((check) => check.lineKey)),
-    items,
-  };
+  const entries = views.flatMap((view) => {
+    const servings = servingsById.get(view.id);
+    return servings === undefined ? [] : [{ recipe: view, servings }];
+  });
+  const lineKeys = new Set(
+    entries.flatMap(({ recipe }) => recipe.groups.flatMap((group) => group.lines.map((line) => line.ingredient.id))),
+  );
+  const checkedIngredientIds = new Set(checks.map((check) => check.lineKey).filter((key) => lineKeys.has(key)));
+  if (checkedIngredientIds.size < checks.length) {
+    await handle
+      .delete(shoppingListCheck)
+      .where(and(eq(shoppingListCheck.userId, userId), notInArray(shoppingListCheck.lineKey, [...lineKeys])));
+  }
+  return { entries, checkedIngredientIds, items };
 }
 
 /** The Portionen a recipe is on the account's Einkaufsliste with; null when it is not on it. */

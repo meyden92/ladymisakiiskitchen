@@ -156,6 +156,22 @@ test('ticks stay after a reload, own entries go under „Sonstiges“, and the l
   await expect(page.getByText('Deine Einkaufsliste ist leer')).toBeVisible();
 });
 
+test('a tick whose line left the list does not come back with a later recipe', async ({ page, mailbox }) => {
+  await memberWithBothRecipes(page, mailbox, 'einkauf-haken-weg');
+  await page.goto('/einkaufsliste');
+  await line(page, 'Petersilie').click();
+  await expect(line(page, 'Petersilie')).toBeChecked();
+
+  const chipB = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: titleB }) });
+  await chipB.getByRole('button', { name: `Entfernen: ${titleB}` }).click();
+  await expect(line(page, 'Petersilie')).toHaveCount(0);
+
+  await addFromSavedList(page, titleB, 2, 4);
+  await page.goto('/einkaufsliste');
+  await expect(line(page, 'Petersilie')).toHaveAccessibleName('Petersilie 2 Bund');
+  await expect(line(page, 'Petersilie')).not.toBeChecked();
+});
+
 test('on the recipe page a saved recipe goes on the list with the Portionen the page shows', async ({ page, mailbox }) => {
   await registerAndVerify(page, mailbox, uniqueEmail('einkauf-rezeptseite'));
   await page.goto(`/rezepte/${slugB}?portionen=6`);
