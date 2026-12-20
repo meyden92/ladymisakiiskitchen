@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { rating, recipe, user } from '../../../src/db/schema';
-import { register, registerAndVerify, uniqueEmail } from '../fixtures/accounts';
+import { followMailLink, register, registerAndVerify, signIn, uniqueEmail } from '../fixtures/accounts';
 import type { TestDb } from '../fixtures/db';
 import { createMinimalDraft } from '../fixtures/recipes';
 import { test } from '../fixtures/test';
@@ -50,13 +50,75 @@ test('the author deletes a member and its Bewertung leaves the Durchschnitt', as
   ]);
 });
 
-test('the list shows an unconfirmed member as not confirmed and never the author', async ({ authorPage, page, stack }) => {
+test('the list shows an unconfirmed member as not confirmed, and the author herself without role or delete buttons', async ({
+  authorPage,
+  page,
+  stack,
+}) => {
   const email = uniqueEmail('mitglied-unbestaetigt');
   await register(page, email);
 
   await searchMembers(authorPage, email);
-  await expect(authorPage.getByRole('row').filter({ hasText: email }).getByRole('cell')).toContainText([email, /\d/, 'nein', '0']);
+  await expect(authorPage.getByRole('row').filter({ hasText: email }).getByRole('cell')).toContainText([
+    email,
+    'Mitglied',
+    /\d/,
+    'nein',
+    '0',
+  ]);
 
   await searchMembers(authorPage, stack.E2E_AUTHOR_EMAIL);
-  await expect(authorPage.getByText(`Kein Mitglied passt zu „${stack.E2E_AUTHOR_EMAIL}“.`)).toBeVisible();
+  const own = authorPage.getByRole('row').filter({ hasText: stack.E2E_AUTHOR_EMAIL });
+  await expect(own.getByRole('cell')).toContainText([stack.E2E_AUTHOR_EMAIL, 'Autorin']);
+  await expect(own.getByRole('button')).toHaveCount(0);
+});
+
+test('an invited person sets a password through the mail and signs in', async ({ authorPage, emptyPage, browser, mailbox }) => {
+  const email = uniqueEmail('eingeladen');
+  await authorPage.goto('/verwaltung/mitglieder');
+  await authorPage.getByLabel('Mitglied einladen').fill(email);
+  await authorPage.getByRole('button', { name: 'Einladen' }).click();
+  await expect(authorPage.getByText(`Die Einladung an ${email} ist verschickt.`)).toBeVisible();
+
+  await searchMembers(authorPage, email);
+  await expect(authorPage.getByRole('row').filter({ hasText: email }).getByRole('cell')).toContainText([email, 'Mitglied', /\d/, 'nein']);
+  await expect(authorPage.getByRole('row').filter({ hasText: email }).getByRole('button', { name: 'Zur Autorin machen' })).toHaveCount(0);
+  expect((await mailbox.latestTo(email)).Subject).toBe('Du bist zu JulsKitchen eingeladen');
+
+  await followMailLink(emptyPage, mailbox, email);
+  await emptyPage.getByLabel('Neues Passwort').fill('eingeladen-und-da');
+  await emptyPage.getByRole('button', { name: 'Passwort speichern' }).click();
+  await expect(emptyPage.getByRole('heading', { name: 'Dein Passwort ist geändert' })).toBeVisible();
+
+  const fresh = await browser.newPage();
+  await signIn(fresh, email, 'eingeladen-und-da');
+  await fresh.close();
+});
+
+test('inviting an address that already has an account is refused', async ({ authorPage, page, mailbox }) => {
+  const email = uniqueEmail('schon-da');
+  await registerAndVerify(page, mailbox, email);
+
+  await authorPage.goto('/verwaltung/mitglieder');
+  await authorPage.getByLabel('Mitglied einladen').fill(email);
+  await authorPage.getByRole('button', { name: 'Einladen' }).click();
+  await expect(authorPage.getByText('Für diese Adresse gibt es schon ein Konto.')).toBeVisible();
+});
+
+test('the author makes a member an author and back', async ({ authorPage, page, mailbox }) => {
+  const email = uniqueEmail('wird-autorin');
+  await registerAndVerify(page, mailbox, email);
+
+  await searchMembers(authorPage, email);
+  const row = authorPage.getByRole('row').filter({ hasText: email });
+  await row.getByRole('button', { name: 'Zur Autorin machen' }).click();
+  await expect(row.getByRole('cell')).toContainText([email, 'Autorin']);
+  await expect(row.getByRole('button', { name: 'Löschen' })).toHaveCount(0);
+  await page.goto('/verwaltung/mitglieder');
+  await expect(page.getByRole('heading', { name: 'Mitglieder' })).toBeVisible();
+
+  await row.getByRole('button', { name: 'Zum Mitglied machen' }).click();
+  await expect(row.getByRole('cell')).toContainText([email, 'Mitglied']);
+  await page.goto('/verwaltung/mitglieder');
+  await expect(page).toHaveURL(/kein-zutritt/);
 });

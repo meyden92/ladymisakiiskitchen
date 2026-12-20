@@ -97,7 +97,8 @@ function MembersPage() {
                   <td>{row.emailVerified ? 'ja' : 'nein'}</td>
                   <td>{row.ratingCount.toLocaleString('de-DE')}</td>
                   <td className={styles.actions}>
-                    {row.id !== session?.user.id && (
+                    {/* Only a confirmed account becomes an Autorin (`setAccountRole`); nobody changes their own role. */}
+                    {row.id !== session?.user.id && (row.role === 'author' || row.emailVerified) && (
                       <Button
                         size="sm"
                         variant="ghost"
