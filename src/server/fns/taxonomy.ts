@@ -8,7 +8,8 @@ import {
   saveCategoryEntry,
   saveTagEntry,
 } from '@/db/queries/taxonomy';
-import { idOnlySchema, reorderCategoriesSchema, saveNamedSchema } from '@/schemas/catalog-schema';
+import { reorderCategoriesSchema, saveNamedSchema } from '@/schemas/catalog-schema';
+import { idOnlySchema } from '@/schemas/id-schema';
 import { appMiddleware } from '@/server/server-fn';
 
 /** Every category in the author's order. */

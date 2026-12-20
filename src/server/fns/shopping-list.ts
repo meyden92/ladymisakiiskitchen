@@ -2,12 +2,12 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import * as shoppingList from '@/db/queries/shopping-list';
 import { aggregateShoppingList } from '@/libs/kitchen';
+import { idOnlySchema, idSchema, recipeIdSchema } from '@/schemas/id-schema';
 import { shoppingItemTextSchema, shoppingServingsSchema } from '@/schemas/shopping-list-schema';
 import { userIdFromCtx } from '@/server/middleware/auth';
 import { appMiddleware } from '@/server/server-fn';
 
-const recipeServingsSchema = z.object({ recipeId: z.string().min(1), servings: shoppingServingsSchema });
-const itemIdSchema = z.object({ id: z.string().min(1) });
+const recipeServingsSchema = recipeIdSchema.extend({ servings: shoppingServingsSchema });
 
 /** The member's Einkaufsliste: its recipes, the computed lines per Abteilung in walking order, and the own entries. */
 export const getShoppingList = createServerFn({ method: 'GET' })
@@ -48,13 +48,13 @@ export const setShoppingListServings = createServerFn({ method: 'POST' })
 
 export const removeRecipeFromShoppingList = createServerFn({ method: 'POST' })
   .middleware(appMiddleware({ auth: 'member' }))
-  .validator(z.object({ recipeId: z.string().min(1) }))
+  .validator(recipeIdSchema)
   .handler(({ data, context }) => shoppingList.removeRecipe(userIdFromCtx(context), data.recipeId));
 
 /** Sets the tick of an ingredient's computed line to `checked`. */
 export const toggleShoppingListLine = createServerFn({ method: 'POST' })
   .middleware(appMiddleware({ auth: 'member' }))
-  .validator(z.object({ ingredientId: z.string().min(1), checked: z.boolean() }))
+  .validator(z.object({ ingredientId: idSchema, checked: z.boolean() }))
   .handler(({ data, context }) => shoppingList.setLineChecked(userIdFromCtx(context), data.ingredientId, data.checked));
 
 export const addShoppingListItem = createServerFn({ method: 'POST' })
@@ -65,12 +65,12 @@ export const addShoppingListItem = createServerFn({ method: 'POST' })
 /** Sets the tick of an own entry to `checked`. */
 export const toggleShoppingListItem = createServerFn({ method: 'POST' })
   .middleware(appMiddleware({ auth: 'member' }))
-  .validator(itemIdSchema.extend({ checked: z.boolean() }))
+  .validator(idOnlySchema.extend({ checked: z.boolean() }))
   .handler(({ data, context }) => shoppingList.setItemChecked(userIdFromCtx(context), data.id, data.checked));
 
 export const deleteShoppingListItem = createServerFn({ method: 'POST' })
   .middleware(appMiddleware({ auth: 'member' }))
-  .validator(itemIdSchema)
+  .validator(idOnlySchema)
   .handler(({ data, context }) => shoppingList.deleteItem(userIdFromCtx(context), data.id));
 
 export const clearShoppingList = createServerFn({ method: 'POST' })

@@ -10,13 +10,13 @@ import {
 } from '@/db/queries/ingredients';
 import { UserFacingError } from '@/libs/errors';
 import {
-  idOnlySchema,
   ingredientInputSchema,
   listIngredientsSchema,
   mergeIngredientsSchema,
   suggestIngredientsSchema,
   updateIngredientSchema,
 } from '@/schemas/catalog-schema';
+import { idOnlySchema } from '@/schemas/id-schema';
 import { appMiddleware } from '@/server/server-fn';
 
 /** The autocomplete: at most 10 catalogue matches, names starting with `q` first. */

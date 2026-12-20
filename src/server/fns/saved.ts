@@ -1,14 +1,12 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
-import { z } from 'zod';
 import * as saved from '@/db/queries/saved';
 import { getShoppingListServings } from '@/db/queries/shopping-list';
 import { getOptionalUser } from '@/libs/auth/guards';
+import { recipeIdSchema } from '@/schemas/id-schema';
 import { noteFormSchema } from '@/schemas/note-schema';
 import { userIdFromCtx } from '@/server/middleware/auth';
 import { appMiddleware } from '@/server/server-fn';
-
-const recipeIdSchema = z.object({ recipeId: z.string().min(1) });
 
 /** Whether the signed-in account (Mitglied or Autorin) has the recipe on the Merkliste and the Einkaufsliste, and its Notiz; null for visitors. */
 export const getMemberRecipeState = createServerFn({ method: 'GET' })

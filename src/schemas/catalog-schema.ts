@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { AISLES, COUNT_UNITS, type CountUnit } from '@/libs/kitchen';
-
-const idSchema = z.string().min(1);
+import { idSchema } from './id-schema';
 
 export const nameSchema = z.string().trim().min(1, 'Bitte gib einen Namen ein.').max(100, 'Der Name darf höchstens 100 Zeichen haben.');
 
@@ -29,8 +28,6 @@ export const updateIngredientSchema = ingredientInputSchema.extend({ id: idSchem
 export const mergeIngredientsSchema = z
   .object({ keepId: idSchema, removeId: idSchema })
   .refine(({ keepId, removeId }) => keepId !== removeId, 'Eine Zutat lässt sich nicht mit sich selbst zusammenführen.');
-
-export const idOnlySchema = z.object({ id: idSchema });
 
 export const listIngredientsSchema = z.object({ q: z.string().trim().max(100).default(''), page: z.number().int().min(1).default(1) });
 

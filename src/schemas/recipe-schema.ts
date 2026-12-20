@@ -3,8 +3,7 @@ import type { ImageRef } from '@/libs/images';
 import { UNITS, type Unit } from '@/libs/kitchen';
 import { DIFFICULTIES, type Difficulty, SERVINGS_RANGE } from '@/libs/recipe';
 import { aisleSchema, nameSchema, positiveDecimalText } from './catalog-schema';
-
-const idSchema = z.string().min(1);
+import { idSchema } from './id-schema';
 
 const minutesSchema = z.number().int().min(0).max(10_000).nullable();
 

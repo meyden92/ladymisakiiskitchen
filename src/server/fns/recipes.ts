@@ -8,7 +8,7 @@ import { getOptionalUser } from '@/libs/auth/guards';
 import { env } from '@/libs/env';
 import { UserFacingError } from '@/libs/errors';
 import { recipeJsonLd, recipeJsonLdExtras } from '@/libs/recipe-json-ld';
-import { idOnlySchema } from '@/schemas/catalog-schema';
+import { idOnlySchema } from '@/schemas/id-schema';
 import { createIngredientInlineSchema, recipeInputSchema } from '@/schemas/recipe-schema';
 import {
   conflictingIngredientIds,

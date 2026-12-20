@@ -4,10 +4,9 @@ import { z } from 'zod';
 import * as ratings from '@/db/queries/ratings';
 import { getOptionalUser } from '@/libs/auth/guards';
 import { STARS } from '@/libs/rating';
+import { recipeIdSchema } from '@/schemas/id-schema';
 import { memberIdFromCtx } from '@/server/middleware/auth';
 import { appMiddleware } from '@/server/server-fn';
-
-const recipeIdSchema = z.object({ recipeId: z.string().min(1) });
 
 /** The recipe's Durchschnittsbewertung, and the signed-in member's own Bewertung (null for visitors and the author). */
 export const getRecipeRatingState = createServerFn({ method: 'GET' })
