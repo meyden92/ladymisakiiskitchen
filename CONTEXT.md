@@ -13,7 +13,7 @@ Jede Person, die die Seite aufruft, mit oder ohne **Konto**; liest **Rezepte**.
 _Avoid_: Nutzer, User, Gast, Kunde
 
 **Mitglied**:
-Ein **Besucher** mit eigenem **Konto**; nur Mitglieder geben **Bewertungen** ab und führen eine **Merkliste**, **Notizen** und eine **Einkaufsliste**. Veröffentlicht selbst keine **Rezepte**.
+Ein **Besucher** mit eigenem **Konto**; nur Mitglieder geben **Bewertungen** ab. Führt wie die **Autorin** eine **Merkliste**, **Notizen** und eine **Einkaufsliste**. Veröffentlicht selbst keine **Rezepte**.
 _Avoid_: Nutzer, User, Abonnent, Follower
 
 **Konto**:
@@ -78,16 +78,16 @@ _Avoid_: Kategorie, Regal, Gang
 Die Portionenzahl, für die die Mengen eines **Rezepts** angegeben sind; Grundlage für das Umrechnen auf andere Portionenzahlen.
 _Avoid_: Standardportionen, Servings
 
-## Persönliches eines Mitglieds
+## Persönliches eines Kontos
 
 **Merkliste**:
-Die **Rezepte**, die sich ein **Mitglied** zum Nachkochen vorgemerkt hat.
+Die **Rezepte**, die sich ein **Konto** (**Mitglied** oder **Autorin**) zum Nachkochen vorgemerkt hat.
 _Avoid_: Favoriten, Lesezeichen, Sammlung
 
 **Notiz**:
-Ein privater Freitext eines **Mitglieds** zu einem **Rezept**, nur für dieses Mitglied sichtbar; höchstens eine pro Mitglied und Rezept.
+Ein privater Freitext eines **Kontos** (**Mitglied** oder **Autorin**) zu einem **Rezept**, nur für dieses Konto sichtbar; höchstens eine pro Konto und Rezept.
 _Avoid_: Kommentar, Anmerkung
 
 **Einkaufsliste**:
-Die abhakbare, nach **Abteilungen** geordnete Liste, in der ein **Mitglied** die **Rezeptzutaten** gewählter **Rezepte** seiner **Merkliste** zusammengerechnet sammelt, ergänzt um eigene Einträge.
+Die abhakbare, nach **Abteilungen** geordnete Liste, in der ein **Konto** (**Mitglied** oder **Autorin**) die **Rezeptzutaten** gewählter **Rezepte** seiner **Merkliste** zusammengerechnet sammelt, ergänzt um eigene Einträge.
 _Avoid_: Zutatenliste, Warenkorb

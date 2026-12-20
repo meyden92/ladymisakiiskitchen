@@ -149,12 +149,25 @@ test('a visitor choosing "Merken" or "Notiz hinzufügen" is sent to sign in', as
   await expect(page).toHaveURL(back);
 });
 
-test('the author sees neither "Merken" nor "Deine Notiz"', async ({ authorPage }) => {
+test('the author saves a recipe, keeps a Notiz and uses the Einkaufsliste, but gives no Bewertung', async ({ authorPage }) => {
   await authorPage.goto(`/rezepte/${slug}`);
   await expect(authorPage.getByRole('heading', { level: 1, name: title })).toBeVisible();
-  await expect(saveButton(authorPage)).toHaveCount(0);
-  await expect(noteSection(authorPage)).toHaveCount(0);
-  await expect(authorPage.getByRole('link', { name: /^Merkliste/ })).toHaveCount(0);
+  await expect(authorPage.getByRole('region', { name: 'Deine Bewertung' })).toHaveCount(0);
+
+  await saveButton(authorPage).click();
+  await expect(saveButton(authorPage)).toHaveText('Gemerkt');
+  await expect(authorPage.getByRole('link', { name: /^Merkliste \(\d+\)$/ })).toBeVisible();
+
+  const note = noteSection(authorPage);
+  await note.getByRole('button', { name: 'Notiz hinzufügen' }).click();
+  await note.getByLabel('Notiz').fill('Für Gäste verdoppeln.');
+  await note.getByRole('button', { name: 'Speichern' }).click();
+  await authorPage.reload();
+  await expect(note.getByText('Für Gäste verdoppeln.')).toBeVisible();
+  await expect(saveButton(authorPage)).toHaveText('Gemerkt');
+
+  await authorPage.goto('/merkliste');
+  await expect(card(authorPage)).toBeVisible();
 });
 
 test('a saved recipe set back to draft leaves the Merkliste without an error and returns when published again', async ({

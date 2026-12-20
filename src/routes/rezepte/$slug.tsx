@@ -93,7 +93,7 @@ function RecipePage() {
   if (!page) return null;
   const { recipe } = page;
   const servings = portionen ?? recipe.baseServings;
-  // The author neither rates, saves nor keeps a Notiz on her own recipes.
+  // The author keeps a Merkliste, Notizen and an Einkaufsliste, but does not rate her own recipes.
   const isAuthor = session?.user.role === 'author';
 
   return (
@@ -134,7 +134,7 @@ function RecipePage() {
         {/* Inside the two-column body, so the ingredient column stays in view down to the page's end. */}
         <div className={styles.main}>
           {/* Here, not under the ingredients: a taller ingredient column no longer stays in view down to the page's end. */}
-          {!isAuthor && <RecipeNoteSection recipeId={recipe.id} />}
+          <RecipeNoteSection recipeId={recipe.id} />
           <Steps recipe={recipe} />
           {!isAuthor && (
             <YourRating
@@ -229,17 +229,15 @@ function RecipeHead({ recipe, servings, isAuthor }: { recipe: RecipeView; servin
           />
           Drucken
         </Button>
+        <SaveRecipeButton
+          recipeId={recipe.id}
+          className={styles.action}
+        />
         {!isAuthor && (
-          <>
-            <SaveRecipeButton
-              recipeId={recipe.id}
-              className={styles.action}
-            />
-            <RecipeShoppingListButton
-              recipeId={recipe.id}
-              servings={servings}
-            />
-          </>
+          <RecipeShoppingListButton
+            recipeId={recipe.id}
+            servings={servings}
+          />
         )}
         <CookModeToggle />
       </div>
