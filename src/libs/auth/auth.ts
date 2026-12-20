@@ -78,7 +78,8 @@ export const auth = betterAuth({
   session: {
     expiresIn: 60 * 60 * 24 * 14,
     updateAge: 60 * 60 * 24,
-    cookieCache: { enabled: true, maxAge: 60 * 5 },
+    // Off: the cache sets a second cookie (session_data), and the site sets only the session cookie.
+    cookieCache: { enabled: false },
   },
   advanced: {
     cookiePrefix: 'julskitchen',

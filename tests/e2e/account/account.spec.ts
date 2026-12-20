@@ -47,6 +47,18 @@ test('signing out from the account menu ends the session', async ({ page, mailbo
   await expect(page.getByRole('link', { name: 'Anmelden' })).toBeVisible();
 });
 
+test('a signed-in browser holds exactly one cookie, the session cookie', async ({ page, mailbox }) => {
+  const email = uniqueEmail('ein-cookie');
+  await registerAndVerify(page, mailbox, email);
+  await page.context().clearCookies();
+  await signIn(page, email, TEST_PASSWORD);
+  await page.goto('/konto');
+  await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
+
+  const names = (await page.context().cookies()).map((cookie) => cookie.name);
+  expect(names).toEqual([expect.stringMatching(/session_token$/)]);
+});
+
 test('a visitor on /konto is sent to sign in and comes back afterwards', async ({ page, mailbox }) => {
   const email = uniqueEmail('zurueck');
   await registerAndVerify(page, mailbox, email);
