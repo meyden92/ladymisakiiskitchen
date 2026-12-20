@@ -1,7 +1,9 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, numeric, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { check, index, integer, numeric, pgTable, primaryKey, smallint, text, timestamp } from 'drizzle-orm/pg-core';
 import { UNITS, type Unit } from '../../libs/kitchen';
+import type { Stars } from '../../libs/rating';
 import { DIFFICULTIES, type Difficulty, RECIPE_STATUSES, type RecipeStatus } from '../../libs/recipe';
+import { user } from './auth';
 import { category, ingredient, literalList, tag } from './catalog';
 
 /** Recipes and their photos (ADR 0002, ADR 0003). */
@@ -35,6 +37,11 @@ export const recipe = pgTable(
       .references(() => category.id, { onDelete: 'restrict' }),
     status: text('status').$type<RecipeStatus>().notNull().default('draft'),
     publishedAt: timestamp('published_at', { withTimezone: true }),
+    /** Bewertung statistics, kept current by `recomputeRatingStats` in the transaction of every change. */
+    ratingCount: integer('rating_count').notNull().default(0),
+    /** Null while the recipe has no Bewertung. */
+    ratingAvg: numeric('rating_avg', { precision: 3, scale: 2, mode: 'number' }),
+    popularityScore: numeric('popularity_score', { mode: 'number' }).notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
@@ -44,6 +51,7 @@ export const recipe = pgTable(
     check('recipe_difficulty_check', sql`${t.difficulty} in (${literalList(DIFFICULTIES)})`),
     check('recipe_status_check', sql`${t.status} in (${literalList(RECIPE_STATUSES)})`),
     index('recipe_category_id_idx').on(t.categoryId),
+    index('recipe_popularity_score_idx').on(t.popularityScore),
   ],
 );
 
@@ -111,4 +119,25 @@ export const recipeStep = pgTable(
     imageId: text('image_id').references(() => image.id, { onDelete: 'set null' }),
   },
   (t) => [index('recipe_step_recipe_id_idx').on(t.recipeId)],
+);
+
+/** A member's Bewertung of a recipe; at most one per member and recipe. */
+export const rating = pgTable(
+  'rating',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipe.id, { onDelete: 'cascade' }),
+    stars: smallint('stars').$type<Stars>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.recipeId] }),
+    check('rating_stars_check', sql`${t.stars} between 1 and 5`),
+    index('rating_recipe_id_idx').on(t.recipeId),
+  ],
 );

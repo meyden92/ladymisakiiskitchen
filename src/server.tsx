@@ -1,5 +1,7 @@
 import { createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server';
 import './start';
+// Registers the Bewertung hooks (statistics, JSON-LD) before the first request.
+import '@/db/queries/ratings';
 
 const handler = createStartHandler(defaultStreamHandler);
 

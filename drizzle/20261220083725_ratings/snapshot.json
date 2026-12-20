@@ -1,0 +1,421 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "be033c00-6d6a-4a21-91c8-822c4b1e62c0",
+  "prevIds": [
+    "807712c7-f2a9-407b-98e8-f0de2ea4803d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "rating"
+      ],
+      "writes": [
+        "s|tbl|public.rating",
+        "n|tbl|public.rating",
+        "e|tbl|public.rating",
+        "n|rel|public.rating",
+        "n|type|public.rating",
+        "n|rel|public.rating_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "recipe",
+        "rating_count"
+      ],
+      "writes": [
+        "s|col|public.recipe.rating_count",
+        "n|col|public.recipe.rating_count",
+        "e|col|public.recipe.rating_count"
+      ],
+      "reads": [
+        "n|tbl|public.recipe",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "recipe",
+        "rating_avg"
+      ],
+      "writes": [
+        "s|col|public.recipe.rating_avg",
+        "n|col|public.recipe.rating_avg",
+        "e|col|public.recipe.rating_avg"
+      ],
+      "reads": [
+        "n|tbl|public.recipe",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "recipe",
+        "popularity_score"
+      ],
+      "writes": [
+        "s|col|public.recipe.popularity_score",
+        "n|col|public.recipe.popularity_score",
+        "e|col|public.recipe.popularity_score"
+      ],
+      "reads": [
+        "n|tbl|public.recipe",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "rating",
+        "rating_recipe_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.rating_recipe_id_idx",
+        "n|idx|public.rating_recipe_id_idx",
+        "e|idx|public.rating_recipe_id_idx",
+        "n|rel|public.rating_recipe_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.rating",
+        "n|sch|public",
+        "n|col|public.rating.recipe_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "recipe",
+        "recipe_popularity_score_idx"
+      ],
+      "writes": [
+        "s|idx|public.recipe_popularity_score_idx",
+        "n|idx|public.recipe_popularity_score_idx",
+        "e|idx|public.recipe_popularity_score_idx",
+        "n|rel|public.recipe_popularity_score_idx"
+      ],
+      "reads": [
+        "n|tbl|public.recipe",
+        "n|sch|public",
+        "n|col|public.recipe.popularity_score"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "rating"
+      ],
+      "writes": [
+        "s|fk|public.rating.rating_user_id_user_id_fkey",
+        "n|fk|public.rating.rating_user_id_user_id_fkey",
+        "e|fk|public.rating.rating_user_id_user_id_fkey",
+        "n|con|public.rating.rating_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.rating",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.rating.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "rating"
+      ],
+      "writes": [
+        "s|fk|public.rating.rating_recipe_id_recipe_id_fkey",
+        "n|fk|public.rating.rating_recipe_id_recipe_id_fkey",
+        "e|fk|public.rating.rating_recipe_id_recipe_id_fkey",
+        "n|con|public.rating.rating_recipe_id_recipe_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.rating",
+        "n|sch|public",
+        "n|tbl|public.recipe",
+        "n|sch|public",
+        "n|col|public.rating.recipe_id",
+        "n|col|public.recipe.id",
+        "e|uniqueness|public.recipe.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "rating",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "recipe_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "stars",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe",
+        "name": "rating_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe",
+        "name": "rating_avg",
+        "type": "numeric(3,2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe",
+        "name": "popularity_score",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "rating_recipe_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "recipe_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipe",
+        "name": "recipe_popularity_score_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "popularity_score",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "rating_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "rating_recipe_id_recipe_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "recipe_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "recipe",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "rating_pkey",
+        "columns": [
+          "user_id",
+          "recipe_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rating",
+        "name": "rating_stars_check",
+        "value": "\"stars\" between 1 and 5",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

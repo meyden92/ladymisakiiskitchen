@@ -3,6 +3,7 @@ import { UserFacingError } from '@/libs/errors';
 import { deleteImageObjects } from '@/libs/image-store';
 import type { ImageRef } from '@/libs/images';
 import type { IngredientFacts, Quantity } from '@/libs/kitchen';
+import { type RatingStats, ratingStats } from '@/libs/rating';
 import { type Difficulty, type RecipeStatus, totalMinutes } from '@/libs/recipe';
 import { slugify, uniqueSlug } from '@/libs/slug';
 import type { RecipeInput } from '@/schemas/recipe-schema';
@@ -45,6 +46,8 @@ export type RecipeCard = {
   cover: ImageRef | null;
   totalMinutes: number;
   category: { name: string; slug: string };
+  /** Null while the recipe has no Bewertung. */
+  rating: RatingStats | null;
 };
 
 export type AuthorRecipeRow = { id: string; title: string; status: RecipeStatus; categoryName: string; updatedAt: Date };
@@ -105,6 +108,8 @@ export async function selectRecipeCards(
       restMinutes: recipe.restMinutes,
       categoryName: category.name,
       categorySlug: category.slug,
+      ratingAvg: recipe.ratingAvg,
+      ratingCount: recipe.ratingCount,
       ...imageColumns,
     })
     .from(recipe)
@@ -121,6 +126,7 @@ export async function selectRecipeCards(
     cover: imageRef(row),
     totalMinutes: totalMinutes(row),
     category: { name: row.categoryName, slug: row.categorySlug },
+    rating: ratingStats(row.ratingAvg, row.ratingCount),
   }));
 }
 

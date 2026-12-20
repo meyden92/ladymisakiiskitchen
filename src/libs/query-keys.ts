@@ -19,4 +19,7 @@ export const queryKeys = {
     newest: ['recipes', 'newest'],
   },
   tags: ['tags'],
+  ratings: {
+    byRecipe: (recipeId: string) => ['ratings', recipeId],
+  },
 } as const;

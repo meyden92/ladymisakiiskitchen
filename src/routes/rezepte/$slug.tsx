@@ -1,24 +1,32 @@
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { createFileRoute, notFound, useLocation } from '@tanstack/react-router';
 import { Printer } from 'lucide-react';
 import { z } from 'zod';
 import { NotFoundPage } from '@/components/layout/NotFoundPage';
 import { CookModeToggle } from '@/components/recipe/CookModeToggle';
 import { IngredientList } from '@/components/recipe/IngredientList';
 import { NutritionBox } from '@/components/recipe/NutritionBox';
+import { RatingSummary } from '@/components/recipe/RatingSummary';
 import { RecipeImage } from '@/components/recipe/RecipeImage';
 import { ServingsStepper } from '@/components/recipe/ServingsStepper';
+import { StarRating } from '@/components/recipe/StarRating';
 import { Button } from '@/components/ui/button';
 import type { RecipeView } from '@/db/queries/recipes';
+import { useAppMutation } from '@/hooks/use-app-mutation';
 import { largestImageUrl } from '@/libs/images';
 import { nutritionPerServing } from '@/libs/kitchen';
 import { queryKeys } from '@/libs/query-keys';
+import type { Stars } from '@/libs/rating';
 import { difficultyLabel, formatMinutes, SERVINGS_RANGE, servingsLabel } from '@/libs/recipe';
+import { clearRating, getRecipeRatingState, setRating } from '@/server/fns/ratings';
 import { getRecipeBySlug } from '@/server/fns/recipes';
 import styles from './$slug.module.css';
 
 const recipeQuery = (slug: string) =>
   queryOptions({ queryKey: queryKeys.recipes.bySlug(slug), queryFn: () => getRecipeBySlug({ data: { slug } }) });
+
+const ratingStateQuery = (recipeId: string) =>
+  queryOptions({ queryKey: queryKeys.ratings.byRecipe(recipeId), queryFn: () => getRecipeRatingState({ data: { recipeId } }) });
 
 /** `portionen` out of range or not a whole number counts as absent: the page shows the Grundportionenzahl. */
 const searchSchema = z.object({
@@ -32,6 +40,7 @@ export const Route = createFileRoute('/rezepte/$slug')({
     // Unknown, and drafts for everyone but the author.
     if (!page) throw notFound();
     const { recipe, jsonLd, url } = page;
+    await context.queryClient.ensureQueryData(ratingStateQuery(recipe.id));
     return {
       title: recipe.title,
       summary: recipe.summary,
@@ -71,6 +80,7 @@ function RecipePage() {
   const { slug } = Route.useParams();
   const { portionen } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { session } = Route.useRouteContext();
   const { data: page } = useSuspenseQuery(recipeQuery(slug));
   // The loader has thrown notFound() for null.
   if (!page) return null;
@@ -108,13 +118,24 @@ function RecipePage() {
             )}
           />
         </div>
-        <Steps recipe={recipe} />
+        {/* Inside the two-column body, so the ingredient column stays in view down to the page's end. */}
+        <div className={styles.main}>
+          <Steps recipe={recipe} />
+          {/* The author does not rate her own recipes. */}
+          {session?.user.role !== 'author' && (
+            <YourRating
+              recipeId={recipe.id}
+              signedIn={session !== null}
+            />
+          )}
+        </div>
       </div>
     </article>
   );
 }
 
 function RecipeHead({ recipe }: { recipe: RecipeView }) {
+  const { data: ratingState } = useSuspenseQuery(ratingStateQuery(recipe.id));
   const times = [
     { label: 'Arbeitszeit', minutes: recipe.prepMinutes },
     { label: 'Koch-/Backzeit', minutes: recipe.cookMinutes },
@@ -133,6 +154,9 @@ function RecipeHead({ recipe }: { recipe: RecipeView }) {
         />
       )}
       <h1 className={styles.title}>{recipe.title}</h1>
+      <p className={styles.rating}>
+        <RatingSummary stats={ratingState.stats} />
+      </p>
       {recipe.summary && <p className={styles.summary}>{recipe.summary}</p>}
       <dl className={styles.facts}>
         <div>
@@ -219,6 +243,63 @@ function Steps({ recipe }: { recipe: RecipeView }) {
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+/**
+ * The member's own Bewertung: choosing a star sets or changes it, shown at
+ * once while the server stores it. A visitor is sent to sign in and comes
+ * back to the recipe.
+ */
+function YourRating({ recipeId, signedIn }: { recipeId: string; signedIn: boolean }) {
+  const { data: state } = useSuspenseQuery(ratingStateQuery(recipeId));
+  const queryClient = useQueryClient();
+  const navigate = Route.useNavigate();
+  const location = useLocation();
+  const key = queryKeys.ratings.byRecipe(recipeId);
+  // Cards and the JSON-LD carry the Durchschnittsbewertung too.
+  const invalidates = [key, queryKeys.recipes.all];
+  const resync = () => queryClient.invalidateQueries({ queryKey: key });
+  const set = useAppMutation(setRating, { invalidates, onError: resync });
+  const clear = useAppMutation(clearRating, { invalidates, onError: resync });
+
+  function showOwn(own: Stars | null) {
+    queryClient.setQueryData(ratingStateQuery(recipeId).queryKey, (old) => old && { ...old, own });
+  }
+
+  function choose(stars: Stars) {
+    if (!signedIn) {
+      navigate({ to: '/anmelden', search: { redirect: location.href } });
+      return;
+    }
+    showOwn(stars);
+    set.mutate({ recipeId, stars });
+  }
+
+  return (
+    <section
+      aria-labelledby="deine-bewertung"
+      className={styles.yourRating}
+      data-print="hide"
+    >
+      <h2 id="deine-bewertung">Deine Bewertung</h2>
+      <StarRating
+        value={state.own}
+        onChange={choose}
+      />
+      {state.own !== null && (
+        <Button
+          variant="link"
+          className={styles.action}
+          onClick={() => {
+            showOwn(null);
+            clear.mutate({ recipeId });
+          }}
+        >
+          Bewertung zurückziehen
+        </Button>
+      )}
     </section>
   );
 }

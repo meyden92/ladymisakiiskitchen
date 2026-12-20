@@ -10,6 +10,8 @@ declare const styles: {
   readonly "head": string;
   readonly "ingredients": string;
   readonly "ingredientsHead": string;
+  readonly "main": string;
+  readonly "rating": string;
   readonly "root": string;
   readonly "servings": string;
   readonly "side": string;
@@ -20,6 +22,7 @@ declare const styles: {
   readonly "summary": string;
   readonly "tags": string;
   readonly "title": string;
+  readonly "yourRating": string;
 };
 export = styles;
 

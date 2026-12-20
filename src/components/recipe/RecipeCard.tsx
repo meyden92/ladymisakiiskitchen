@@ -2,10 +2,11 @@ import { Link } from '@tanstack/react-router';
 import { Clock } from 'lucide-react';
 import type { RecipeCard as RecipeCardData } from '@/db/queries/recipes';
 import { formatMinutes } from '@/libs/recipe';
+import { RatingSummary } from './RatingSummary';
 import styles from './RecipeCard.module.css';
 import { RecipeImage } from './RecipeImage';
 
-/** A recipe in a card list: photo, title, total time and category, the whole card one link. */
+/** A recipe in a card list: photo, title, total time, category and Durchschnittsbewertung, the whole card one link. */
 export function RecipeCard({ card }: { card: RecipeCardData }) {
   return (
     <Link
@@ -31,6 +32,7 @@ export function RecipeCard({ card }: { card: RecipeCardData }) {
             {formatMinutes(card.totalMinutes)}
           </span>
           <span>{card.category.name}</span>
+          {card.rating && <RatingSummary stats={card.rating} />}
         </p>
       </div>
     </Link>
