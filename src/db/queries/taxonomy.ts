@@ -3,6 +3,7 @@ import { UserFacingError } from '@/libs/errors';
 import { slugify, uniqueSlug } from '@/libs/slug';
 import { type Db, db, type Tx } from '../client';
 import { category, recipe, recipeTag, tag } from '../schema';
+import { lockRatingStats } from './locks';
 
 export type TaxonomyEntry = { id: string; name: string; slug: string };
 
@@ -107,7 +108,8 @@ const afterTagsChangedHooks: AfterTagsChanged[] = [];
 /**
  * Runs `fn` inside the transaction of every tag rename and deletion, after the
  * change. `recipeIds` are the recipes that carried the tag, collected before
- * the change: after a deletion the tag's assignments are gone.
+ * the change: after a deletion the tag's assignments are gone. The
+ * transaction holds `lockRatingStats`, so `fn` may rewrite several recipe rows.
  */
 export function registerAfterTagsChanged(fn: AfterTagsChanged): void {
   afterTagsChangedHooks.push(fn);
@@ -128,6 +130,9 @@ export async function listTagEntries(): Promise<TaxonomyEntry[]> {
 /** Creates a tag, or renames one; the slug follows the name. */
 export async function saveTagEntry(input: { id?: string; name: string }, handle: Db | Tx = db): Promise<TaxonomyEntry> {
   return handle.transaction(async (tx) => {
+    // A rename rewrites the search documents of the recipes carrying it (the hooks). Creating
+    // also runs inside `saveRecipe` after its recipe row lock, so only a rename takes the lock.
+    if (input.id) await lockRatingStats(tx);
     await assertNameFree(tag, input.name, input.id, tx, 'Den Tag');
     const slug = await freeSlug(tag, input.name, 'tag', input.id, tx);
     if (!input.id) {
@@ -146,6 +151,7 @@ export async function saveTagEntry(input: { id?: string; name: string }, handle:
 /** Deletes a tag; its assignments to recipes go with it (`recipe_tag` cascades). */
 export async function removeTag(id: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
+    await lockRatingStats(tx);
     const recipeIds = await recipeIdsWithTag(id, tx);
     await tx.delete(tag).where(eq(tag.id, id));
     await runAfterTagsChanged(tx, { tagIds: [id], recipeIds });

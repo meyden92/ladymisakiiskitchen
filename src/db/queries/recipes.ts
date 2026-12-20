@@ -145,14 +145,6 @@ export async function assertRecipePublished(recipeId: string, message: string, h
   if (row?.status !== 'published') throw new ForbiddenError(message);
 }
 
-/** Published recipes, newest first. */
-export function listPublishedRecipeCards(
-  { limit, offset }: { limit: number; offset: number },
-  handle: Db | Tx = db,
-): Promise<RecipeCard[]> {
-  return selectRecipeCards({ where: isPublished, orderBy: [desc(recipe.publishedAt), asc(recipe.id)], limit, offset }, handle);
-}
-
 /** Every recipe, drafts too, last changed first. */
 export async function listRecipesForAuthor(handle: Db | Tx = db): Promise<AuthorRecipeRow[]> {
   return handle

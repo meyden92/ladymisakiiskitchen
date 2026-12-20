@@ -1,3 +1,5 @@
+import type { RecipeSearch } from '@/schemas/recipe-search-schema';
+
 /**
  * Centralized cache keys for TanStack Query. Every query and every
  * `useAppMutation({ invalidates })` takes its key from here.
@@ -16,7 +18,7 @@ export const queryKeys = {
     forAuthor: ['recipes', 'author'],
     edit: (id: string) => ['recipes', 'edit', id],
     bySlug: (slug: string) => ['recipes', 'slug', slug],
-    newest: ['recipes', 'newest'],
+    list: (input: { search: RecipeSearch; limit?: number }) => ['recipes', 'list', input],
   },
   tags: ['tags'],
   ratings: {

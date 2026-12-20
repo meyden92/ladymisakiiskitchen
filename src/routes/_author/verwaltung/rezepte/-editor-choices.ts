@@ -1,11 +1,7 @@
-import { type QueryClient, queryOptions, useSuspenseQuery } from '@tanstack/react-query';
-import { queryKeys } from '@/libs/query-keys';
-import { listCategories, listTags } from '@/server/fns/taxonomy';
+import { type QueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { categoriesQuery, tagsQuery } from '@/components/recipe/recipe-queries';
 
 /* The categories and tags both editor routes offer. */
-
-const categoriesQuery = queryOptions({ queryKey: queryKeys.categories, queryFn: () => listCategories() });
-const tagsQuery = queryOptions({ queryKey: queryKeys.tags, queryFn: () => listTags() });
 
 export function loadEditorChoices(queryClient: QueryClient) {
   return Promise.all([queryClient.ensureQueryData(categoriesQuery), queryClient.ensureQueryData(tagsQuery)]);

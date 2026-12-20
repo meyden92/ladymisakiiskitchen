@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, numeric, pgTable, primaryKey, smallint, text, timestamp } from 'drizzle-orm/pg-core';
+import { check, customType, index, integer, numeric, pgTable, primaryKey, smallint, text, timestamp } from 'drizzle-orm/pg-core';
 import { UNITS, type Unit } from '../../libs/kitchen';
 import type { Stars } from '../../libs/rating';
 import { DIFFICULTIES, type Difficulty, RECIPE_STATUSES, type RecipeStatus } from '../../libs/recipe';
@@ -8,6 +8,9 @@ import { user } from './auth';
 import { category, ingredient, literalList, tag } from './catalog';
 
 /** Recipes and their photos (ADR 0002, ADR 0003). */
+
+/** Postgres' `tsvector`; the app only writes it in SQL and matches against it, never reads it as a value. */
+const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 
 /** An uploaded photo. Its objects live under `images/<id>/` in the media bucket. */
 export const image = pgTable('image', {
@@ -43,6 +46,8 @@ export const recipe = pgTable(
     /** Null while the recipe has no Bewertung. */
     ratingAvg: numeric('rating_avg', { precision: 3, scale: 2, mode: 'number' }),
     popularityScore: numeric('popularity_score', { mode: 'number' }).notNull().default(0),
+    /** The full-text index of title, tags, ingredient names and summary, kept current by `refreshSearchDocuments`. */
+    searchDocument: tsvector('search_document').notNull().default(sql`''::tsvector`),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
@@ -53,6 +58,8 @@ export const recipe = pgTable(
     check('recipe_status_check', sql`${t.status} in (${literalList(RECIPE_STATUSES)})`),
     index('recipe_category_id_idx').on(t.categoryId),
     index('recipe_popularity_score_idx').on(t.popularityScore),
+    index('recipe_status_published_at_idx').on(t.status, t.publishedAt),
+    index('recipe_search_document_idx').using('gin', t.searchDocument),
   ],
 );
 

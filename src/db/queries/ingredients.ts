@@ -4,6 +4,7 @@ import type { Aisle, CountUnit, IngredientFacts } from '@/libs/kitchen';
 import type { IngredientInput } from '@/schemas/catalog-schema';
 import { type Db, db, type Tx } from '../client';
 import { ingredient, ingredientGroup, ingredientUnitWeight, recipe, recipeIngredient, shoppingListCheck } from '../schema';
+import { lockRatingStats } from './locks';
 
 export const INGREDIENTS_PAGE_SIZE = 25;
 const SUGGESTION_LIMIT = 10;
@@ -125,7 +126,8 @@ const afterIngredientsChangedHooks: AfterIngredientsChanged[] = [];
 /**
  * Runs `fn` inside the transaction of every rename and merge, after the
  * change. `recipeIds` are the recipes that used the changed ingredients,
- * collected before the change.
+ * collected before the change. The transaction holds `lockRatingStats`, so
+ * `fn` may rewrite several recipe rows.
  */
 export function registerAfterIngredientsChanged(fn: AfterIngredientsChanged): void {
   afterIngredientsChangedHooks.push(fn);
@@ -182,6 +184,8 @@ export async function insertIngredient(
 /** Replaces an ingredient's values. The row counts as the author's from now on, so `db:seed` leaves it alone. */
 export async function updateIngredientDetails(id: string, input: IngredientInput, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
+    // A rename rewrites the search documents of the recipes using it (the hooks).
+    await lockRatingStats(tx);
     const [current] = await tx.select({ name: ingredient.name }).from(ingredient).where(eq(ingredient.id, id));
     if (!current) throw new UserFacingError('Diese Zutat gibt es nicht mehr.', 404);
     await assertNameFree(input.name, id, tx);
@@ -204,6 +208,7 @@ export async function updateIngredientDetails(id: string, input: IngredientInput
  */
 export async function mergeIngredientRecords(keepId: string, removeId: string, handle: Db | Tx = db): Promise<void> {
   await handle.transaction(async (tx) => {
+    await lockRatingStats(tx);
     const found = await tx
       .select({ id: ingredient.id })
       .from(ingredient)

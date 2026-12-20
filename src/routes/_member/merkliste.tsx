@@ -1,5 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { Bookmark } from 'lucide-react';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
 import { SavedRecipeActions } from '@/components/saved/SavedRecipeActions';
@@ -40,13 +40,12 @@ function SavedRecipesPage() {
             <EmptyDescription>Merk dir Rezepte, die du nachkochen möchtest.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            {/* A plain link: the recipe list arrives with #10. */}
-            <a
-              href="/rezepte"
+            <Link
+              to="/rezepte"
               className={buttonVariants()}
             >
               Zu den Rezepten
-            </a>
+            </Link>
           </EmptyContent>
         </Empty>
       ) : (

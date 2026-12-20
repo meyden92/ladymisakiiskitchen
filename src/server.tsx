@@ -2,6 +2,8 @@ import { createStartHandler, defaultStreamHandler } from '@tanstack/react-start/
 import './start';
 // Registers the Bewertung hooks (statistics, JSON-LD) before the first request.
 import '@/db/queries/ratings';
+// Registers the search document hooks (recipe saves, ingredient and tag renames) likewise.
+import '@/db/queries/recipe-search';
 
 const handler = createStartHandler(defaultStreamHandler);
 

@@ -39,8 +39,16 @@ export default defineConfig({
     },
     {
       name: 'chromium',
-      testIgnore: 'fresh-stack/**',
+      testIgnore: ['fresh-stack/**', 'after-all/**'],
       dependencies: ['fresh-stack'],
+      use: browserUse,
+    },
+    {
+      // Specs that would disturb the others while they run (more Bewertungen,
+      // recipes written past the editor). They start once every other spec is done.
+      name: 'after-all',
+      testDir: './tests/e2e/after-all',
+      dependencies: ['chromium'],
       use: browserUse,
     },
   ],
