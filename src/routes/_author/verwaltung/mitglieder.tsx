@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { FormNotice } from '@/components/account/AccountPanel';
+import { Avatar } from '@/components/account/Avatar';
 import { SubmitButton } from '@/components/account/SubmitButton';
 import { ConfirmDeleteDialog } from '@/components/author/ConfirmDeleteDialog';
 import { Button } from '@/components/ui/button';
@@ -91,7 +92,19 @@ function MembersPage() {
             <tbody>
               {data.rows.map((row) => (
                 <tr key={row.id}>
-                  <td>{row.email}</td>
+                  <td>
+                    <div className={styles.member}>
+                      <Avatar
+                        imageId={row.avatarImageId}
+                        email={row.email}
+                        size="sm"
+                      />
+                      <div>
+                        <div>{row.email}</div>
+                        {row.status && <div className={styles.muted}>{row.status}</div>}
+                      </div>
+                    </div>
+                  </td>
                   <td>{row.role === 'author' ? 'Autorin' : 'Mitglied'}</td>
                   <td>{dayFormat.format(row.createdAt)}</td>
                   <td>{row.emailVerified ? 'ja' : 'nein'}</td>

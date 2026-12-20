@@ -77,6 +77,9 @@ export const auth = betterAuth({
     additionalFields: {
       // Never set through better-auth's endpoints; `auth:create-author` and the member list write it.
       role: { type: 'string', input: false, defaultValue: 'member' },
+      // Written only by the Profilbild upload and `setOwnStatus`; listed so the session carries them.
+      avatarImageId: { type: 'string', input: false, required: false },
+      status: { type: 'string', input: false, required: false },
     },
   },
   session: {

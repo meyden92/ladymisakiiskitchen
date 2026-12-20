@@ -84,6 +84,14 @@ _Avoid_: Standardportionen, Servings
 
 ## Persönliches eines Kontos
 
+**Profilbild**:
+Das runde, quadratisch zugeschnittene Foto eines **Kontos** (**Mitglied** oder **Autorin**); ohne Profilbild steht der erste Buchstabe der E-Mail-Adresse. Höchstens eines pro Konto, ein neues ersetzt das alte.
+_Avoid_: Avatar, Profilfoto, Benutzerbild
+
+**Status**:
+Ein selbst geschriebener kurzer Text (bis 80 Zeichen, Emojis erlaubt) eines **Kontos**, etwa „👩‍🍳 Backe gerade Käsekuchen“; optional, höchstens einer pro Konto.
+_Avoid_: Statusmeldung, Bio, Stimmung
+
 **Merkliste**:
 Die **Rezepte**, die sich ein **Konto** (**Mitglied** oder **Autorin**) zum Nachkochen vorgemerkt hat.
 _Avoid_: Favoriten, Lesezeichen, Sammlung

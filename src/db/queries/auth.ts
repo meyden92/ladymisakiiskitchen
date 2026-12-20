@@ -1,8 +1,10 @@
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { and, eq, type SQL } from 'drizzle-orm';
+import { deleteOrphanedImageObjects } from '@/libs/image-store';
 import { type Db, db, type Tx } from '../client';
 import * as schema from '../schema';
 import { account, user } from '../schema';
+import { deleteImageRows } from './images';
 import { lockRatingStats } from './locks';
 
 /**
@@ -76,19 +78,23 @@ export function registerAfterAccountDeleted(fn: AfterAccountDeleted): void {
  * with the user row by `on delete cascade`, so the account is signed out on
  * every device at once. `stillDue` is checked on the row inside the delete, so
  * an account that changed since it was picked (confirmed meanwhile) stays.
- * Opens its own transaction, so the rating-stats lock always comes first.
+ * Opens its own transaction, so the rating-stats lock always comes first;
+ * the Profilbild's objects leave the bucket after it commits.
  * Returns whether it deleted the account.
  */
 export async function deleteUserAccount(userId: string, stillDue?: SQL): Promise<boolean> {
-  return db.transaction(async (tx) => {
+  const avatars = await db.transaction(async (tx) => {
     // A hook recomputes the Bewertung statistics, so the lock comes before the user row's.
     await lockRatingStats(tx);
-    const deleted = await tx
+    const [deleted] = await tx
       .delete(user)
       .where(and(eq(user.id, userId), stillDue))
-      .returning({ id: user.id });
-    if (deleted.length === 0) return false;
+      .returning({ avatarImageId: user.avatarImageId });
+    if (!deleted) return null;
     for (const hook of afterAccountDeletedHooks) await hook(tx, { userId });
-    return true;
+    return deleteImageRows(deleted.avatarImageId ? [deleted.avatarImageId] : [], tx);
   });
+  if (!avatars) return false;
+  await deleteOrphanedImageObjects(avatars, `deleteUserAccount ${userId}`);
+  return true;
 }

@@ -6,22 +6,12 @@ import type { Stars } from '../../libs/rating';
 import { DIFFICULTIES, type Difficulty, RECIPE_STATUSES, type RecipeStatus } from '../../libs/recipe';
 import { user } from './auth';
 import { category, ingredient, literalList, tag } from './catalog';
+import { image } from './images';
 
 /** Recipes and their photos (ADR 0002, ADR 0003). */
 
 /** Postgres' `tsvector`; the app only writes it in SQL and matches against it, never reads it as a value. */
 const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
-
-/** An uploaded photo. Its objects live under `images/<id>/` in the media bucket. */
-export const image = pgTable('image', {
-  id: text('id').primaryKey(),
-  originalKey: text('original_key').notNull(),
-  width: integer('width').notNull(),
-  height: integer('height').notNull(),
-  /** The widths of the `w<width>.webp` variants, ascending. */
-  variantWidths: integer('variant_widths').array().notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-});
 
 export const recipe = pgTable(
   'recipe',
