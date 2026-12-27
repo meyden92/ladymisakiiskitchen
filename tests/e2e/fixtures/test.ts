@@ -28,8 +28,8 @@ type TestFixtures = {
 
 type WorkerFixtures = {
   stack: StackEnv;
-  /** S3 client on the stack's RustFS, with both bucket names. */
-  bucket: { client: S3Client; name: string; backupName: string };
+  /** S3 client on the stack's RustFS, with the media bucket's name. */
+  bucket: { client: S3Client; name: string };
   /** See `createTestDb`: reads, and the few writes no screen can make. */
   db: TestDb;
   /** Mailpit: `latestTo(address)` and `extractLink(mail)`. */
@@ -71,7 +71,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         forcePathStyle: true,
         credentials: { accessKeyId: stack.E2E_S3_ACCESS_KEY_ID, secretAccessKey: stack.E2E_S3_SECRET_ACCESS_KEY },
       });
-      await use({ client, name: stack.E2E_S3_BUCKET, backupName: stack.E2E_S3_BACKUP_BUCKET });
+      await use({ client, name: stack.E2E_S3_BUCKET });
       client.destroy();
     },
     { scope: 'worker' },

@@ -30,8 +30,8 @@ function log(level: 'info' | 'error', entry: Record<string, unknown>): void {
 /**
  * Runs `task` unless a run of it is still going. Never throws: a failure or
  * timeout is logged and answered as `failed`, so no task can take the server down.
- * A timed-out run counts as going until its promise settles, so a task that
- * does not stop at its signal never runs twice at once.
+ * A timed-out run counts as going until its promise settles, so a task never
+ * runs twice at once.
  */
 async function runTask(task: Task, trigger: 'schedule' | 'once'): Promise<TaskOutcome> {
   if (running.has(task.name)) {
@@ -41,8 +41,7 @@ async function runTask(task: Task, trigger: 'schedule' | 'once'): Promise<TaskOu
   const started = performance.now();
   const durationMs = () => Math.round(performance.now() - started);
   log('info', { task: task.name, event: 'started', trigger });
-  const controller = new AbortController();
-  const work = task.run(controller.signal);
+  const work = task.run();
   const settled = work.then(
     () => undefined,
     () => undefined,
@@ -50,10 +49,10 @@ async function runTask(task: Task, trigger: 'schedule' | 'once'): Promise<TaskOu
   running.set(task.name, settled);
   void settled.then(() => running.delete(task.name));
 
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const timedOut = new Promise<never>((_, reject) => {
-    controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true });
+    timer = setTimeout(() => reject(new Error(`timed out after ${task.timeoutMs} ms`)), task.timeoutMs);
   });
-  const timer = setTimeout(() => controller.abort(new Error(`timed out after ${task.timeoutMs} ms`)), task.timeoutMs);
   try {
     const result = await Promise.race([work, timedOut]);
     log('info', { task: task.name, event: 'succeeded', durationMs: durationMs(), result });
@@ -91,7 +90,7 @@ export async function stopScheduler(): Promise<void> {
 /**
  * Runs one task now, outside its schedule (`bun run task <name>`). Returns
  * only once the task has finished, also after a timeout, so the process can
- * exit without cutting off its cleanup (a backup's multipart abort).
+ * exit without cutting it off.
  */
 export async function runTaskOnce(name: TaskName): Promise<TaskOutcome> {
   const outcome = await runTask(TASKS[name], 'once');

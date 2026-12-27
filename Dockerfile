@@ -49,9 +49,6 @@ ARG BUILD_TIME=unknown
 ENV BUILD_COMMIT=$BUILD_COMMIT
 ENV BUILD_TIME=$BUILD_TIME
 
-# pg_dump for the nightly database backup; matches the PostgreSQL 18 server.
-RUN apk add --no-cache postgresql18-client
-
 # The oven/bun image ships a non-root `bun` user (uid 1000); reuse it rather
 # than creating another one.
 COPY --from=builder --chown=bun:bun /app/.output ./.output
