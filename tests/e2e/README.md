@@ -27,7 +27,7 @@ Chromium (`bun run test:e2e:install`). No `.env`, no dev database, no dev server
 2. Removes anything a crashed run left behind (Compose projects named `julskitchen-e2e-<runner pid>-*` whose runner process is gone). Stacks of runs still in progress are left alone.
 3. Picks free ports and generates every secret fresh.
 4. Builds the production `Dockerfile` from the working tree as `julskitchen:e2e`.
-5. Starts Postgres 18, RustFS and Mailpit (`docker-compose.e2e.yml`), creates the media bucket (anonymous read) and the private backup bucket.
+5. Starts Postgres 18, RustFS and Mailpit (`docker-compose.e2e.yml`), creates the media bucket (anonymous read).
 6. Starts the app. Its entrypoint applies the migrations, as in a deployment, and the runner waits for `/api/health`.
 7. Seeds the default categories, the starter ingredient catalogue and the placeholder pages with `db:seed` inside the app container.
 8. Creates the author (Benutzername `Jul`) with `auth:create-author` inside the app container, the password piped in as an operator would type it.
@@ -47,7 +47,7 @@ Import `test` from `fixtures/test.ts`, not from `@playwright/test`. It provides:
 | `emptyPage` | A signed-out page in its own context and address |
 | `authorPage` | Signed in as the author the runner created |
 | `memberPage` | Signed in as this worker's own member, registered and confirmed through the real forms. Never sign it out or delete it |
-| `bucket` | `{ client, name, backupName }`: an S3 client on the stack's RustFS and both bucket names |
+| `bucket` | `{ client, name }`: an S3 client on the stack's RustFS and the media bucket's name |
 | `db` | Drizzle on the stack's Postgres, for reads and the few writes no screen can make |
 | `mailbox` | Mailpit: `latestTo(address)` waits for the newest mail to an address, `extractLink(mail)` returns its first link |
 | `stack` | The `E2E_*` values (base URL, CDN URL, Mailpit URL, the author's credentials, the app container, …) |

@@ -27,7 +27,7 @@ function cssLayerOrder(): Plugin {
 // external in the SSR server build. Without the client exclusion Vite
 // pre-bundles a database driver for the client when something transitively
 // imports `src/db/client`, which then crashes the browser at runtime.
-const SERVER_ONLY_PACKAGES = ['pg', '@aws-sdk/client-s3', '@aws-sdk/lib-storage', 'sharp', 'nodemailer'];
+const SERVER_ONLY_PACKAGES = ['pg', '@aws-sdk/client-s3', 'sharp', 'nodemailer'];
 
 export default defineConfig({
   plugins: [

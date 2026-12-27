@@ -19,7 +19,6 @@ const ROOT = resolve(import.meta.dirname, '../..');
 const COMPOSE_FILE = resolve(ROOT, 'docker-compose.e2e.yml');
 const PROJECT_PREFIX = 'julskitchen-e2e-';
 const BUCKET = 'julskitchen-e2e-media';
-const BACKUP_BUCKET = 'julskitchen-e2e-backups';
 const HEALTH_TIMEOUT_MS = 120_000;
 /** One run per checkout: runs share test-results/ and playwright-report/, so a second one would clobber the first. */
 const LOCK_FILE = resolve(ROOT, 'tests/e2e/.run.lock');
@@ -170,7 +169,6 @@ const composeEnv: Record<string, string> = {
   E2E_S3_PORT: String(s3Port),
   E2E_MAILPIT_PORT: String(mailpitPort),
   E2E_S3_BUCKET: BUCKET,
-  E2E_S3_BACKUP_BUCKET: BACKUP_BUCKET,
   E2E_S3_ACCESS_KEY_ID: s3Credentials.accessKeyId,
   E2E_S3_SECRET_ACCESS_KEY: s3Credentials.secretAccessKey,
   E2E_BETTER_AUTH_SECRET: secret(32),
@@ -185,7 +183,6 @@ const playwrightEnv: StackEnv = {
   E2E_S3_ACCESS_KEY_ID: s3Credentials.accessKeyId,
   E2E_S3_SECRET_ACCESS_KEY: s3Credentials.secretAccessKey,
   E2E_S3_BUCKET: BUCKET,
-  E2E_S3_BACKUP_BUCKET: BACKUP_BUCKET,
   E2E_CDN_URL: `http://host.docker.internal:${s3Port}/${BUCKET}`,
   E2E_MAILPIT_URL: mailpitUrl,
   E2E_AUTHOR_EMAIL: author.email,
@@ -197,14 +194,12 @@ const playwrightEnv: StackEnv = {
 const compose = (...args: string[]) => ['docker', 'compose', '--env-file', '/dev/null', '-f', COMPOSE_FILE, '-p', project, ...args];
 
 /**
- * Creates both buckets as production has them: the media bucket with an
- * anonymous-read policy (photos are served straight from CDN_URL) and a CORS
- * rule, the backup bucket private.
+ * Creates the media bucket as production has it: with an anonymous-read policy
+ * (photos are served straight from CDN_URL) and a CORS rule.
  */
-async function createBuckets(): Promise<void> {
+async function createBucket(): Promise<void> {
   const s3 = new S3Client({ endpoint: s3Endpoint, region: S3_REGION, forcePathStyle: true, credentials: s3Credentials });
   await s3.send(new CreateBucketCommand({ Bucket: BUCKET }));
-  await s3.send(new CreateBucketCommand({ Bucket: BACKUP_BUCKET }));
   const policy = {
     Version: '2012-10-17',
     Statement: [{ Effect: 'Allow', Principal: { AWS: ['*'] }, Action: ['s3:GetObject'], Resource: [`arn:aws:s3:::${BUCKET}/*`] }],
@@ -281,7 +276,7 @@ try {
 
   log('start: postgres, rustfs and mailpit');
   await runOrThrow(compose('up', '-d', '--wait', 'postgres', 'rustfs', 'mailpit'), { env: composeEnv });
-  await createBuckets();
+  await createBucket();
 
   log('migrate: starting the app, whose entrypoint applies the migrations');
   await runOrThrow(compose('up', '-d', '--no-build', 'app'), { env: composeEnv });
@@ -294,7 +289,7 @@ try {
   await createAuthor();
 
   log(
-    `stack up\n  app       ${baseUrl}\n  postgres  ${databaseUrl}\n  rustfs    ${s3Endpoint} (buckets ${BUCKET}, ${BACKUP_BUCKET})\n  mailpit   ${mailpitUrl}`,
+    `stack up\n  app       ${baseUrl}\n  postgres  ${databaseUrl}\n  rustfs    ${s3Endpoint} (bucket ${BUCKET})\n  mailpit   ${mailpitUrl}`,
   );
   log(`test: playwright test ${process.argv.slice(2).join(' ')}`);
   exitCode = await run(['bunx', 'playwright', 'test', ...process.argv.slice(2)], { env: playwrightEnv });

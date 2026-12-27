@@ -11,8 +11,6 @@ const envSchema = z.object({
   AWS_ENDPOINT: z.string().min(1),
   // Public media bucket, served under CDN_URL.
   AWS_BUCKET_NAME: z.string().min(1),
-  // Private bucket for database backups; never the media bucket.
-  AWS_BACKUP_BUCKET_NAME: z.string().min(1),
   // Public base URL of the media bucket. Read at runtime and handed to the
   // browser via the snapshot in libs/runtime-config, so one image serves any domain.
   CDN_URL: z.url(),

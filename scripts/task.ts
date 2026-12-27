@@ -1,7 +1,7 @@
 /**
  * Runs one background task now, outside its schedule, as the scheduler would:
  *
- *   bun run task backup-database
+ *   bun run task purge-unverified-members
  *
  * Exits 0 when the task succeeded, 1 otherwise; the task logs what happened.
  * Needs the app's environment.

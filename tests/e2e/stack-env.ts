@@ -15,8 +15,6 @@ export const STACK_ENV_KEYS = [
   'E2E_S3_SECRET_ACCESS_KEY',
   /** The public media bucket. */
   'E2E_S3_BUCKET',
-  /** The private backup bucket. */
-  'E2E_S3_BACKUP_BUCKET',
   /** The app's CDN_URL: `http://host.docker.internal:<port>/<bucket>`. Only the browser can resolve it. */
   'E2E_CDN_URL',
   /** Mailpit's API on its published port, `http://127.0.0.1:<port>`, for the `mailbox` fixture. */
